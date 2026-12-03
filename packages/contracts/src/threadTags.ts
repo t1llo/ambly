@@ -16,3 +16,14 @@ export type ThreadTag = typeof ThreadTag.Type;
 export const StoredThreadTags = Schema.Array(Schema.String).pipe(
   Schema.catchDecoding(() => Effect.succeedSome([])),
 );
+
+/** Reserved tag behind the sidebar's In review section. Sending a message or settling clears it. */
+export const IN_REVIEW_THREAD_TAG = "in-review";
+
+export function withoutInReviewTag<T extends { readonly tags?: ReadonlyArray<string> | undefined }>(
+  thread: T,
+): T {
+  return thread.tags?.includes(IN_REVIEW_THREAD_TAG)
+    ? { ...thread, tags: thread.tags.filter((tag) => tag !== IN_REVIEW_THREAD_TAG) }
+    : thread;
+}

@@ -51,6 +51,7 @@ describe("buildThreadActionMenuItems", () => {
         : [
             "pin",
             "settle",
+            "review",
             "snooze",
             "rename",
             "regenerate-title",

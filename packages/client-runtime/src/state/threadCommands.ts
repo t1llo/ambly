@@ -1,4 +1,10 @@
-import { CommandId, type ModelSelection, type RunId, type ThreadId } from "@t3tools/contracts";
+import {
+  CommandId,
+  type ModelSelection,
+  type RunId,
+  type ThreadId,
+  withoutInReviewTag,
+} from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -59,6 +65,7 @@ import {
   reorderPinnedThread,
   reorderActiveThread,
   setThreadAutoSettle,
+  setThreadTag,
   settleThread,
   snoozeThread,
   startThreadTurn,
@@ -99,7 +106,7 @@ function applySettle(
       ["preparing", "queued", "starting", "running", "waiting"].includes(thread.status))
     ? thread
     : {
-        ...thread,
+        ...withoutInReviewTag(thread),
         pendingRuntimeRequest: null,
         settledOverride: "settled",
         settledAt: thread.settledOverride === "settled" ? (thread.settledAt ?? now) : now,
@@ -351,6 +358,12 @@ export function createThreadEnvironmentAtoms<R, E>(
     setAutoSettle: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread:set-auto-settle",
       execute: withShellReceipt(setThreadAutoSettle),
+      scheduler,
+      concurrency,
+    }),
+    setTag: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread:set-tag",
+      execute: withShellReceipt(setThreadTag),
       scheduler,
       concurrency,
     }),
@@ -694,6 +707,10 @@ export function createThreadEnvironmentAtoms<R, E>(
       ...thread,
       autoSettleDisabledAt: input.enabled ? null : (thread.autoSettleDisabledAt ?? now),
     })),
+    setTag: optimistic.wrap(commands.setTag, (thread, input) => {
+      const others = (thread.tags ?? []).filter((tag) => tag !== input.tag);
+      return { ...thread, tags: input.tagged ? [...others, input.tag] : others };
+    }),
     pin: optimistic.wrap(commands.pin, (thread, input, now) => ({
       ...thread,
       pinnedAt: thread.pinnedAt ?? now,

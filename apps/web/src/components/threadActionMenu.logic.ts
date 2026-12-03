@@ -14,6 +14,8 @@ export type ThreadActionMenuId =
   | "unpin"
   | "settle"
   | "unsettle"
+  | "review"
+  | "unreview"
   | "auto-settle"
   | "auto-settle:enabled"
   | "auto-settle:disabled"
@@ -109,6 +111,7 @@ export interface ThreadActionMenuState {
   } | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
+  readonly isInReview?: boolean;
   readonly autoSettleEnabled: boolean;
   readonly isSnoozed: boolean;
   readonly canSnoozeNow: boolean;
@@ -203,6 +206,21 @@ export function buildThreadActionMenuItems(
                 icon: "circle-check",
               }
             : { id: "settle" as const, label: resolve(msg("Settle thread")), icon: "circle-check" },
+          ...(state.isSettled
+            ? []
+            : [
+                state.isInReview
+                  ? {
+                      id: "unreview" as const,
+                      label: resolve(msg("Back to Active")),
+                      icon: "eye-off",
+                    }
+                  : {
+                      id: "review" as const,
+                      label: resolve(msg("Move to In review")),
+                      icon: "eye",
+                    },
+              ]),
         ]
       : []),
     ...(state.supports.snooze

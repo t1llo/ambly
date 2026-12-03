@@ -11,6 +11,7 @@ import {
 import { canSnooze, effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
   AuthOrchestrationOperateScope,
+  IN_REVIEW_THREAD_TAG,
   type ScopedThreadRef,
   type ThreadId,
   type ContextMenuSource,
@@ -94,6 +95,7 @@ export function useThreadActionMenu(input: {
     pinThread,
     confirmAndUnpinThread,
     setThreadAutoSettle,
+    setThreadInReview,
     archiveThread,
     deleteThread,
     markThreadUnread,
@@ -146,6 +148,7 @@ export function useThreadActionMenu(input: {
       projectFilter: null,
       isPinned: thread.pinnedAt != null,
       isSettled: supports.settlement && thread.settledOverride === "settled",
+      isInReview: thread.tags?.includes(IN_REVIEW_THREAD_TAG) ?? false,
       autoSettleEnabled: thread.autoSettleDisabledAt == null,
       isSnoozed: supports.snooze && effectiveSnoozed(thread, { now: now.toISOString() }),
       canSnoozeNow: canSnooze(thread, { now: now.toISOString() }),
@@ -257,6 +260,12 @@ export function useThreadActionMenu(input: {
           );
           return;
         }
+        case "review":
+        case "unreview":
+          await reportFailure(m(msg("Failed to update In review")), () =>
+            setThreadInReview(threadRef, action === "review"),
+          );
+          return;
         case "auto-settle:enabled":
         case "auto-settle:disabled":
           await reportFailure(m(msg("Failed to update auto-settle")), () =>
