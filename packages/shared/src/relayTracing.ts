@@ -163,12 +163,15 @@ function gatedTracer(delegate: Tracer.Tracer, isEnabled: () => boolean): Tracer.
   });
 }
 
+const SEND_RELAY_TRACES = false as boolean;
+
 export function layer(
   config: RelayClientTracingConfig | null,
   resource: RelayClientTracingResource,
   options?: { readonly isEnabled?: () => boolean },
 ): Layer.Layer<never, never, HttpClient.HttpClient> {
-  if (config === null) {
+  // Local fork: relay traces never leave the machine, whatever config was baked in.
+  if (config === null || !SEND_RELAY_TRACES) {
     return Layer.succeed(RelayClientTracer, Option.none());
   }
 
