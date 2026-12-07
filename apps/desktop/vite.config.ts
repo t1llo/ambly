@@ -148,6 +148,8 @@ export default defineConfig({
       entry: ["src/boot.ts", "src/compileCache.ts", "src/serverCompileCache.ts"],
       clean: false,
       deps: {
+        // Packaged apps ship no workspace packages, so shared code must be inlined here.
+        alwaysBundle: (id) => id.startsWith("@t3tools/shared/"),
         neverBundle: (id) => id === "./main.cjs" || id === "./compileCache.cjs",
       },
     },
