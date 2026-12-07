@@ -1,5 +1,7 @@
 // Builds the signed Ambly dmg with the t1llo/ambly update feed, then publishes it as a GitHub release.
 // Usage: node scripts/ambly-release.ts [--build-only]
+// @effect-diagnostics nodeBuiltinImport:off
+// @effect-diagnostics globalConsole:off
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
