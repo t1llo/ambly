@@ -35,6 +35,12 @@
     ". T3 Code tries again in the background. Logs: ",
     ["logDir"]
   ],
+  "0e95b259c43cb22a": "Import from T3 Code",
+  "6069b77385e41eb0": "Copy your conversations and attachments from T3 Code? T3 Code's data is not changed.",
+  "fe5a75810886a778": "Could not copy conversations from T3 Code.",
+  "fbecd088fa73cff9": "Import",
+  "6958c12e7c5bf16f": "Retry",
+  "f414a262d92484df": "Start fresh",
   "4f12f349194f1c68": "WSL backend is still unavailable",
   "1f0546c43b56fda7": "T3 Code will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",

@@ -39,6 +39,12 @@
     ". T3 Code lo vuelve a intentar en segundo plano. Registros: ",
     ["logDir"]
   ],
+  "0e95b259c43cb22a": "Importar desde T3 Code",
+  "6069b77385e41eb0": "¿Copiar tus conversaciones y archivos adjuntos desde T3 Code? Los datos de T3 Code no se modifican.",
+  "fe5a75810886a778": "No se pudieron copiar las conversaciones desde T3 Code.",
+  "fbecd088fa73cff9": "Importar",
+  "6958c12e7c5bf16f": "Reintentar",
+  "f414a262d92484df": "Empezar de cero",
   "4f12f349194f1c68": "El backend de WSL sigue sin estar disponible",
   "1f0546c43b56fda7": "T3 Code usará el backend de Windows en este inicio y volverá a intentar WSL la próxima vez que se abra la app.",
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",

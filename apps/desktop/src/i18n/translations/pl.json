@@ -35,6 +35,12 @@
     ". T3 Code spróbuje ponownie w tle. Dzienniki: ",
     ["logDir"]
   ],
+  "0e95b259c43cb22a": "Importuj z T3 Code",
+  "6069b77385e41eb0": "Skopiować rozmowy i załączniki z T3 Code? Dane T3 Code nie zostaną zmienione.",
+  "fe5a75810886a778": "Nie udało się skopiować rozmów z T3 Code.",
+  "fbecd088fa73cff9": "Importuj",
+  "6958c12e7c5bf16f": "Spróbuj ponownie",
+  "f414a262d92484df": "Zacznij od nowa",
   "4f12f349194f1c68": "Backend WSL nadal jest niedostępny",
   "1f0546c43b56fda7": "Przy tym uruchomieniu T3 Code użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",

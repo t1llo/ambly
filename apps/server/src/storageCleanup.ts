@@ -21,6 +21,7 @@ import type {
   TaskFolder,
   ThreadId,
 } from "@t3tools/contracts";
+import { isT3CodeHomePath } from "@t3tools/shared/amblyBrand";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 import { resolveWorktreeT3Home } from "@t3tools/shared/devHome";
@@ -1276,23 +1277,24 @@ const make = Effect.gen(function* () {
     let waiting = false;
     const kept: string[] = [];
     const roots: Array<string> = [];
+    const homeDirectory = yield* HostProcess.HomeDirectory;
+    const isT3HomeConfig = isT3CodeHomePath(config.baseDir, homeDirectory);
+    const isForeignT3Path = (candidate: string) =>
+      !isT3HomeConfig && isT3CodeHomePath(candidate, homeDirectory);
     // A git worktree's dev home is seeded from real data, so its threads and any
     // copied settings can point at the developer's real worktrees.
     const isWorktreeDevHome =
       (yield* resolveWorktreeT3Home(config.baseDir)) === path.resolve(config.baseDir);
     for (const directory of isWorktreeDevHome
       ? [config.worktreesDir]
-      : managedWorktreesDirectories(
-          serverSettings,
-          config.worktreesDir,
-          path,
-          yield* HostProcess.HomeDirectory,
-        )) {
+      : managedWorktreesDirectories(serverSettings, config.worktreesDir, path, homeDirectory)) {
       const root = yield* fs.exists(directory).pipe(
         Effect.flatMap((exists) => (exists ? fs.realPath(directory) : Effect.succeed(null))),
         Effect.orElseSucceed(() => null),
       );
-      if (root !== null && !isFilesystemRoot(root, path)) roots.push(root);
+      if (root !== null && !isFilesystemRoot(root, path) && !isForeignT3Path(root)) {
+        roots.push(root);
+      }
     }
     const scratchRoot = yield* fs
       .realPath(scratchFolderRoot(config.baseDir, path))
@@ -1328,7 +1330,7 @@ const make = Effect.gen(function* () {
       const realParent = yield* fs.realPath(path.dirname(worktreePath));
       if (realPath !== path.join(realParent, path.basename(worktreePath)))
         return "worktree is a symbolic link";
-      if (!roots.some((root) => inside(root, realPath)))
+      if (isForeignT3Path(realPath) || !roots.some((root) => inside(root, realPath)))
         return "outside the managed worktree folder";
       const linked = yield* isLinkedWorktree(worktreePath).pipe(
         Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(false)),
@@ -1783,6 +1785,15 @@ const make = Effect.gen(function* () {
           taskFolder: TaskFolder,
           projectHead: string | null,
         ) {
+          const realTaskFolderRoot = yield* fs
+            .realPath(taskFolder.root)
+            .pipe(Effect.orElseSucceed(() => path.resolve(taskFolder.root)));
+          if (
+            isForeignT3Path(realTaskFolderRoot) ||
+            !roots.some((root) => inside(root, realTaskFolderRoot))
+          ) {
+            return keep("outside the managed worktree folder");
+          }
           const blockedTaskFolder = yield* blockedSinceCheck();
           if (blockedTaskFolder !== null) return keep(blockedTaskFolder);
           return yield* withWorkspaceLease(

@@ -39,6 +39,12 @@
     ". T3 Code réessaie en arrière-plan. Journaux : ",
     ["logDir"]
   ],
+  "0e95b259c43cb22a": "Importer depuis T3 Code",
+  "6069b77385e41eb0": "Copier vos conversations et pièces jointes depuis T3 Code ? Les données de T3 Code ne sont pas modifiées.",
+  "fe5a75810886a778": "Impossible de copier les conversations depuis T3 Code.",
+  "fbecd088fa73cff9": "Importer",
+  "6958c12e7c5bf16f": "Réessayer",
+  "f414a262d92484df": "Partir de zéro",
   "4f12f349194f1c68": "Le backend WSL est toujours indisponible",
   "1f0546c43b56fda7": "T3 Code utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",

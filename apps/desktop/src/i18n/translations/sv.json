@@ -39,6 +39,12 @@
     ". T3 Code försöker igen i bakgrunden. Loggar: ",
     ["logDir"]
   ],
+  "0e95b259c43cb22a": "Importera från T3 Code",
+  "6069b77385e41eb0": "Kopiera dina konversationer och bilagor från T3 Code? T3 Codes data ändras inte.",
+  "fe5a75810886a778": "Kunde inte kopiera konversationer från T3 Code.",
+  "fbecd088fa73cff9": "Importera",
+  "6958c12e7c5bf16f": "Försök igen",
+  "f414a262d92484df": "Börja om från början",
   "4f12f349194f1c68": "WSL-backend är fortfarande inte tillgänglig",
   "1f0546c43b56fda7": "T3 Code använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",

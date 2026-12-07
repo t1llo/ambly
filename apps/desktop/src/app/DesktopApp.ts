@@ -38,6 +38,7 @@ import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopShellEnvironment from "../shell/DesktopShellEnvironment.ts";
 import * as DesktopStartupRecovery from "./DesktopStartupRecovery.ts";
 import * as DesktopState from "./DesktopState.ts";
+import * as DesktopT3Import from "./DesktopT3Import.ts";
 import * as DesktopRemoteUpdates from "../updates/DesktopRemoteUpdates.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
@@ -290,6 +291,16 @@ const startLocalBackend = Effect.gen(function* () {
 
   if (yield* Ref.get(state.quitting)) {
     return false;
+  }
+  if (!environment.isDevelopment && !(settings.wslOnly && settings.wslBackendEnabled)) {
+    yield* DesktopT3Import.offerImport({
+      homeDirectory: environment.homeDirectory,
+      destinationStateDir: environment.stateDir,
+      isPackaged: environment.isPackaged,
+      compileCachePath: environment.compileCachePath,
+      backendEntryPath: environment.backendEntryPath,
+      backendCwd: environment.backendCwd,
+    });
   }
   if (settings.wslOnly === true && settings.wslBackendEnabled === true) {
     yield* desktopWindow.showConnectingSplash;
