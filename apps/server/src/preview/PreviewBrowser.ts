@@ -20,6 +20,13 @@ import * as NodeCrypto from "node:crypto";
 
 import * as ServerConfig from "../config.ts";
 import { openZipArchive } from "../zipArchive.ts";
+import {
+  allowPreviewBrowserDownload,
+  configuredBrowserExecutable,
+  findLocalBrowserExecutable,
+  isExecutableFile,
+  missingBrowserDetail,
+} from "./localBrowserExecutable.ts";
 
 // Update the version, sizes and hashes from each chrome-headless-shell zip listed at
 // https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json
@@ -140,6 +147,8 @@ export interface PreviewBrowserOptions {
   readonly release?: PreviewBrowserRelease | null;
   /** How long a caller waits on an install in progress. Provider tool calls time out near 60s. */
   readonly wait?: Duration.Input;
+  readonly allowDownload?: boolean;
+  readonly searchSystemBrowsers?: boolean;
 }
 
 const DOWNLOAD_TIMEOUT = "15 minutes";
@@ -167,6 +176,9 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
   const serviceScope = yield* Effect.scope;
   const platform = yield* HostProcess.Platform;
   const arch = yield* HostProcess.Architecture;
+  const env = yield* HostProcess.Environment;
+  const allowDownload = allowPreviewBrowserDownload(env, options.allowDownload);
+  const searchSystemBrowsers = options.searchSystemBrowsers ?? true;
   const release =
     options.release === undefined ? previewBrowserRelease(platform, arch) : options.release;
   const wait = options.wait ?? "45 seconds";
@@ -405,7 +417,33 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
       }),
     );
 
+  const existingExecutable = Effect.gen(function* () {
+    const configured = configuredBrowserExecutable(env);
+    if (configured !== undefined) {
+      return (yield* isExecutableFile(fs, platform, configured))
+        ? Option.some(configured)
+        : Option.none<string>();
+    }
+    if (release !== null) {
+      const cached = yield* installedExecutable(release);
+      if (Option.isSome(cached)) return cached;
+    }
+    if (!searchSystemBrowsers) return Option.none<string>();
+    return yield* findLocalBrowserExecutable({ platform, env, fs, path });
+  });
+
   const executable = Effect.gen(function* () {
+    const configured = configuredBrowserExecutable(env);
+    if (configured !== undefined) {
+      if (yield* isExecutableFile(fs, platform, configured)) return configured;
+      return yield* new PreviewBrowserInstallError({ detail: missingBrowserDetail(configured) });
+    }
+    const existing = yield* existingExecutable;
+    if (Option.isSome(existing)) return existing.value;
+    // Local fork: require an existing/local binary unless download is explicitly enabled.
+    if (!allowDownload) {
+      return yield* new PreviewBrowserInstallError({ detail: missingBrowserDetail() });
+    }
     if (release === null) {
       return yield* new PreviewBrowserUnsupportedError({ platform, arch });
     }
@@ -433,7 +471,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     }
   }).pipe(Effect.withSpan("PreviewBrowser.executable"));
 
-  const installed = release === null ? Effect.succeedNone : installedExecutable(release);
+  const installed = existingExecutable;
 
   return PreviewBrowser.of({ executable, installed });
 });

@@ -16,6 +16,10 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import * as NodeZlib from "node:zlib";
 
 import * as PreviewBrowser from "./PreviewBrowser.ts";
+import {
+  PREVIEW_BROWSER_ALLOW_DOWNLOAD_ENV,
+  PREVIEW_BROWSER_EXECUTABLE_ENV,
+} from "./localBrowserExecutable.ts";
 
 // NTFS cannot enforce POSIX modes; choose the host platform.
 const hostPlatform: NodeJS.Platform =
@@ -81,6 +85,9 @@ const makeHarness = Effect.fn("test.makePreviewBrowser")(function* (
     readonly body?: Stream.Stream<Uint8Array>;
     readonly wait?: Duration.Input;
     readonly unsupported?: boolean;
+    readonly allowDownload?: boolean;
+    readonly searchSystemBrowsers?: boolean;
+    readonly env?: NodeJS.ProcessEnv;
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -103,9 +110,16 @@ const makeHarness = Effect.fn("test.makePreviewBrowser")(function* (
           sha256,
         },
     ...(options.wait === undefined ? {} : { wait: options.wait }),
+    ...(options.allowDownload === undefined
+      ? options.env === undefined
+        ? { allowDownload: true }
+        : {}
+      : { allowDownload: options.allowDownload }),
+    searchSystemBrowsers: options.searchSystemBrowsers ?? false,
   }).pipe(
     Effect.provideService(HostProcess.Platform, hostPlatform),
     Effect.provideService(HostProcess.Architecture, "x64"),
+    Effect.provideService(HostProcess.Environment, options.env ?? {}),
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.make((request) =>
@@ -195,6 +209,51 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("PreviewBrowser",
       expect(yield* fs.exists(path.join(baseDir, "tools", "chrome-headless-shell", "escape"))).toBe(
         false,
       );
+    }),
+  );
+
+  it.effect("does not download automatically by default when no browser is available", () =>
+    Effect.gen(function* () {
+      const { browser, requests } = yield* makeHarness({ env: {} });
+
+      expect(yield* browser.installed).toEqual(Option.none());
+      const error = yield* browser.executable.pipe(Effect.flip);
+
+      expect(error._tag).toBe("PreviewBrowserInstallError");
+      expect(error.message).toContain(PREVIEW_BROWSER_EXECUTABLE_ENV);
+      expect(error.message).toContain(PREVIEW_BROWSER_ALLOW_DOWNLOAD_ENV);
+      expect(requests).toHaveLength(0);
+    }),
+  );
+
+  it.effect("uses a configured local executable without downloading", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-local-browser-" });
+      const localBin = path.join(dir, hostPlatform === "win32" ? "chrome.exe" : "helium");
+      yield* fs.writeFileString(localBin, "#!/bin/sh\n");
+      if (hostPlatform !== "win32") yield* fs.chmod(localBin, 0o755);
+
+      const { browser, requests } = yield* makeHarness({
+        env: { [PREVIEW_BROWSER_EXECUTABLE_ENV]: localBin },
+      });
+
+      expect(yield* browser.installed).toEqual(Option.some(localBin));
+      expect(yield* browser.executable).toBe(localBin);
+      expect(requests).toHaveLength(0);
+    }),
+  );
+
+  it.effect("allows downloading when explicitly enabled via env var", () =>
+    Effect.gen(function* () {
+      const { browser, requests } = yield* makeHarness({
+        env: { [PREVIEW_BROWSER_ALLOW_DOWNLOAD_ENV]: "1" },
+      });
+
+      const executable = yield* browser.executable;
+      expect(executable).toContain(executableName);
+      expect(requests).toHaveLength(1);
     }),
   );
 });
