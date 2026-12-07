@@ -7,7 +7,7 @@ export const VSCODE_DIFF_THEME_NAMES = {
   dark: "dark-plus",
 } as const;
 
-let appliedDiffColorScheme: DiffColorScheme = "red-green";
+let appliedDiffColorScheme: DiffColorScheme = "vscode";
 
 export function getAppliedDiffColorScheme(): DiffColorScheme {
   return appliedDiffColorScheme;
