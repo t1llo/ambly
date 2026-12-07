@@ -1,3 +1,4 @@
+import { AMBLY_HOME_DIR, AMBLY_HOME_ENV } from "@t3tools/shared/amblyBrand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -10,7 +11,7 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as PreviewBrowserHost from "../preview/PreviewBrowserHost.ts";
-import { resolveBaseDir } from "../os-jank.ts";
+import { resolveBaseDir, resolveEnvHome } from "../os-jank.ts";
 import { baseDirFlag } from "./config.ts";
 import { resolveRootCliCommand } from "./invocation.ts";
 
@@ -39,10 +40,14 @@ const runStep = Effect.fn("browserSetup.runStep")(function* (
   }
 });
 
-/** Under sudo, an unspecified home uses the invoking user's ~/.t3. */
+/** Under sudo, an unspecified home uses the invoking user's home. */
 const setupBaseDir = Effect.fn("browserSetup.baseDir")(function* (explicit: Option.Option<string>) {
   const env = yield* HostProcess.Environment;
-  const raw = Option.getOrUndefined(explicit) ?? env.T3CODE_HOME;
+  const envHome = yield* resolveEnvHome({
+    amblyHome: env[AMBLY_HOME_ENV],
+    t3Home: env.T3CODE_HOME,
+  });
+  const raw = Option.getOrUndefined(explicit) ?? envHome;
   if (raw !== undefined || env.SUDO_USER === undefined) return yield* resolveBaseDir(raw);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const entry = yield* spawner
@@ -52,7 +57,7 @@ const setupBaseDir = Effect.fn("browserSetup.baseDir")(function* (explicit: Opti
     .pipe(Effect.orElseSucceed(() => ""));
   const home = entry.trim().split(":")[5];
   const path = yield* Path.Path;
-  return home ? path.join(home, ".t3") : yield* resolveBaseDir(undefined);
+  return home ? path.join(home, AMBLY_HOME_DIR) : yield* resolveBaseDir(undefined);
 });
 
 const aptOffers = Effect.fn("browserSetup.aptOffers")(function* (name: string) {
@@ -123,10 +128,14 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
       const isRoot = (yield* HostProcess.UserId) === 0;
       const env = yield* HostProcess.Environment;
       const baseDirPath = yield* setupBaseDir(baseDir);
+      const envHome = yield* resolveEnvHome({
+        amblyHome: env[AMBLY_HOME_ENV],
+        t3Home: env.T3CODE_HOME,
+      });
       // sudo resets the environment, so a chosen home has to be on the command line.
       const setupCommand = yield* resolveRootCliCommand(
         PreviewBrowserHost.SETUP_SUBCOMMAND,
-        Option.isSome(baseDir) || env.T3CODE_HOME !== undefined ? ["--base-dir", baseDirPath] : [],
+        Option.isSome(baseDir) || envHome !== undefined ? ["--base-dir", baseDirPath] : [],
       );
       // Root, unless sudo came from another user, is likely the server's own account.
       const rootWarning =

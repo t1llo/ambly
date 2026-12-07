@@ -4,6 +4,14 @@ import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
+import {
+  AMBLY_APP_NAME,
+  AMBLY_BUNDLE_ID,
+  AMBLY_DEV_BUNDLE_ID,
+  AMBLY_DEV_URL_SCHEME,
+  AMBLY_HOME_ENV,
+  AMBLY_URL_SCHEME,
+} from "../../../packages/shared/src/amblyBrand.ts";
 import { ensureElectronRuntime } from "./ensure-electron-runtime.mjs";
 
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL);
@@ -13,11 +21,11 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
 const devBundleIdSuffix = NodePath.basename(repoRoot)
   .toLowerCase()
   .replaceAll(/[^a-z0-9]+/g, "");
-const APP_DISPLAY_NAME = isDevelopment ? "T3 Code (Dev)" : "T3 Code (Beta)";
+const APP_DISPLAY_NAME = isDevelopment ? `${AMBLY_APP_NAME} (Dev)` : `${AMBLY_APP_NAME} (Beta)`;
 const APP_BUNDLE_ID = isDevelopment
-  ? `com.t3tools.t3code.dev.${devBundleIdSuffix || "local"}`
-  : "com.t3tools.t3code";
-const APP_PROTOCOL_SCHEMES = isDevelopment ? ["t3code-dev"] : ["t3code"];
+  ? `${AMBLY_DEV_BUNDLE_ID}.${devBundleIdSuffix || "local"}`
+  : AMBLY_BUNDLE_ID;
+const APP_PROTOCOL_SCHEMES = isDevelopment ? [AMBLY_DEV_URL_SCHEME] : [AMBLY_URL_SCHEME];
 const LAUNCHER_VERSION = 20;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
@@ -110,6 +118,7 @@ function makeDevelopmentEnvironmentScript(environment) {
   const envEntries = [
     ["VITE_DEV_SERVER_URL", environment.VITE_DEV_SERVER_URL],
     ["T3CODE_PORT", environment.T3CODE_PORT],
+    [AMBLY_HOME_ENV, environment[AMBLY_HOME_ENV]],
     ["T3CODE_HOME", environment.T3CODE_HOME],
     ["T3CODE_COMMIT_HASH", environment.T3CODE_COMMIT_HASH],
     ["T3CODE_OTLP_TRACES_URL", environment.T3CODE_OTLP_TRACES_URL],
@@ -267,9 +276,8 @@ function resolveMacBundleInfoPlistStrings(executableName) {
     CFBundleIdentifier: APP_BUNDLE_ID,
     CFBundleExecutable: executableName,
     CFBundleIconFile: "icon.icns",
-    NSScreenCaptureUsageDescription:
-      "T3 Code captures the active window when you use the snapshot shortcut.",
-    NSDocumentsFolderUsageDescription: "T3 Code reads project files you open in the desktop app.",
+    NSScreenCaptureUsageDescription: `${AMBLY_APP_NAME} captures the active window when you use the snapshot shortcut.`,
+    NSDocumentsFolderUsageDescription: `${AMBLY_APP_NAME} reads project files you open in the desktop app.`,
   };
 }
 

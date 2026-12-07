@@ -1,3 +1,4 @@
+import { AMBLY_HOME_DIR, AMBLY_HOME_ENV, T3_CODE_HOME_DIR } from "@t3tools/shared/amblyBrand";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -273,7 +274,7 @@ const sanitizeWslRuntimeId = (value: string): string => value.replace(/[^A-Za-z0
 
 const runtimeParentAssignment = (t3Home: string | null): string =>
   t3Home === null
-    ? 'runtime_parent="$HOME/.t3/wsl-runtime"'
+    ? `runtime_parent="$HOME/${AMBLY_HOME_DIR}/wsl-runtime"`
     : `runtime_parent=${shellQuote(`${t3Home}/wsl-runtime`)}`;
 
 // A null archive path asks for a staging directory to copy the archive into, unless the cache is ready.
@@ -452,8 +453,13 @@ const formatNodePtyProbeFailureReason = (exitCode: number): string | null =>
 
 // Capture login-shell PATH because the server launches provider CLIs by name.
 const RESOLVED_PATH_LINE = `printf 'resolvedPath:%s\\n' "$PATH"`;
-// wsl.exe --exec skips the profile, so the server only sees a profile-exported T3CODE_HOME if passed on.
-const T3_HOME_LINE = `printf 't3Home:%s\\n' "\${T3CODE_HOME:-}"`;
+// wsl.exe --exec skips the profile, so the server only sees a profile-exported home if passed on.
+// A T3CODE_HOME inside ~/.t3 belongs to T3 Code, so Ambly ignores it.
+const T3_HOME_LINE = [
+  `h="\${${AMBLY_HOME_ENV}:-}"`,
+  `if [ -z "$h" ]; then case "\${T3CODE_HOME:-}" in "$HOME/${T3_CODE_HOME_DIR}"|"$HOME/${T3_CODE_HOME_DIR}/"*) ;; *) h="\${T3CODE_HOME:-}" ;; esac; fi`,
+  `printf 't3Home:%s\\n' "$h"`,
+].join("\n");
 
 const NODE_PTY_PROBE_SCRIPT = (
   linuxServerDir: string,

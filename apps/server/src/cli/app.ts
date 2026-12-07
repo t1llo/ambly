@@ -11,6 +11,7 @@ import {
   type DesktopAppActivationPlatform,
   type DesktopAppActivationRequest,
 } from "@t3tools/contracts";
+import { AMBLY_HOME_ENV } from "@t3tools/shared/amblyBrand";
 import {
   resolveDesktopAppControlAddress,
   type DesktopAppControlAddress,
@@ -25,7 +26,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { Argument, Command } from "effect/cli";
 
-import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
+import { expandHomePath, resolveBaseDir, resolveEnvHome } from "../os-jank.ts";
 import { baseDirFlag } from "./config.ts";
 
 const CLI_RESPONSE_TIMEOUT_MS = 17_000;
@@ -192,6 +193,7 @@ async function sendDesktopAppActivationRequest(input: {
 }
 
 const appEnvironment = Config.all({
+  amblyHome: Config.String(AMBLY_HOME_ENV).pipe(Config.option, Config.map(Option.getOrUndefined)),
   t3Home: Config.String("T3CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   sshConnection: Config.String("SSH_CONNECTION").pipe(Config.option),
   sshTty: Config.String("SSH_TTY").pipe(Config.option),
@@ -211,9 +213,13 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
   }
 
   const path = yield* Path.Path;
-  const configuredBaseDir = Option.getOrUndefined(flags.baseDir) ?? environment.t3Home;
+  const envHome = yield* resolveEnvHome({
+    amblyHome: environment.amblyHome,
+    t3Home: environment.t3Home,
+  });
+  const configuredBaseDir = Option.getOrUndefined(flags.baseDir) ?? envHome;
   const baseDir = yield* resolveBaseDir(configuredBaseDir);
-  const allowDevFallback = Option.isNone(flags.baseDir) && !environment.t3Home?.trim();
+  const allowDevFallback = Option.isNone(flags.baseDir) && !envHome?.trim();
   const rawWorkspaceRoot =
     Option.getOrUndefined(flags.workspaceRoot) ?? (yield* HostProcess.WorkingDirectory);
   const workspaceRoot = path.resolve(yield* expandHomePath(rawWorkspaceRoot));

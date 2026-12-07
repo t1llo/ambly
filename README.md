@@ -8,6 +8,8 @@
 
 <p align="center">The open-source control plane for coding agents.</p>
 
+<p align="center">Ambly is an unofficial personal fork of T3 Code and is not affiliated with T3 Tools, Inc.</p>
+
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·
   <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·

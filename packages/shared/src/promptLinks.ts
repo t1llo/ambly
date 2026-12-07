@@ -1,3 +1,4 @@
+import { AMBLY_URL_SCHEME } from "./amblyBrand.ts";
 import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
 import { trimMessageText } from "./model.ts";
 import { parseUrl } from "./url.ts";
@@ -231,7 +232,7 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
+const APP_SCHEME = new RegExp(`^(?:t3code|${AMBLY_URL_SCHEME})(?:-[a-z]+)?:$`);
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(

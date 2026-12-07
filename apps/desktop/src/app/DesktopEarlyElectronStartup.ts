@@ -1,3 +1,9 @@
+import {
+  AMBLY_BUNDLE_ID,
+  AMBLY_DEV_BUNDLE_ID,
+  AMBLY_HOME_ENV,
+  resolveAmblyHomeOverride,
+} from "@t3tools/shared/amblyBrand";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -31,7 +37,7 @@ export interface EarlyLinuxElectronOptions {
 }
 
 export const resolveLinuxDesktopEntryName = (isDevelopment: boolean): string =>
-  isDevelopment ? "com.t3tools.T3Code.Development.desktop" : "com.t3tools.T3Code.desktop";
+  isDevelopment ? `${AMBLY_DEV_BUNDLE_ID}.desktop` : `${AMBLY_BUNDLE_ID}.desktop`;
 
 const trimNonEmpty = (value: string | undefined): string | null => {
   const trimmed = value?.trim();
@@ -53,7 +59,13 @@ function resolveEarlyDesktopSettingsPath(input: {
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
 }): string {
-  const t3Home = Option.fromUndefinedOr(input.env.T3CODE_HOME);
+  const t3Home = Option.fromUndefinedOr(
+    resolveAmblyHomeOverride({
+      amblyHome: input.env[AMBLY_HOME_ENV],
+      t3Home: input.env.T3CODE_HOME,
+      homeDirectory: input.homeDirectory,
+    }),
+  );
   const baseDir = resolveDesktopBaseDir({
     homeDirectory: input.homeDirectory,
     joinPath: input.joinPath,

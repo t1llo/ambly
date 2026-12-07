@@ -1,3 +1,8 @@
+import {
+  AMBLY_HOME_DIR,
+  AMBLY_HOME_ENV,
+  resolveAmblyHomeOverride,
+} from "@t3tools/shared/amblyBrand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
@@ -12,6 +17,7 @@ import {
   setWindowsPath,
   WindowsShellEnvironment,
 } from "@t3tools/shared/shell";
+import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -299,10 +305,24 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
+export const resolveEnvHome = Effect.fn(function* (input: {
+  readonly amblyHome: string | undefined;
+  readonly t3Home: string | undefined;
+}) {
+  const homeDirectory = yield* HostProcess.HomeDirectory;
+  return resolveAmblyHomeOverride({ ...input, homeDirectory });
+});
+
+export const readEnvHome = Effect.gen(function* () {
+  const amblyHome = Option.getOrUndefined(yield* Config.String(AMBLY_HOME_ENV).pipe(Config.option));
+  const t3Home = Option.getOrUndefined(yield* Config.String("T3CODE_HOME").pipe(Config.option));
+  return yield* resolveEnvHome({ amblyHome, t3Home });
+});
+
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+    return join(yield* HostProcess.HomeDirectory, AMBLY_HOME_DIR);
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

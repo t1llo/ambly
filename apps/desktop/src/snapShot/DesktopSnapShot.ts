@@ -21,6 +21,7 @@ import {
   type DesktopSnapShotEvent,
   type DesktopSnapShotId,
 } from "@t3tools/contracts";
+import { AMBLY_APP_NAME } from "@t3tools/shared/amblyBrand";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -107,12 +108,9 @@ const FLASH_STATIC_DURATION_MS = 60;
 const FLASH_FRAME_INTERVAL_MS = 16;
 const FLASH_PEAK_OPACITY = 0.08;
 const MAC_SCREEN_CAPTURE_SETTINGS_URL = MAC_PERMISSION_SETTINGS_URLS["screen-recording"];
-const MAC_SCREEN_CAPTURE_PERMISSION_MESSAGE =
-  "Allow Screen Recording in System Settings, then restart T3 Code.";
-const MAC_ACCESSIBILITY_PERMISSION_MESSAGE =
-  "Allow Accessibility in System Settings, then restart T3 Code.";
-const MAC_BOTH_PERMISSIONS_MESSAGE =
-  "Allow Accessibility and Screen Recording in System Settings, then restart T3 Code.";
+const MAC_SCREEN_CAPTURE_PERMISSION_MESSAGE = `Allow Screen Recording in System Settings, then restart ${AMBLY_APP_NAME}.`;
+const MAC_ACCESSIBILITY_PERMISSION_MESSAGE = `Allow Accessibility in System Settings, then restart ${AMBLY_APP_NAME}.`;
+const MAC_BOTH_PERMISSIONS_MESSAGE = `Allow Accessibility and Screen Recording in System Settings, then restart ${AMBLY_APP_NAME}.`;
 const MAC_PERMISSION_MESSAGES = new Set([
   MAC_SCREEN_CAPTURE_PERMISSION_MESSAGE,
   MAC_ACCESSIBILITY_PERMISSION_MESSAGE,

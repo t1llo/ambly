@@ -819,7 +819,7 @@ ${{ url: truncateForPrompt(url) }}`),
                             message: mediaBlockedMessage(blocked),
                             detail: m(
                               msg(
-                                "Allow T3 Code in System Settings › Privacy & Security, then restart T3 Code.",
+                                "Allow Ambly in System Settings › Privacy & Security, then restart Ambly.",
                               ),
                             ),
                           },
