@@ -53,7 +53,7 @@ const WINDOWS_APP_EXECUTABLES = [
   "BraveSoftware\\Brave-Browser\\Application\\brave.exe",
 ] as const;
 
-export function localBrowserCandidates(
+function localBrowserCandidates(
   platform: NodeJS.Platform,
   env: NodeJS.ProcessEnv,
   path: Path.Path,

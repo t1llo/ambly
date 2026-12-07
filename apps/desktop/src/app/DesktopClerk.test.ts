@@ -189,7 +189,7 @@ describe("DesktopClerk", () => {
     );
 
     assert.deepEqual(events, [
-      "setPath:userData:/tmp/app-data/t3code-v2",
+      "setPath:userData:/tmp/app-data/ambly",
       "requestSingleInstanceLock",
       "on:second-instance",
       "on:open-url",

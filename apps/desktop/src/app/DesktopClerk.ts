@@ -100,7 +100,7 @@ function createDesktopClerkBridge(tokenDirectory: string, isDevelopment: boolean
   });
 }
 
-export const makeWithOptions = Effect.fn("DesktopClerk.make")(function* ({
+const makeWithOptions = Effect.fn("DesktopClerk.make")(function* ({
   allowConnect = T3_CONNECT_ENABLED,
 }: { readonly allowConnect?: boolean } = {}) {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
