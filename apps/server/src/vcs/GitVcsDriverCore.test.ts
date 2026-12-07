@@ -2465,6 +2465,23 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           [result.commits[0]?.subject, result.commits[99]?.subject],
           ["feature 101", "feature 2"],
         );
+
+        const history = yield* driver.getReviewBranchCommits({ cwd, scope: "history" });
+        assert.strictEqual(history.truncated, true);
+        assert.strictEqual(history.commits.length, 50);
+        assert.strictEqual(history.commits[0]?.sha, result.commits[0]?.sha);
+        assert.deepStrictEqual(
+          [history.commits[0]?.subject, history.commits[49]?.subject],
+          ["feature 101", "feature 52"],
+        );
+
+        yield* git(cwd, ["checkout", initialBranch]);
+        const onBaseBranch = yield* driver.getReviewBranchCommits({ cwd, baseRef: initialBranch });
+        assert.deepStrictEqual(onBaseBranch, { commits: [], truncated: false });
+        const baseHistory = yield* driver.getReviewBranchCommits({ cwd, scope: "history" });
+        assert.strictEqual(baseHistory.truncated, false);
+        assert.strictEqual(baseHistory.commits.length, 1);
+        assert.strictEqual(baseHistory.commits[0]?.sha, yield* git(cwd, ["rev-parse", "HEAD"]));
       }),
     );
 

@@ -141,6 +141,7 @@ const ZERO_GIT_OID_PATTERN = /^0+$/;
 // Git's ident clean step (convert.c ident_to_git): `$Id:` up to the next `$` on the same line.
 const GIT_IDENT_KEYWORD = /\$Id:[^$\n]*\$/g;
 const REVIEW_BRANCH_COMMIT_LIMIT = 100;
+const REVIEW_HISTORY_COMMIT_LIMIT = 50;
 const REVIEW_BRANCH_SUBJECT_LIMIT = 300;
 const truncateReviewSubject = (subject: string) =>
   subject.slice(
@@ -6200,11 +6201,11 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       }
       return yield* reviewCommitError(cwd, "Could not resolve the current branch commit.");
     }
-    const { mergeBase } = yield* resolveReviewMergeBase(
-      cwd,
-      repository.currentBranch,
-      input.baseRef,
-    );
+    const isHistory = input.scope === "history";
+    const limit = isHistory ? REVIEW_HISTORY_COMMIT_LIMIT : REVIEW_BRANCH_COMMIT_LIMIT;
+    const revisionRange = isHistory
+      ? "HEAD"
+      : `${(yield* resolveReviewMergeBase(cwd, repository.currentBranch, input.baseRef)).mergeBase}..HEAD`;
     const result = yield* executeGit(
       "GitVcsDriver.getReviewBranchCommits",
       cwd,
@@ -6214,8 +6215,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         "--no-notes",
         "--no-show-signature",
         "--format=%H%x00%s%x00%cI",
-        `--max-count=${REVIEW_BRANCH_COMMIT_LIMIT + 1}`,
-        `${mergeBase}..HEAD`,
+        `--max-count=${limit + 1}`,
+        revisionRange,
       ],
       {
         maxOutputBytes: REVIEW_BRANCH_COMMIT_MAX_OUTPUT_BYTES,
@@ -6228,11 +6229,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const fields = result.stdout.split("\0");
     const completeFieldCount = fields.length - 1;
     const commits: Array<{ sha: string; subject: string; committedAt: string }> = [];
-    for (
-      let index = 0;
-      index + 2 < completeFieldCount && commits.length <= REVIEW_BRANCH_COMMIT_LIMIT;
-      index += 3
-    ) {
+    for (let index = 0; index + 2 < completeFieldCount && commits.length <= limit; index += 3) {
       const sha = fields[index];
       const subject = fields[index + 1];
       const committedAt = fields[index + 2];
@@ -6250,8 +6247,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       return yield* reviewCommitError(cwd, "Branch commit metadata exceeds the response limit.");
     }
     return {
-      commits: commits.slice(0, REVIEW_BRANCH_COMMIT_LIMIT),
-      truncated: result.stdoutTruncated || commits.length > REVIEW_BRANCH_COMMIT_LIMIT,
+      commits: commits.slice(0, limit),
+      truncated: result.stdoutTruncated || commits.length > limit,
     };
   });
 

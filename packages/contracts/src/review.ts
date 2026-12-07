@@ -45,9 +45,13 @@ export const ReviewDiffPreviewInput = Schema.Struct({
 });
 export type ReviewDiffPreviewInput = typeof ReviewDiffPreviewInput.Type;
 
+export const ReviewBranchCommitsScope = Schema.Literals(["branch", "history"]);
+export type ReviewBranchCommitsScope = typeof ReviewBranchCommitsScope.Type;
+
 export const ReviewBranchCommitsInput = Schema.Struct({
   cwd: NonBlankString,
   baseRef: Schema.optional(GitRefName),
+  scope: Schema.optionalKey(ReviewBranchCommitsScope),
 });
 export type ReviewBranchCommitsInput = typeof ReviewBranchCommitsInput.Type;
 

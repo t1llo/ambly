@@ -114,10 +114,14 @@ import {
 } from "./ui/combobox";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -305,6 +309,8 @@ export default function DiffPanel({
   const [baseRefPickerOpen, setBaseRefPickerOpen] = useState(false);
   // The open commit menu keeps the list it opened with, so rows do not move under the pointer.
   const [openCommitMenu, setOpenCommitMenu] = useState<ReviewBranchCommitsResult | null>(null);
+  const [openHistoryMenu, setOpenHistoryMenu] = useState<ReviewBranchCommitsResult | null>(null);
+  const [showCommitHistoryCwd, setShowCommitHistoryCwd] = useState<string | null>(null);
 
   const routeThreadRef = useThreadRouteRef();
   const activeThreadId = routeThreadRef?.threadId ?? null;
@@ -636,6 +642,29 @@ export default function DiffPanel({
     messages,
   );
   const branchCommits = openCommitMenu ?? branchCommitsQuery.data;
+  const showCommitHistory = gitCwd !== undefined && showCommitHistoryCwd === gitCwd;
+  const isAutoHistory =
+    !branchCommitsQuery.error && branchCommits !== null && branchCommits.commits.length === 0;
+  const needsHistoryCommits = showCommitHistory || isAutoHistory;
+  const historyCommitsQuery = useEnvironmentQuery(
+    visible && isGitRepo && canReadFiles && activeThread && gitCwd && needsHistoryCommits
+      ? reviewEnvironment.branchCommits({
+          environmentId: activeThread.environmentId,
+          input: {
+            cwd: gitCwd,
+            scope: "history",
+          },
+        })
+      : null,
+    messages,
+  );
+  const historyCommits = openHistoryMenu ?? historyCommitsQuery.data;
+  const hasBranchCommits = (branchCommits?.commits.length ?? 0) > 0;
+  const showingHistory = isAutoHistory || (hasBranchCommits && showCommitHistory);
+  const displayedCommits = showingHistory ? historyCommits : branchCommits;
+  const displayedCommitsError = showingHistory
+    ? historyCommitsQuery.error
+    : branchCommitsQuery.error;
   const activeThreadRefreshKey = panelThreadRef
     ? `${panelThreadRef.environmentId}:${panelThreadRef.threadId}`
     : null;
@@ -1361,97 +1390,124 @@ export default function DiffPanel({
               <DropdownMenuSub
                 onOpenChange={(open) => {
                   setOpenCommitMenu(open ? (branchCommitsQuery.data ?? null) : null);
+                  setOpenHistoryMenu(open ? (historyCommitsQuery.data ?? null) : null);
                   if (!open) return;
                   // The menu keeps the list it opened with; the refreshed one shows next time.
                   branchCommitsQuery.refresh();
+                  if (needsHistoryCommits) historyCommitsQuery.refresh();
                 }}
               >
                 <DropdownMenuSubTrigger>
                   <T>Commits</T>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="max-h-80 w-96">
-                  <DropdownMenuRadioGroup
-                    value={selectedCommitValue}
-                    onValueChange={selectScopeValue}
-                  >
-                    {branchCommits?.commits.map((commit) => {
-                      const commitUrl = projectCommitUrl(commitLinkIdentity, commit.sha);
-                      return (
-                        <div
-                          key={commit.sha}
-                          className={cn(
-                            "flex items-center rounded-sm hover:bg-accent has-data-highlighted:bg-accent has-focus-visible:bg-accent [&_[data-checked]]:bg-transparent [&_[data-highlighted]]:bg-transparent",
-                            selectedCommitSha === commit.sha && "bg-foreground/[0.08]",
-                          )}
-                        >
-                          <SharedTooltipTrigger
-                            render={
-                              <DropdownMenuRadioItem
-                                className="min-w-0 flex-1"
-                                value={`commit:${commit.sha}`}
-                                closeOnClick
-                              />
-                            }
-                            label={commit.subject}
-                            side="right"
-                            className="max-w-80"
+                  {hasBranchCommits ? (
+                    <>
+                      <DropdownMenuCheckboxItem
+                        variant="switch"
+                        checked={showCommitHistory}
+                        closeOnClick={false}
+                        onCheckedChange={(checked) => {
+                          setShowCommitHistoryCwd(checked ? (gitCwd ?? null) : null);
+                          setOpenHistoryMenu(null);
+                        }}
+                      >
+                        <T>Show history</T>
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  ) : null}
+                  <DropdownMenuGroup>
+                    {showingHistory &&
+                    displayedCommits !== null &&
+                    displayedCommits.commits.length > 0 ? (
+                      <DropdownMenuLabel>
+                        <T>Recent commits</T>
+                      </DropdownMenuLabel>
+                    ) : null}
+                    <DropdownMenuRadioGroup
+                      value={selectedCommitValue}
+                      onValueChange={selectScopeValue}
+                    >
+                      {displayedCommits?.commits.map((commit) => {
+                        const commitUrl = projectCommitUrl(commitLinkIdentity, commit.sha);
+                        return (
+                          <div
+                            key={commit.sha}
+                            className={cn(
+                              "flex items-center rounded-sm hover:bg-accent has-data-highlighted:bg-accent has-focus-visible:bg-accent [&_[data-checked]]:bg-transparent [&_[data-highlighted]]:bg-transparent",
+                              selectedCommitSha === commit.sha && "bg-foreground/[0.08]",
+                            )}
                           >
-                            <span className="flex items-center gap-3">
-                              <span className="min-w-0 flex-1 truncate">{commit.subject}</span>
-                              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                                {formatRelativeTimeLabel(commit.committedAt, undefined, messages)}
-                              </span>
-                            </span>
-                          </SharedTooltipTrigger>
-                          {commitUrl ? (
-                            <DropdownMenuItem
-                              className="shrink-0"
+                            <SharedTooltipTrigger
                               render={
-                                <a
-                                  href={commitUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={gt`Open commit ${{ sha: commit.sha.slice(0, 7) }}`}
+                                <DropdownMenuRadioItem
+                                  className="min-w-0 flex-1"
+                                  value={`commit:${commit.sha}`}
+                                  closeOnClick
                                 />
                               }
-                              onClick={(event) => openCommitUrl(event, commitUrl)}
+                              label={commit.subject}
+                              side="right"
+                              className="max-w-80"
                             >
-                              <span className="font-mono text-xs text-muted-foreground underline underline-offset-4">
+                              <span className="flex items-center gap-3">
+                                <span className="min-w-0 flex-1 truncate">{commit.subject}</span>
+                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                                  {formatRelativeTimeLabel(commit.committedAt, undefined, messages)}
+                                </span>
+                              </span>
+                            </SharedTooltipTrigger>
+                            {commitUrl ? (
+                              <DropdownMenuItem
+                                className="shrink-0"
+                                render={
+                                  <a
+                                    href={commitUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={gt`Open commit ${{ sha: commit.sha.slice(0, 7) }}`}
+                                  />
+                                }
+                                onClick={(event) => openCommitUrl(event, commitUrl)}
+                              >
+                                <span className="font-mono text-xs text-muted-foreground underline underline-offset-4">
+                                  {commit.sha.slice(0, 7)}
+                                </span>
+                              </DropdownMenuItem>
+                            ) : (
+                              <span className="shrink-0 px-2 font-mono text-xs text-muted-foreground">
                                 {commit.sha.slice(0, 7)}
                               </span>
-                            </DropdownMenuItem>
-                          ) : (
-                            <span className="shrink-0 px-2 font-mono text-xs text-muted-foreground">
-                              {commit.sha.slice(0, 7)}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </DropdownMenuRadioGroup>
-                  {branchCommitsQuery.error ? (
-                    <DropdownMenuItem disabled>{branchCommitsQuery.error}</DropdownMenuItem>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuGroup>
+                  {displayedCommitsError ? (
+                    <DropdownMenuItem disabled>{displayedCommitsError}</DropdownMenuItem>
                   ) : !canReadFiles ? (
                     <DropdownMenuItem disabled>
                       {fileAccess.isPending
                         ? gt`Checking file access...`
                         : (fileAccess.error ?? gt`This connection cannot read local diffs.`)}
                     </DropdownMenuItem>
-                  ) : branchCommits === null ? (
+                  ) : displayedCommits === null ? (
                     <DropdownMenuItem disabled>
                       <T>Loading commits...</T>
                     </DropdownMenuItem>
-                  ) : branchCommits.commits.length === 0 ? (
+                  ) : displayedCommits.commits.length === 0 ? (
                     <DropdownMenuItem disabled>
                       <T>No commits on this branch.</T>
                     </DropdownMenuItem>
-                  ) : branchCommits.truncated ? (
+                  ) : displayedCommits.truncated ? (
                     <DropdownMenuItem disabled>
                       {gt`${plural(
-                        { count: branchCommits.commits.length },
+                        { count: displayedCommits.commits.length },
                         {
-                          one: part`Showing latest ${{ count: branchCommits.commits.length }} commits`,
-                          other: part`Showing latest ${{ count: branchCommits.commits.length }} commits`,
+                          one: part`Showing latest ${{ count: displayedCommits.commits.length }} commits`,
+                          other: part`Showing latest ${{ count: displayedCommits.commits.length }} commits`,
                         },
                       )}`}
                     </DropdownMenuItem>
