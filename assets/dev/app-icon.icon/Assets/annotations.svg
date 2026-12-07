@@ -10,28 +10,25 @@
 
   <g stroke="#DDF7FF" stroke-linecap="round" stroke-linejoin="round">
     <g opacity="0.9" stroke-width="0.44">
-      <path d="M15.5309 31V25.6M64.3309 31V25.6M68.1653 31V25.6M107.365 31V25.6"/>
-      <path d="M16.9 27.2H62.96" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
-      <path d="M69.54 27.2H105.99" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
-      <path d="M33.4509 97.3V103M46.4109 97.3V103M65.3653 97.3V103M109.925 97.3V103"/>
-      <path d="M34.82 101.1H45.04" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
-      <path d="M66.74 101.1H108.55" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
-      <path d="M10.2 37H6.1M10.2 47.6H6.1M10.2 93H6.1"/>
-      <path d="M7.9 38.4V46.2" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
-      <path d="M7.9 49V91.6" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
+      <path d="M33.125 104V110M64 104V110M94.875 104V110"/>
+      <path d="M34.5 107.8H62.6" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
+      <path d="M65.4 107.8H93.5" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
+      <path d="M10.2 25.625H6.1M10.2 75.6H6.1M10.2 100.875H6.1"/>
+      <path d="M7.9 27V74.2" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
+      <path d="M7.9 77V99.5" marker-start="url(#arrowStart)" marker-end="url(#arrowEnd)"/>
     </g>
 
     <g opacity="0.58" stroke-width="0.34">
-      <path d="M12.5 35.1H66.8M39.9309 94.8V44.5M64.3309 34.2V49.9M68.1653 34.2V49.9" stroke-dasharray="1.6 1.6"/>
-      <path d="M65.3653 65.2H109.925M87.2 32.7V98.2" stroke-dasharray="1.2 2"/>
-      <circle cx="87.2" cy="65.2" r="20.8"/>
-      <circle cx="87.2" cy="65.2" r="1.1"/>
+      <path d="M12.5 75.6H52.5M12.5 25.625H56M12.5 100.875H30" stroke-dasharray="1.6 1.6"/>
+      <path d="M64 14V104M20 95H108M39 95L70.25 15.625M89 95L57.75 15.625" stroke-dasharray="1.2 2"/>
+      <circle cx="64" cy="75.6" r="11"/>
+      <circle cx="64" cy="75.6" r="1.1"/>
     </g>
 
     <g opacity="0.76" stroke-width="0.4">
       <path d="M24 20V24M22 22H26M101 17V21M99 19H103M114 106V110M112 108H116"/>
-      <path d="M54 107L57 110M57 107L54 110M16 74L19 77M19 74L16 77"/>
-      <path d="M74 22H82M78 18V26" stroke-dasharray="0.7 1.1"/>
+      <path d="M108 58L111 61M111 58L108 61M18 112L21 115M21 112L18 115"/>
+      <path d="M90 34H98M94 30V38" stroke-dasharray="0.7 1.1"/>
     </g>
   </g>
 </svg>
