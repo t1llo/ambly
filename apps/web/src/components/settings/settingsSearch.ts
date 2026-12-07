@@ -848,6 +848,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("timestamp clock locale system browser os 12 hour 24 hour")],
   },
   {
+    id: "feature-usage-local",
+    title: msg("Count feature usage locally"),
+    to: "/settings/general",
+    searchTerms: [msg("feature usage counter local privacy reset show file")],
+  },
+  {
     id: "response-streaming",
     title: msg("Response streaming"),
     to: "/settings/threads",

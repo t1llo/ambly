@@ -86,6 +86,7 @@ import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
 import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
+import { trackUsage } from "~/lib/featureUsage";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
 import { issueEnvironment } from "~/state/issues";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
@@ -386,6 +387,11 @@ function RightPanelEmptyState(props: {
   const messages = useMessages();
   const [highlight, setHighlight] = useState(-1);
 
+  const trackOpen = (kind: string, fn: () => void) => () => {
+    trackUsage(`ui:right-panel:${kind}`);
+    fn();
+  };
+
   const actions = [
     {
       label: msg("Browser"),
@@ -393,7 +399,7 @@ function RightPanelEmptyState(props: {
       shortcut: "B",
       available: props.browserAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.browser),
-      onClick: props.onAddBrowser,
+      onClick: trackOpen("preview", props.onAddBrowser),
     },
     {
       label: msg("Terminal"),
@@ -401,7 +407,7 @@ function RightPanelEmptyState(props: {
       shortcut: "T",
       available: props.terminalAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.terminal),
-      onClick: props.onAddTerminal,
+      onClick: trackOpen("terminal", props.onAddTerminal),
     },
     {
       label: msg("Files"),
@@ -409,7 +415,7 @@ function RightPanelEmptyState(props: {
       shortcut: "F",
       available: props.filesAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.files),
-      onClick: props.onAddFiles,
+      onClick: trackOpen("files", props.onAddFiles),
     },
     {
       label: msg("Diff"),
@@ -417,7 +423,7 @@ function RightPanelEmptyState(props: {
       shortcut: "D",
       available: props.diffAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.diff),
-      onClick: props.onAddDiff,
+      onClick: trackOpen("diff", props.onAddDiff),
     },
     {
       label: msg("Pull request"),
@@ -426,7 +432,7 @@ function RightPanelEmptyState(props: {
       available: props.pullRequestAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.pullRequest),
       onPreload: preloadPullRequestDetailPanel,
-      onClick: props.onAddPullRequest,
+      onClick: trackOpen("pull-request", props.onAddPullRequest),
     },
     {
       label: msg("Linked items"),
@@ -435,7 +441,7 @@ function RightPanelEmptyState(props: {
       available: props.pullRequestsAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.pullRequests),
       onPreload: preloadThreadPullRequestsPanel,
-      onClick: props.onAddPullRequests,
+      onClick: trackOpen("pull-requests", props.onAddPullRequests),
     },
     {
       label: msg("Device"),
@@ -444,7 +450,7 @@ function RightPanelEmptyState(props: {
       shortcut: "M",
       available: props.deviceAvailable,
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
-      onClick: props.onAddDevice,
+      onClick: trackOpen("device", props.onAddDevice),
     },
     ...(props.onAddSideChat
       ? [
@@ -456,7 +462,7 @@ function RightPanelEmptyState(props: {
             available: props.sideChatAvailable && !props.sideChatDisabledReason,
             disabledReason:
               props.sideChatDisabledReason ?? messages(SURFACE_UNAVAILABLE_HINTS.sideChat),
-            onClick: props.onAddSideChat,
+            onClick: trackOpen("side-chat", props.onAddSideChat),
           },
         ]
       : []),
@@ -594,7 +600,10 @@ function RightPanelEmptyState(props: {
                       {props.browserProfiles.map((profile) => (
                         <MenuItem
                           key={profile.id}
-                          onClick={() => props.onAddBrowserInProfile(profile.id)}
+                          onClick={() => {
+                            trackUsage("ui:right-panel:preview");
+                            props.onAddBrowserInProfile(profile.id);
+                          }}
                         >
                           <span className="min-w-0 truncate">{profile.name}</span>
                         </MenuItem>
@@ -1304,6 +1313,11 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     });
   };
 
+  const trackOpen = (kind: string, fn: () => void) => () => {
+    trackUsage(`ui:right-panel:${kind}`);
+    fn();
+  };
+
   const addSurfaceActions = [
     {
       label: msg("Browser"),
@@ -1311,7 +1325,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       shortcut: "B",
       available: props.browserAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.browser),
-      onClick: props.onAddBrowser,
+      onClick: trackOpen("preview", props.onAddBrowser),
     },
     {
       label: msg("Terminal"),
@@ -1319,7 +1333,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       shortcut: "T",
       available: props.terminalAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.terminal),
-      onClick: props.onAddTerminal,
+      onClick: trackOpen("terminal", props.onAddTerminal),
     },
     {
       label: msg("Files"),
@@ -1327,7 +1341,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       shortcut: "F",
       available: props.filesAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.files),
-      onClick: props.onAddFiles,
+      onClick: trackOpen("files", props.onAddFiles),
     },
     {
       label: msg("Diff"),
@@ -1335,7 +1349,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       shortcut: "D",
       available: props.diffAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.diff),
-      onClick: props.onAddDiff,
+      onClick: trackOpen("diff", props.onAddDiff),
     },
     {
       label: msg("Pull request"),
@@ -1344,7 +1358,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       available: props.pullRequestAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.pullRequest),
       onPreload: preloadPullRequestDetailPanel,
-      onClick: props.onAddPullRequest,
+      onClick: trackOpen("pull-request", props.onAddPullRequest),
     },
     {
       label: msg("Linked items"),
@@ -1353,7 +1367,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       available: props.pullRequestsAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.pullRequests),
       onPreload: preloadThreadPullRequestsPanel,
-      onClick: props.onAddPullRequests,
+      onClick: trackOpen("pull-requests", props.onAddPullRequests),
     },
     {
       label: msg("Device"),
@@ -1361,7 +1375,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       shortcut: "M",
       available: props.deviceAvailable,
       disabledReason: messages(SURFACE_DISABLED_REASONS.device),
-      onClick: props.onAddDevice,
+      onClick: trackOpen("device", props.onAddDevice),
     },
     ...(props.onAddSideChat
       ? [
@@ -1372,7 +1386,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             available: props.sideChatAvailable === true && !props.sideChatDisabledReason,
             disabledReason:
               props.sideChatDisabledReason ?? messages(SURFACE_DISABLED_REASONS.sideChat),
-            onClick: props.onAddSideChat,
+            onClick: trackOpen("side-chat", props.onAddSideChat),
           },
         ]
       : []),
@@ -1561,6 +1575,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         return;
       }
       setSelection(null);
+      trackUsage(`ui:right-panel:${surface.kind}`);
       props.onActivate(surface);
     },
   );
@@ -1791,7 +1806,10 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                               {browserProfiles.map((profile) => (
                                 <MenuItem
                                   key={profile.id}
-                                  onClick={() => props.onAddBrowserInProfile(profile.id)}
+                                  onClick={() => {
+                                    trackUsage("ui:right-panel:preview");
+                                    props.onAddBrowserInProfile(profile.id);
+                                  }}
                                 >
                                   <span className="min-w-0 truncate">{profile.name}</span>
                                 </MenuItem>

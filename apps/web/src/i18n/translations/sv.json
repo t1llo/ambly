@@ -22884,5 +22884,12 @@
   "d4d989604a89eb92": "VS Code",
   "1013c711c1baeff5": "vscode dark modern",
   "abc46b1747117008": "Visa historik",
-  "62cafc92cbe4ae35": "Senaste commits"
+  "62cafc92cbe4ae35": "Senaste commits",
+  "85e9634badc95587": "Räknare för funktionsanvändning återställda",
+  "3dab041b9c49047a": "Funktionsanvändning",
+  "9dcb8d5164801fe7": "Räkna funktionsanvändning lokalt",
+  "78de9d014f8f05c1": "Håller en lokal räkning över vilka funktioner du använder på den här datorn. Inget skickas någonstans.",
+  "bb9faaf368769dc3": "Visa fil",
+  "9d1c19e5e03530b0": "Återställ räknare",
+  "8b75043225df874d": "funktionsanvändning räknare lokalt integritet återställ visa fil"
 }

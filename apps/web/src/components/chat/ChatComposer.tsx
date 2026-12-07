@@ -98,6 +98,7 @@ import {
   detectComposerTrigger,
   expandCollapsedComposerCursor,
   formatAssistantCitationForComposer,
+  trackComposerSlashCommand,
   isPathSuggestionCurrent,
   extendReplacementRangeForTrailingSpace,
   replaceTextRange,
@@ -2238,6 +2239,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           focusEditorAfterReplace: false,
         });
         if (applied) {
+          trackComposerSlashCommand("model", "builtin");
           setComposerHighlightedItemId(null);
           setIsComposerModelPickerOpen(true);
         }
@@ -2248,6 +2250,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
         });
         if (applied) {
+          trackComposerSlashCommand("clear", "builtin");
           setComposerHighlightedItemId(null);
           props.onFreshSession?.();
         }
@@ -2273,6 +2276,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           focusEditorAfterReplace: false,
         });
         if (applied) {
+          trackComposerSlashCommand(item.command.name, "provider");
           setComposerHighlightedItemId(null);
           onUsageLimitsCommand();
         }
@@ -2288,6 +2292,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         expectedText: snapshot.value.slice(trigger.rangeStart, replacementRangeEnd),
       });
       if (applied) {
+        trackComposerSlashCommand(item.command.name, "provider");
         setComposerHighlightedItemId(null);
       }
       return;

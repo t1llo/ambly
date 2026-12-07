@@ -24,9 +24,17 @@ import {
   type ShortcutEventLike,
   type ShortcutMatchContext,
 } from "./keybindings";
+import { composerSlashCommandUsageKey, trackUsage } from "./lib/featureUsage";
 
 export type ComposerTriggerKind = "path" | "pull-request" | "slash-command" | "skill";
 export type ComposerSlashCommand = "model" | "side" | "btw" | "clear";
+
+export function trackComposerSlashCommand(
+  command: string,
+  kind: "builtin" | "provider" = "builtin",
+): void {
+  trackUsage(composerSlashCommandUsageKey(command, kind));
+}
 export type ComposerSubmissionIntent = "foreground" | "background" | "next" | "alternate";
 
 export interface ComposerTrigger {

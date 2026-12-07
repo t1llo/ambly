@@ -24,6 +24,7 @@ import {
 } from "@t3tools/shared/keybindings";
 import { isElectron } from "./env";
 import { isEditableFocused } from "./lib/editableFocus";
+import { shortcutUsageKey, trackUsage } from "./lib/featureUsage";
 import { projectScriptIdFromCommand } from "./projectScripts";
 import { getKeyboardLayoutMap } from "./keyboardLayout";
 
@@ -68,6 +69,8 @@ interface ShortcutResolveOptions extends ShortcutMatchOptions {
   readContext?: () => Partial<ShortcutMatchContext>;
   /** The commands the caller handles; when no binding for the key is one, context is never read. */
   matchCommand?: (command: KeybindingCommand) => boolean;
+  /** Set false for speculative probes that check whether a key is bound without dispatching it. */
+  recordUsage?: boolean;
 }
 
 interface ResolvedShortcutLabelOptions extends ShortcutMatchOptions {
@@ -215,6 +218,8 @@ function matchesCommandShortcut(
   );
 }
 
+const trackedShortcutEvents = new WeakSet<object>();
+
 export function resolveShortcutCommand(
   event: ShortcutEventLike,
   keybindings: ResolvedKeybindingsConfig,
@@ -224,7 +229,20 @@ export function resolveShortcutCommand(
   // An exact match the caller does not handle must still block the dotted-I fallback.
   const match = (fallback: boolean, filter: boolean) =>
     matchShortcutCommand(event, keybindings, options, fallback, filter);
-  return match(false, !isDottedI) ?? (isDottedI ? match(true, true) : null);
+  const command = match(false, !isDottedI) ?? (isDottedI ? match(true, true) : null);
+  if (command !== null && options?.recordUsage !== false) {
+    const nativeEvent =
+      "nativeEvent" in event ? (event as { readonly nativeEvent?: unknown }).nativeEvent : event;
+    if (
+      typeof KeyboardEvent !== "undefined" &&
+      nativeEvent instanceof KeyboardEvent &&
+      !trackedShortcutEvents.has(nativeEvent)
+    ) {
+      trackedShortcutEvents.add(nativeEvent);
+      trackUsage(shortcutUsageKey(command));
+    }
+  }
+  return command;
 }
 
 const bindingIndexesByKeyCache = new WeakMap<

@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./git.ts";
+import { AMBLY_USAGE_WS_METHODS } from "./amblyUsage.ts";
 import {
   AuthAccessWriteScope,
   AuthEnvironmentMaintainScope,
@@ -113,6 +114,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   // Send stores and sends a report from a thread's turn: the bar of running that thread.
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
+  [AMBLY_USAGE_WS_METHODS.record]: AuthOrchestrationOperateScope,
+  [AMBLY_USAGE_WS_METHODS.update]: AuthSettingsWriteScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

@@ -3,6 +3,7 @@ import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m } from "../i18n/messages";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
+import { trackUsage } from "../lib/featureUsage";
 import {
   type EnvironmentId,
   IN_REVIEW_THREAD_TAG,
@@ -638,13 +639,25 @@ function useSidebarThreads(input: {
         count: current.count + THREAD_LIST_SETTLED_PAGE_COUNT,
       })),
     settledShelfExpanded,
-    toggleSettledShelf: () => setSettledShelfExpanded((value) => !value),
+    toggleSettledShelf: () => {
+      trackUsage("ui:sidebar:settled");
+      setSettledShelfExpanded((value) => !value);
+    },
     snoozedShelfExpanded,
-    toggleSnoozedShelf: () => setSnoozedShelfExpanded((value) => !value),
+    toggleSnoozedShelf: () => {
+      trackUsage("ui:sidebar:snoozed");
+      setSnoozedShelfExpanded((value) => !value);
+    },
     reviewShelfExpanded,
-    toggleReviewShelf: () => setReviewShelfExpanded((value) => !value),
+    toggleReviewShelf: () => {
+      trackUsage("ui:sidebar:review");
+      setReviewShelfExpanded((value) => !value);
+    },
     workingShelfExpanded,
-    toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
+    toggleWorkingShelf: () => {
+      trackUsage("ui:sidebar:working");
+      setWorkingShelfExpanded((value) => !value);
+    },
     projectFolders,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);

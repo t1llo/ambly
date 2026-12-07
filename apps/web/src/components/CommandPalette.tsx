@@ -111,6 +111,7 @@ import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstra
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useOpenPanelPullRequestUrl } from "../hooks/useOpenPanelPullRequestUrl";
 import { copyThreadReference } from "../lib/copyThreadReference";
+import { commandPaletteUsageKey, trackUsage } from "../lib/featureUsage";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
 import {
   queueWorkspaceFocusFromPalette,
@@ -3030,7 +3031,7 @@ function OpenCommandPaletteDialog(props: {
       event.preventDefault();
       event.stopPropagation();
       if (matchingItem) {
-        executeItem(matchingItem);
+        executeItem(matchingItem, "shortcut");
       }
       return;
     }
@@ -3176,7 +3177,10 @@ function OpenCommandPaletteDialog(props: {
     }
   }
 
-  function executeItem(item: CommandPaletteActionItem | CommandPaletteSubmenuItem): void {
+  function executeItem(
+    item: CommandPaletteActionItem | CommandPaletteSubmenuItem,
+    source: "palette" | "shortcut" = "palette",
+  ): void {
     if (item.disabled) {
       return;
     }
@@ -3184,6 +3188,10 @@ function OpenCommandPaletteDialog(props: {
     if (item.kind === "submenu") {
       pushPaletteView(item);
       return;
+    }
+
+    if (source === "palette") {
+      trackUsage(commandPaletteUsageKey(item));
     }
 
     if (!item.keepOpen) {

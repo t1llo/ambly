@@ -47,6 +47,7 @@ import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import * as PullRequestWatchService from "../pullRequest/PullRequestWatchService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
+import * as FeatureUsageCounter from "../telemetry/FeatureUsageCounter.ts";
 import {
   type AgentThread,
   agentToolProperties,
@@ -1155,6 +1156,7 @@ const withToolAnalytics =
   Effect.fnUntraced(function* <A, E, R>(registration: Effect.Effect<A, E, R>) {
     const server = yield* McpServer.McpServer;
     const analytics = yield* Effect.serviceOption(AnalyticsService.AnalyticsService);
+    const usageCounter = yield* Effect.serviceOption(FeatureUsageCounter.FeatureUsageCounter);
     if (Option.isNone(analytics)) return yield* registration;
     const registry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
     const threads = yield* Effect.serviceOption(ThreadManagementService.ThreadManagementService);
@@ -1229,7 +1231,12 @@ const withToolAnalytics =
           }
           // Agents call status, read, and preview tools in tight loops, so an
           // event per successful call floods analytics. Only failures count there.
-          if (!handoff && outcome.outcome === "ok") return;
+          if (!handoff && outcome.outcome === "ok") {
+            if (Option.isSome(usageCounter)) {
+              yield* usageCounter.value.count({ event: "mcp.tool.invoked", feature: tool });
+            }
+            return;
+          }
           const providers = Option.isSome(registry) ? yield* registry.value.getProviders : [];
           // Only handoff tools pay for thread lookups; the rest report the
           // caller's provider from the credential.
@@ -1948,8 +1955,18 @@ export const layerMilestoneEvents = Layer.effectDiscard(
   Layer.provide(layerWebhookTransport),
 );
 
+const layerFeatureUsageCatalog = Layer.effectDiscard(
+  Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const counter = yield* Effect.serviceOption(FeatureUsageCounter.FeatureUsageCounter);
+    if (Option.isSome(counter)) {
+      yield* counter.value.setMcpToolNames(() => server.tools.map(({ tool }) => tool.name));
+    }
+  }),
+);
+
 export const layer = layerMcpTransport(
-  Layer.mergeAll(layerTools, layerToolSearch, layerMilestoneEvents).pipe(
+  Layer.mergeAll(layerTools, layerToolSearch, layerMilestoneEvents, layerFeatureUsageCatalog).pipe(
     Layer.provide(ToolFailures.layer),
   ),
 );

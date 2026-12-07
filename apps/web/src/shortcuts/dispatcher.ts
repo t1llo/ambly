@@ -68,7 +68,7 @@ export function isInsideKeybindingCapture(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("[data-keybinding-capture]") !== null;
 }
 
-function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
+function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent, recordUsage = true) {
   if (event.isComposing || event.keyCode === 229) return undefined;
   const { commands, options } = scope;
   const command = resolveShortcutCommand(
@@ -77,6 +77,7 @@ function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
     {
       matchCommand: (candidate) => commands[candidate] !== undefined,
       readContext: () => ({ ...readFocusContext(event), ...options.context?.() }),
+      recordUsage,
     },
   );
   return command === null ? undefined : commands[command];
@@ -100,7 +101,7 @@ export function hasCommandForKeyDown(event: KeyboardEvent): boolean {
   return globalScopes.some(
     (scope) =>
       (!scope.options.when || scope.options.when(event)) &&
-      scopeCommandHandler(scope, event) !== undefined,
+      scopeCommandHandler(scope, event, false) !== undefined,
   );
 }
 

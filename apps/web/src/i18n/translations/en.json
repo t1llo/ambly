@@ -22749,5 +22749,12 @@
   "d4d989604a89eb92": "VS Code",
   "1013c711c1baeff5": "vscode dark modern",
   "abc46b1747117008": "Show history",
-  "62cafc92cbe4ae35": "Recent commits"
+  "62cafc92cbe4ae35": "Recent commits",
+  "85e9634badc95587": "Feature usage counts reset",
+  "3dab041b9c49047a": "Feature usage",
+  "9dcb8d5164801fe7": "Count feature usage locally",
+  "78de9d014f8f05c1": "Keep a local count of which features you use on this machine. Nothing is ever sent anywhere.",
+  "bb9faaf368769dc3": "Show file",
+  "9d1c19e5e03530b0": "Reset counts",
+  "8b75043225df874d": "feature usage counter local privacy reset show file"
 }

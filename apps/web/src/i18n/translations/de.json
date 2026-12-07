@@ -23110,5 +23110,12 @@
   "d4d989604a89eb92": "VS Code",
   "1013c711c1baeff5": "vscode dark modern",
   "abc46b1747117008": "Verlauf anzeigen",
-  "62cafc92cbe4ae35": "Letzte Commits"
+  "62cafc92cbe4ae35": "Letzte Commits",
+  "85e9634badc95587": "Zähler für Funktionsnutzung zurückgesetzt",
+  "3dab041b9c49047a": "Funktionsnutzung",
+  "9dcb8d5164801fe7": "Funktionsnutzung lokal zählen",
+  "78de9d014f8f05c1": "Zählt lokal auf diesem Gerät, welche Funktionen du nutzt. Es wird nichts versendet.",
+  "bb9faaf368769dc3": "Datei anzeigen",
+  "9d1c19e5e03530b0": "Zähler zurücksetzen",
+  "8b75043225df874d": "Funktionsnutzung Zähler lokal Datenschutz zurücksetzen Datei anzeigen"
 }

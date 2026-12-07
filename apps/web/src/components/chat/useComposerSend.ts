@@ -63,6 +63,7 @@ import {
 import {
   type ComposerSubmissionIntent,
   collapseExpandedComposerCursor,
+  trackComposerSlashCommand,
 } from "../../composer-logic";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { recordPromptSent } from "../GitHubStarPrompt";
@@ -469,6 +470,7 @@ export function useComposerSend(input: ComposerSendInput) {
       isUsageLimitsCommand(promptAtSend)
     ) {
       if (openUsageLimits()) {
+        trackComposerSlashCommand("usage-limits", "builtin");
         setComposerDraftPrompt(composerDraftTarget, "");
         if (currentRouteThreadKeyRef.current === routeThreadKey) {
           promptRef.current = "";
@@ -643,6 +645,7 @@ export function useComposerSend(input: ComposerSendInput) {
       return true;
     };
     if (onSideChat && sendCtx && sideChatCommand && sideChatDisabledReason === null) {
+      trackComposerSlashCommand(/^\s*\/btw\b/i.test(promptAtSend) ? "btw" : "side", "builtin");
       const replyTo =
         useComposerDraftStore.getState().getComposerDraft(composerDraftTarget)?.replyTo ?? null;
       const prompt = withReplyReference(sideChatCommand.prompt, replyTo);

@@ -1,5 +1,6 @@
 import {
   AgentToolsListError,
+  AMBLY_USAGE_WS_METHODS,
   GitCommandError,
   OrchestrationDispatchCommandError,
 } from "@t3tools/contracts";
@@ -298,6 +299,7 @@ import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
+import * as FeatureUsageCounter from "./telemetry/FeatureUsageCounter.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
 import type { TelemetryOwner } from "./telemetry/Identify.ts";
 import * as UsageService from "./usage/UsageService.ts";
@@ -2019,6 +2021,7 @@ export const layerWsRpc = (
       const mcpSignIn = yield* McpSignIn.McpSignIn;
       const agentMcpServers = yield* AgentMcpServers.AgentMcpServers;
       const analytics = yield* AnalyticsService.AnalyticsService;
+      const featureUsageCounter = yield* FeatureUsageCounter.FeatureUsageCounter;
       const originProps = clientAnalyticsProps;
       const recordClientCommandAnalytics = (command: OrchestrationV2Command) => {
         const usage = commandFeatureUsage(command);
@@ -4674,6 +4677,13 @@ export const layerWsRpc = (
               Stream.concat(Stream.make(latest), changes),
             ),
           ),
+        [AMBLY_USAGE_WS_METHODS.record]: (input) =>
+          featureUsageCounter.recordClient(
+            input,
+            typeof originProps.surface === "string" ? originProps.surface : undefined,
+          ),
+        [AMBLY_USAGE_WS_METHODS.status]: () => featureUsageCounter.status,
+        [AMBLY_USAGE_WS_METHODS.update]: (input) => featureUsageCounter.update(input),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =

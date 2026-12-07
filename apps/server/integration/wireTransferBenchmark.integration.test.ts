@@ -196,6 +196,7 @@ import * as SourceControlRepositoryService from "../src/sourceControl/SourceCont
 import * as SourceControlSignIn from "../src/sourceControl/SourceControlSignIn.ts";
 import * as StorageCleanup from "../src/storageCleanup.ts";
 import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
+import * as FeatureUsageCounter from "../src/telemetry/FeatureUsageCounter.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGenerators from "../src/textGeneration/TextGenerators.ts";
 import * as TriageService from "../src/triage/TriageService.ts";
@@ -1325,6 +1326,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
           record: () => Effect.succeed(false),
           recordOwners: () => Effect.void,
         }),
+        Layer.mock(FeatureUsageCounter.FeatureUsageCounter)({}),
         Layer.mock(AntigravityInstallation.AntigravityInstallation)({
           managedDirectory: "/unused",
           supported: true,

@@ -515,6 +515,11 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  WsAmblyUsageRecordRpc,
+  WsAmblyUsageStatusRpc,
+  WsAmblyUsageUpdateRpc,
+} from "./amblyUsage.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -2962,4 +2967,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
+  WsAmblyUsageRecordRpc,
+  WsAmblyUsageStatusRpc,
+  WsAmblyUsageUpdateRpc,
 ).middleware(RpcScopeAuthorization);

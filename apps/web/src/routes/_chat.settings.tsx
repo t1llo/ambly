@@ -1,6 +1,7 @@
+import { settingsRouteUsageKey, trackUsage } from "../lib/featureUsage";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { Outlet, createFileRoute, redirect, useLocation, useRouter } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { RotateCcwIcon } from "lucide-react";
 import { Button } from "../components/ui/button";
@@ -149,6 +150,14 @@ function SettingsContentLayout() {
       ? environment?.environmentId
       : JSON.stringify(search);
   const [restoreSignal, setRestoreSignal] = useState(0);
+  const trackedSettingsPathRef = useRef<string | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records each settings route visit in the local usage counter
+  useEffect(() => {
+    if (trackedSettingsPathRef.current === pathname) return;
+    trackedSettingsPathRef.current = pathname;
+    const key = settingsRouteUsageKey(pathname);
+    if (key !== null) trackUsage(key);
+  }, [pathname]);
 
   return (
     <AppRouteModal label={gt`Settings`}>

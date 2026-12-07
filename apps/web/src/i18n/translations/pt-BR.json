@@ -23051,5 +23051,12 @@
   "d4d989604a89eb92": "VS Code",
   "1013c711c1baeff5": "vscode dark modern",
   "abc46b1747117008": "Mostrar histórico",
-  "62cafc92cbe4ae35": "Commits recentes"
+  "62cafc92cbe4ae35": "Commits recentes",
+  "85e9634badc95587": "Contadores de uso de recursos redefinidos",
+  "3dab041b9c49047a": "Uso de recursos",
+  "9dcb8d5164801fe7": "Contar uso de recursos localmente",
+  "78de9d014f8f05c1": "Mantém uma contagem local dos recursos que você usa nesta máquina. Nada é enviado para lugar nenhum.",
+  "bb9faaf368769dc3": "Mostrar arquivo",
+  "9d1c19e5e03530b0": "Redefinir contadores",
+  "8b75043225df874d": "uso de recursos contador local privacidade redefinir mostrar arquivo"
 }
