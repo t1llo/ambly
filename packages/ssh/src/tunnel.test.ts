@@ -149,6 +149,7 @@ describe("ssh tunnel scripts", () => {
         SshTunnel.buildRemoteT3RunnerScript({
           ...ARCHIVE,
           releaseBaseUrl: "https://mirror-user:mirror-secret@mirror.example/t3",
+          allowArchiveDownload: true,
         }),
       );
       const result = NodeChildProcess.spawnSync("sh", [runner, "--version"], {
@@ -186,7 +187,10 @@ describe("ssh tunnel scripts", () => {
           { mode: 0o755 },
         );
         const runner = NodePath.join(root, "run-t3.sh");
-        NodeFS.writeFileSync(runner, SshTunnel.buildRemoteT3RunnerScript(ARCHIVE));
+        NodeFS.writeFileSync(
+          runner,
+          SshTunnel.buildRemoteT3RunnerScript({ ...ARCHIVE, allowArchiveDownload: true }),
+        );
         const result = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
           encoding: "utf8",
           env: { HOME: NodePath.join(root, "home"), PATH: `${bin}:${process.env.PATH ?? ""}` },
@@ -203,6 +207,55 @@ describe("ssh tunnel scripts", () => {
       }
     },
   );
+
+  it("refuses automatic remote download by default while reusing an existing pinned runtime", () => {
+    const script = SshTunnel.buildRemoteT3RunnerScript(ARCHIVE);
+    assert.notInclude(script, "github.com/pingdotgg");
+
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
+    try {
+      const bin = NodePath.join(root, "bin");
+      const home = NodePath.join(root, "home");
+      NodeFS.mkdirSync(bin);
+      NodeFS.mkdirSync(home);
+      const marker = NodePath.join(root, "downloaded");
+      NodeFS.writeFileSync(
+        NodePath.join(bin, "curl"),
+        `#!/bin/sh\necho called > "${marker}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const runner = NodePath.join(root, "run-t3.sh");
+      NodeFS.writeFileSync(runner, script);
+
+      const missing = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
+        encoding: "utf8",
+        env: { HOME: home, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      });
+      assert.notEqual(missing.status, 0);
+      assert.include(missing.stderr, "automatic runtime download is disabled");
+      assert.include(missing.stderr, `Install t3 ${ARCHIVE.archiveVersion} on the remote host`);
+      assert.isFalse(NodeFS.existsSync(marker));
+
+      const runtimeDir = NodePath.join(home, ".t3", "runtime", "versions", ARCHIVE.archiveVersion);
+      NodeFS.mkdirSync(runtimeDir, { recursive: true });
+      NodeFS.writeFileSync(NodePath.join(runtimeDir, "t3"), '#!/bin/sh\necho "pinned $*"\n', {
+        mode: 0o755,
+      });
+      NodeFS.writeFileSync(
+        NodePath.join(runtimeDir, ".install-complete"),
+        `${ARCHIVE.archiveVersion}\n`,
+      );
+      const present = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
+        encoding: "utf8",
+        env: { HOME: home, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      });
+      assert.equal(present.status, 0, present.stderr);
+      assert.equal(present.stdout, "pinned serve\n");
+      assert.isFalse(NodeFS.existsSync(marker));
+    } finally {
+      NodeFS.rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   it.effect("accepts launch JSON after remote shell startup noise", () => {
     const target = {

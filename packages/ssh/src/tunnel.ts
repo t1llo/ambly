@@ -115,6 +115,7 @@ export interface RemoteT3RunnerOptions {
   readonly nodeEngineRange?: string | null;
   readonly archiveVersion?: string | null;
   readonly releaseBaseUrl?: string | null;
+  readonly allowArchiveDownload?: boolean;
 }
 
 export interface SshEnvironmentManagerOptions {
@@ -504,6 +505,11 @@ T3_RUNTIME_DIR="$HOME/.t3/runtime/versions/$T3_ARCHIVE_VERSION"
 t3_runtime_ready() {
   [ -x "$T3_RUNTIME_DIR/t3" ] && [ "$(cat "$T3_RUNTIME_DIR/.install-complete" 2>/dev/null)" = "$T3_ARCHIVE_VERSION" ]
 }
+T3_ALLOW_ARCHIVE_DOWNLOAD=@@T3_ALLOW_ARCHIVE_DOWNLOAD@@
+if ! t3_runtime_ready && [ "$T3_ALLOW_ARCHIVE_DOWNLOAD" != "1" ]; then
+  printf 'Remote host does not have t3 %s installed, and automatic runtime download is disabled. Install t3 %s on the remote host (on PATH or in %s) and try again.\\n' "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" "$T3_RUNTIME_DIR" >&2
+  exit 1
+fi
 if ! t3_runtime_ready; then
   mkdir -p "$HOME/.t3/runtime/versions"
   T3_LOCK="$HOME/.t3/runtime/versions/.$T3_ARCHIVE_VERSION.install.lock"
@@ -1201,14 +1207,16 @@ export function buildRemoteT3RunnerScript(input?: RemoteT3RunnerOptions): string
   if (archiveVersion !== "" && !EXACT_ARCHIVE_VERSION.test(archiveVersion)) {
     throw new SshInvalidArchiveVersionError({ archiveVersion });
   }
-  const releaseBaseUrl = cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(
-    /\/v$/u,
-    "",
-  );
+  // Local fork: do not download upstream GitHub releases on remote SSH hosts by default.
+  const allowArchiveDownload = input?.allowArchiveDownload === true;
+  const releaseBaseUrl = allowArchiveDownload
+    ? cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(/\/v$/u, "")
+    : "";
   return stripTrailingNewlines(
     applyScriptPlaceholders(REMOTE_RUNNER_SCRIPT, {
       T3_NODE_SCRIPT_PATH: shellSingleQuote(nodeScriptPath),
       T3_ARCHIVE_VERSION: shellSingleQuote(archiveVersion),
+      T3_ALLOW_ARCHIVE_DOWNLOAD: allowArchiveDownload ? "1" : "0",
       T3_RELEASE_BASE_URL: shellSingleQuote(releaseBaseUrl),
       // The download error reaches the desktop's error and trace, so it names the mirror
       // without its credentials.
