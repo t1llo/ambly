@@ -396,6 +396,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/diffs",
     searchTerms: [
       msg("red green blue orange additions deletions changes counts palette colorblind"),
+      msg("vscode dark modern"),
     ],
   },
   {

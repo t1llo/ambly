@@ -1657,7 +1657,7 @@ function DiffColorsSettingsRow() {
           <Select
             value={settings.diffColorScheme}
             onValueChange={(value) => {
-              if (value === "red-green" || value === "blue-orange")
+              if (value === "red-green" || value === "blue-orange" || value === "vscode")
                 updateSettings({ diffColorScheme: value });
             }}
           >
@@ -1674,7 +1674,11 @@ function DiffColorsSettingsRow() {
                 <span className="size-2 rounded-full bg-diff-addition" />
               </span>
               <SelectValue>
-                {settings.diffColorScheme === "blue-orange" ? gt`Blue & orange` : gt`Red & green`}
+                {settings.diffColorScheme === "blue-orange"
+                  ? gt`Blue & orange`
+                  : settings.diffColorScheme === "vscode"
+                    ? gt`VS Code`
+                    : gt`Red & green`}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1683,6 +1687,9 @@ function DiffColorsSettingsRow() {
               </SelectItem>
               <SelectItem value="blue-orange">
                 <T>Blue & orange</T>
+              </SelectItem>
+              <SelectItem value="vscode">
+                <T>VS Code</T>
               </SelectItem>
             </SelectPopup>
           </Select>

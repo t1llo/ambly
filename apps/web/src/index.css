@@ -2841,3 +2841,78 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* VS Code Dark Modern / Light Modern palette scoped to diff views.
+   Values match microsoft/vscode dark_modern.json, light_modern.json, and editorColors.ts. */
+:root[data-diff-color-scheme="vscode"] {
+  --diff-addition: #2ea043;
+  --diff-deletion: #f85149;
+  --diff-addition-foreground: #1f7a32;
+  --diff-deletion-foreground: #c72e0f;
+  --diff-added-icon: #2ea043;
+  --diff-modified-icon: #005fb8;
+
+  --diffs-addition-color-override: #2ea043;
+  --diffs-deletion-color-override: #f85149;
+  --diffs-modified-color-override: #005fb8;
+  --diffs-fg-number-override: #6e7681;
+  --diffs-fg-number-addition-override: #6e7681;
+  --diffs-fg-number-deletion-override: #6e7681;
+  --diffs-bg-context-override: #f8f8f8;
+  --diffs-bg-separator-override: #f8f8f8;
+  --diffs-bg-buffer-override: #f2f2f2;
+  --diffs-bg-addition-override: #9bb955;
+  --diffs-bg-addition-number-override: #9bb955;
+  --diffs-bg-deletion-override: #ff0000;
+  --diffs-bg-deletion-number-override: #ff0000;
+  --diffs-bg-addition-emphasis-override: #9ccc2c40;
+  --diffs-bg-deletion-emphasis-override: #ff000033;
+
+  --diff-surface-bg-context: #f8f8f8;
+  --diff-surface-bg-separator: #f8f8f8;
+  --diff-surface-bg-buffer: #f2f2f2;
+  --diff-surface-bg-addition: #9bb955;
+  --diff-surface-bg-addition-number: #9bb955;
+  --diff-surface-bg-deletion: #ff0000;
+  --diff-surface-bg-deletion-number: #ff0000;
+  --diff-surface-bg-addition-emphasis: #9ccc2c40;
+  --diff-surface-bg-deletion-emphasis: #ff000033;
+  /* Opaque sRGB equivalents of #9bb95533 and #ff000033 over #ffffff so sticky line numbers stay opaque. */
+  --diff-surface-line-addition-bg: color-mix(in srgb, #ffffff 80%, #9bb955);
+  --diff-surface-line-deletion-bg: color-mix(in srgb, #ffffff 80%, #ff0000);
+
+  @variant dark {
+    --diff-addition-foreground: #2ea043;
+    --diff-deletion-foreground: #f85149;
+    --diff-modified-icon: #0078d4;
+
+    --diffs-modified-color-override: #0078d4;
+    --diffs-bg-context-override: #252526;
+    --diffs-bg-separator-override: #181818;
+    --diffs-bg-buffer-override: #252526;
+    --diffs-bg-addition-emphasis-override: #9ccc2c33;
+
+    --diff-surface-bg-context: #252526;
+    --diff-surface-bg-separator: #181818;
+    --diff-surface-bg-buffer: #252526;
+    --diff-surface-bg-addition-emphasis: #9ccc2c33;
+    --diff-surface-line-addition-bg: color-mix(in srgb, #1f1f1f 80%, #9bb955);
+    --diff-surface-line-deletion-bg: color-mix(in srgb, #1f1f1f 80%, #ff0000);
+  }
+}
+
+:root[data-diff-color-scheme="vscode"] .diff-render-surface:not(.file-preview-virtualizer),
+:root[data-diff-color-scheme="vscode"] diffs-container {
+  --code-background: #ffffff;
+  --code-foreground: #3b3b3b;
+
+  @variant dark {
+    --code-background: #1f1f1f;
+    --code-foreground: #cccccc;
+  }
+}
+
+:root[data-diff-color-scheme="vscode"] .file-preview-virtualizer diffs-container {
+  --code-background: inherit;
+  --code-foreground: inherit;
+}

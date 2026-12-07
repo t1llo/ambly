@@ -18,6 +18,7 @@ import {
   subscribeToThemeSyntax,
 } from "../themePalette";
 import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
+import { getAppliedDiffColorScheme, VSCODE_DIFF_THEME_NAMES } from "./vscodeDiffTheme";
 
 // Light mode uses a darker pierre-light so syntax stays readable on every code surface.
 export const DIFF_THEME_NAMES = {
@@ -41,10 +42,29 @@ function syntaxThemeName(theme: "light" | "dark", syntax: ThemeSyntax): string {
   return name;
 }
 
+function loadSyntaxThemeAsync(name: string): void {
+  if (loadingSyntaxThemes.has(name)) return;
+  loadingSyntaxThemes.add(name);
+  // A failed load is forgotten, so the next read tries again, as Pierre's own loaders do.
+  resolveTheme(name, "highlights")
+    .then(notifyThemeSyntaxListeners, (cause: unknown) =>
+      console.error(`Could not load the ${name} code theme.`, cause),
+    )
+    .finally(() => loadingSyntaxThemes.delete(name));
+}
+
+function resolveBaseDiffThemeName(theme: "light" | "dark"): DiffThemeName {
+  if (getAppliedDiffColorScheme() !== "vscode") return DIFF_THEME_NAMES[theme];
+  const name = VSCODE_DIFF_THEME_NAMES[theme];
+  if (hasResolvedThemes([name], "highlights")) return name;
+  loadSyntaxThemeAsync(name);
+  return DIFF_THEME_NAMES[theme];
+}
+
 // Imported syntax colors become a Highlights palette once it resolves; until then code keeps Pierre.
 export function resolveDiffThemeName(theme: "light" | "dark"): DiffThemeName {
   const syntax = getAppliedThemeSyntax(theme);
-  if (!syntax) return DIFF_THEME_NAMES[theme];
+  if (!syntax) return resolveBaseDiffThemeName(theme);
   const name = syntaxThemeName(theme, syntax);
   if (hasResolvedThemes([name], "highlights")) return name;
   if (!registeredSyntaxThemes.has(name)) {
@@ -68,15 +88,7 @@ export function resolveDiffThemeName(theme: "light" | "dark"): DiffThemeName {
       "zed",
     );
   }
-  if (!loadingSyntaxThemes.has(name)) {
-    loadingSyntaxThemes.add(name);
-    // A failed load is forgotten, so the next read tries again, as Pierre's own loaders do.
-    resolveTheme(name, "highlights")
-      .then(notifyThemeSyntaxListeners, (cause: unknown) =>
-        console.error(`Could not load the ${name} code theme.`, cause),
-      )
-      .finally(() => loadingSyntaxThemes.delete(name));
-  }
+  loadSyntaxThemeAsync(name);
   return DIFF_THEME_NAMES[theme];
 }
 
@@ -423,51 +435,122 @@ export const DIFF_SURFACE_THEME_UNSAFE_CSS = `
   /* Gutter, context, and row tints all derive from the code surface the diff
      body sits on. Mixing from the canvas leaves the gutter looking unthemed
      when a palette separates the two. */
-  --diffs-bg-context-override: color-mix(in srgb, var(--code-background) 97%, var(--code-foreground));
+  --diffs-bg-context-override: var(
+    --diff-surface-bg-context,
+    color-mix(in srgb, var(--code-background) 97%, var(--code-foreground))
+  );
   --diffs-bg-hover-override: color-mix(in srgb, var(--code-background) 94%, var(--code-foreground));
-  --diffs-bg-separator-override: color-mix(
-    in srgb,
-    var(--code-background) 95%,
-    var(--code-foreground)
+  --diffs-bg-separator-override: var(
+    --diff-surface-bg-separator,
+    color-mix(in srgb, var(--code-background) 95%, var(--code-foreground))
   );
-  --diffs-bg-buffer-override: color-mix(in srgb, var(--code-background) 90%, var(--code-foreground));
+  --diffs-bg-buffer-override: var(
+    --diff-surface-bg-buffer,
+    color-mix(in srgb, var(--code-background) 90%, var(--code-foreground))
+  );
 
-  --diffs-bg-addition-override: light-dark(
-    color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
-    color-mix(in srgb, var(--code-background) calc(70% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition))
+  --diffs-bg-addition-override: var(
+    --diff-surface-bg-addition,
+    light-dark(
+      color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
+      color-mix(in srgb, var(--code-background) calc(70% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition))
+    )
   );
-  --diffs-bg-addition-number-override: light-dark(
-    color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
-    color-mix(in srgb, var(--code-background) calc(60% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition))
+  --diffs-bg-addition-number-override: var(
+    --diff-surface-bg-addition-number,
+    light-dark(
+      color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition)),
+      color-mix(in srgb, var(--code-background) calc(60% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-addition))
+    )
   );
   --diffs-bg-addition-hover-override: color-mix(in srgb, var(--code-background) 85%, var(--diff-addition));
   /* Pierre resolves emphasis on the host, before the diff's overrides can inherit. */
   /* Light emphasis stays above t3-light's readable syntax luminance floor. */
-  --diffs-bg-addition-emphasis: light-dark(
-    rgb(from var(--diffs-addition-base) r g b / 15%),
-    rgb(from var(--diffs-addition-base) r g b / calc(20% + var(--appearance-contrast-boost, 0%) / 4))
+  --diffs-bg-addition-emphasis: var(
+    --diff-surface-bg-addition-emphasis,
+    light-dark(
+      rgb(from var(--diffs-addition-base) r g b / 15%),
+      rgb(from var(--diffs-addition-base) r g b / calc(20% + var(--appearance-contrast-boost, 0%) / 4))
+    )
   );
 
-  --diffs-bg-deletion-override: light-dark(
-    color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
-    color-mix(in srgb, var(--code-background) calc(70% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion))
+  --diffs-bg-deletion-override: var(
+    --diff-surface-bg-deletion,
+    light-dark(
+      color-mix(in srgb, var(--code-background) calc(50% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
+      color-mix(in srgb, var(--code-background) calc(70% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion))
+    )
   );
-  --diffs-bg-deletion-number-override: light-dark(
-    color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
-    color-mix(in srgb, var(--code-background) calc(60% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion))
+  --diffs-bg-deletion-number-override: var(
+    --diff-surface-bg-deletion-number,
+    light-dark(
+      color-mix(in srgb, var(--code-background) calc(35% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion)),
+      color-mix(in srgb, var(--code-background) calc(60% - var(--appearance-contrast-boost, 0%) / 4), var(--diff-deletion))
+    )
   );
   --diffs-bg-deletion-hover-override: color-mix(
     in srgb,
     var(--code-background) 85%,
     var(--diff-deletion)
   );
-  --diffs-bg-deletion-emphasis: light-dark(
-    rgb(from var(--diffs-deletion-base) r g b / 15%),
-    rgb(from var(--diffs-deletion-base) r g b / calc(20% + var(--appearance-contrast-boost, 0%) / 4))
+  --diffs-bg-deletion-emphasis: var(
+    --diff-surface-bg-deletion-emphasis,
+    light-dark(
+      rgb(from var(--diffs-deletion-base) r g b / 15%),
+      rgb(from var(--diffs-deletion-base) r g b / calc(20% + var(--appearance-contrast-boost, 0%) / 4))
+    )
   );
 
   background-color: var(--diffs-bg) !important;
   color: var(--code-foreground) !important;
+}
+
+:where([data-background])
+  [data-line-type="change-addition"]:is(
+    [data-line],
+    [data-gutter-buffer],
+    [data-column-number],
+    [data-no-newline]
+  ) {
+  --diffs-computed-diff-line-bg: var(
+    --diff-surface-line-addition-bg,
+    light-dark(
+      color-mix(
+        in lab,
+        var(--diffs-computed-decoration-bg) var(--mix-light),
+        var(--diffs-diff-line-mix-target)
+      ),
+      color-mix(
+        in lab,
+        var(--diffs-computed-decoration-bg) var(--mix-dark),
+        var(--diffs-diff-line-mix-target)
+      )
+    )
+  );
+}
+
+:where([data-background])
+  [data-line-type="change-deletion"]:is(
+    [data-line],
+    [data-gutter-buffer],
+    [data-column-number],
+    [data-no-newline]
+  ) {
+  --diffs-computed-diff-line-bg: var(
+    --diff-surface-line-deletion-bg,
+    light-dark(
+      color-mix(
+        in lab,
+        var(--diffs-computed-decoration-bg) var(--mix-light),
+        var(--diffs-diff-line-mix-target)
+      ),
+      color-mix(
+        in lab,
+        var(--diffs-computed-decoration-bg) var(--mix-dark),
+        var(--diffs-diff-line-mix-target)
+      )
+    )
+  );
 }
 
 /* The library's change-icon colors are tuned for dark canvases; light mode takes the app's darker tokens. */

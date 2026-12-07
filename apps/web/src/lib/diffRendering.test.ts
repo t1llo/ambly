@@ -1,15 +1,18 @@
-import { hydratePartialDiff } from "@pierre/diffs";
-import { describe, expect, it } from "vite-plus/test";
+import { hydratePartialDiff, resolveTheme } from "@pierre/diffs";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { resolveDiffReviewPosition } from "../reviewCommentContext";
 import {
   buildFileDiffContentVersion,
   buildFileDiffIdentityKey,
+  DIFF_THEME_NAMES,
   getDiffLineStat,
   getRenderablePatch,
   getRenderablePatchSections,
+  resolveDiffThemeName,
   resolveFileDiffPath,
   resolveFileDiffPreviousPath,
 } from "./diffRendering";
+import { setAppliedDiffColorScheme } from "./vscodeDiffTheme";
 
 describe("getRenderablePatch", () => {
   it("hides indentation changes around inserted JSX without moving review lines", () => {
@@ -321,5 +324,26 @@ describe("getRenderablePatchSections", () => {
     ]);
     expect(new Set(parsed.files.map((file) => file.cacheKey)).size).toBe(3);
     expect(new Set(parsed.files.map(buildFileDiffIdentityKey)).size).toBe(3);
+  });
+});
+
+describe("resolveDiffThemeName", () => {
+  afterEach(() => {
+    setAppliedDiffColorScheme("red-green");
+  });
+
+  it("uses dark-plus and light-plus when the vscode diff color scheme is active", async () => {
+    expect(resolveDiffThemeName("dark")).toBe(DIFF_THEME_NAMES.dark);
+    expect(resolveDiffThemeName("light")).toBe(DIFF_THEME_NAMES.light);
+
+    await resolveTheme("dark-plus", "highlights");
+    await resolveTheme("light-plus", "highlights");
+    setAppliedDiffColorScheme("vscode");
+
+    expect(resolveDiffThemeName("dark")).toBe("dark-plus");
+    expect(resolveDiffThemeName("light")).toBe("light-plus");
+
+    setAppliedDiffColorScheme("red-green");
+    expect(resolveDiffThemeName("dark")).toBe(DIFF_THEME_NAMES.dark);
   });
 });
