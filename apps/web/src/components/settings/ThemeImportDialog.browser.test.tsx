@@ -16,6 +16,7 @@ const searchOpenVsxThemes = vi.hoisted(() => vi.fn());
 vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 vi.mock("../../hooks/useEnvironmentTheme", () => ({ useEnvironmentThemeDefinitions: () => [] }));
 vi.mock("../../openVsxThemes", () => ({
+  OPEN_VSX_THEMES_ENABLED: false,
   searchOpenVsxThemes,
   importOpenVsxThemeExtension: vi.fn(),
 }));
@@ -55,6 +56,9 @@ describe("ThemeImportDialog JSONC imports", () => {
         onImportedMany={() => {}}
       />,
     );
+    await expect
+      .element(page.getByRole("searchbox", { name: "Search Open VSX themes" }))
+      .not.toBeInTheDocument();
     const json = themeJsonc("JSONC Night", "#002b36");
     if (source === "paste") {
       await page.getByRole("textbox", { name: "Theme JSON" }).fill(json);

@@ -159,7 +159,7 @@ describe("Open VSX themes", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const results = await searchOpenVsxThemes("  dracula  ");
+    const results = await searchOpenVsxThemes("  dracula  ", { allowRemote: true });
 
     expect(results).toEqual([
       expect.objectContaining({
@@ -295,7 +295,7 @@ describe("Open VSX themes", () => {
       }),
     );
 
-    const themes = await importOpenVsxThemeExtension(extension);
+    const themes = await importOpenVsxThemeExtension(extension, undefined, { allowRemote: true });
 
     expect(themes).toHaveLength(2);
     expect(new Set(themes.map((theme) => theme.id)).size).toBe(2);
@@ -326,7 +326,9 @@ describe("Open VSX themes", () => {
     packagedManifest.contributes.themes[1]!.label = "Renamed Light";
     packagedManifest.contributes.themes[2]!.label = "Renamed Solo";
     await rebuildPackage();
-    const renamedThemes = await importOpenVsxThemeExtension(extension);
+    const renamedThemes = await importOpenVsxThemeExtension(extension, undefined, {
+      allowRemote: true,
+    });
     expect(renamedThemes.map((theme) => theme.id)).toEqual(themes.map((theme) => theme.id));
 
     packagedManifest.contributes.themes.push({
@@ -335,7 +337,9 @@ describe("Open VSX themes", () => {
       path: "./themes/demo.json",
     });
     await rebuildPackage();
-    const duplicatePathThemes = await importOpenVsxThemeExtension(extension);
+    const duplicatePathThemes = await importOpenVsxThemeExtension(extension, undefined, {
+      allowRemote: true,
+    });
     expect(new Set(duplicatePathThemes.map((theme) => theme.id)).size).toBe(
       duplicatePathThemes.length,
     );
@@ -344,36 +348,44 @@ describe("Open VSX themes", () => {
     );
     packagedManifest.contributes.themes.pop();
 
-    const emojiLabelThemes = await importOpenVsxThemeExtension({
-      ...extension,
-      name: `${"A".repeat(47)}🎨`,
-    });
+    const emojiLabelThemes = await importOpenVsxThemeExtension(
+      {
+        ...extension,
+        name: `${"A".repeat(47)}🎨`,
+      },
+      undefined,
+      { allowRemote: true },
+    );
     expect(emojiLabelThemes[0]?.collection?.label).toBe("A".repeat(47));
 
-    const oversizedGraphemeThemes = await importOpenVsxThemeExtension({
-      ...extension,
-      name: `e${"\u0301".repeat(50)}`,
-    });
+    const oversizedGraphemeThemes = await importOpenVsxThemeExtension(
+      {
+        ...extension,
+        name: `e${"\u0301".repeat(50)}`,
+      },
+      undefined,
+      { allowRemote: true },
+    );
     expect(oversizedGraphemeThemes[0]?.collection?.label).toBe(extension.collectionId);
 
     packagedManifest.contributes.themes[2]!.path = "./themes/missing.json";
     await rebuildPackage();
-    await expect(importOpenVsxThemeExtension(extension)).rejects.toThrow(
-      "could not be imported safely",
-    );
+    await expect(
+      importOpenVsxThemeExtension(extension, undefined, { allowRemote: true }),
+    ).rejects.toThrow("could not be imported safely");
     packagedManifest.contributes.themes[2]!.path = "./themes/demo.json";
 
     packagedManifest.license = "Proprietary";
     await rebuildPackage();
-    await expect(importOpenVsxThemeExtension(extension)).rejects.toThrow(
-      "does not match its advertised license",
-    );
+    await expect(
+      importOpenVsxThemeExtension(extension, undefined, { allowRemote: true }),
+    ).rejects.toThrow("does not match its advertised license");
 
     Reflect.deleteProperty(packagedManifest, "license");
     await rebuildPackage();
-    await expect(importOpenVsxThemeExtension(extension)).rejects.toThrow(
-      "does not match its advertised license",
-    );
+    await expect(
+      importOpenVsxThemeExtension(extension, undefined, { allowRemote: true }),
+    ).rejects.toThrow("does not match its advertised license");
   });
 
   it("rejects a package whose Open VSX checksum does not match", async () => {
@@ -406,6 +418,32 @@ describe("Open VSX themes", () => {
       }),
     );
 
-    await expect(importOpenVsxThemeExtension(extension)).rejects.toThrow("integrity check");
+    await expect(
+      importOpenVsxThemeExtension(extension, undefined, { allowRemote: true }),
+    ).rejects.toThrow("integrity check");
+  });
+
+  it("blocks remote Open VSX search and download by default without calling fetch", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const extension: OpenVsxThemeExtension = {
+      collectionId: "open-vsx:demo.theme",
+      id: "demo.theme",
+      name: "Demo Theme",
+      publisher: "demo",
+      description: "",
+      downloadCount: 1,
+      iconUrl: null,
+      sourceUrl: null,
+      license: "MIT",
+      manifestUrl: `${ASSET_ROOT}/package.json`,
+      sha256Url: `${ASSET_ROOT}/demo.theme-1.0.0.sha256`,
+      version: "1.0.0",
+      vsixUrl: `${ASSET_ROOT}/demo.theme-1.0.0.vsix`,
+    };
+
+    await expect(searchOpenVsxThemes("dracula")).rejects.toThrow("unavailable");
+    await expect(importOpenVsxThemeExtension(extension)).rejects.toThrow("could not be downloaded");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

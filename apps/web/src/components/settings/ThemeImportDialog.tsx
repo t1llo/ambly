@@ -26,6 +26,7 @@ import {
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../ui/dialog";
+import { OPEN_VSX_THEMES_ENABLED } from "../../openVsxThemes";
 import { ThemeSearchSection } from "./ThemeSearchSection";
 import { msg, T, useGT } from "gt-react";
 import { m } from "../../i18n/messages";
@@ -451,21 +452,26 @@ function ThemeImportBody({
 
   return (
     <DialogPanel>
-      <ThemeSearchSection
-        onInstalled={(themes, context) => {
-          onImportedMany(themes, context);
-          onClose();
-        }}
-        signal={signal}
-      />
+      {/* Local fork: hide remote Open VSX theme search while keeping local file import. */}
+      {OPEN_VSX_THEMES_ENABLED ? (
+        <>
+          <ThemeSearchSection
+            onInstalled={(themes, context) => {
+              onImportedMany(themes, context);
+              onClose();
+            }}
+            signal={signal}
+          />
 
-      <div className="flex items-center gap-3" aria-hidden>
-        <div className="h-px flex-1 bg-border" />
-        <span className="text-muted-foreground text-2xs uppercase tracking-wider">
-          <T>or import a file</T>
-        </span>
-        <div className="h-px flex-1 bg-border" />
-      </div>
+          <div className="flex items-center gap-3" aria-hidden>
+            <div className="h-px flex-1 bg-border" />
+            <span className="text-muted-foreground text-2xs uppercase tracking-wider">
+              <T>or import a file</T>
+            </span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
 
       {(() => {
         const dropHandlers = {

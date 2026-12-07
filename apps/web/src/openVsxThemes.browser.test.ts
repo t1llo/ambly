@@ -75,7 +75,7 @@ describe("Open VSX themes", () => {
       ),
     });
 
-    const [theme] = await importOpenVsxThemeExtension(EXTENSION);
+    const [theme] = await importOpenVsxThemeExtension(EXTENSION, undefined, { allowRemote: true });
 
     expect(theme?.syntax?.dark).toMatchObject({
       foreground: { color: "#ddeeff" },

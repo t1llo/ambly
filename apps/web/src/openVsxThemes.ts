@@ -13,6 +13,9 @@ import {
   truncateThemeName,
 } from "./vscodeThemeImport";
 
+// Local fork: remote Open VSX theme search and downloads are disabled by default.
+export const OPEN_VSX_THEMES_ENABLED = false;
+
 const OPEN_VSX_SEARCH_URL = "https://open-vsx.org/api/-/search";
 const MAX_VSIX_BYTES = 20 * 1024 * 1024;
 const MAX_SEARCH_BYTES = 512 * 1024;
@@ -111,6 +114,7 @@ export type OpenVsxThemeExtension = {
 export type OpenVsxThemeSearchOptions = {
   signal?: AbortSignal;
   sortBy?: OpenVsxThemeSort;
+  allowRemote?: boolean;
 };
 
 type ThemeContribution = { label?: unknown; uiTheme?: unknown; path?: unknown };
@@ -244,8 +248,15 @@ async function withSearchTimeout<T>(
 
 export async function searchOpenVsxThemes(
   query: string,
-  { signal, sortBy = "downloadCount" }: OpenVsxThemeSearchOptions = {},
+  {
+    signal,
+    sortBy = "downloadCount",
+    allowRemote = OPEN_VSX_THEMES_ENABLED,
+  }: OpenVsxThemeSearchOptions = {},
 ): Promise<OpenVsxThemeExtension[]> {
+  if (!allowRemote) {
+    throw new Error(m(msg("Open VSX search is unavailable right now.")));
+  }
   const searchText = query.trim();
   if (!searchText) return [];
   const url = new URL(OPEN_VSX_SEARCH_URL);
@@ -728,7 +739,11 @@ async function fetchPackage(url: string, signal?: AbortSignal): Promise<Uint8Arr
 export async function importOpenVsxThemeExtension(
   extension: OpenVsxThemeExtension,
   signal?: AbortSignal,
+  options?: { allowRemote?: boolean },
 ): Promise<ReadonlyArray<ThemeDefinition>> {
+  if (!(options?.allowRemote ?? OPEN_VSX_THEMES_ENABLED)) {
+    throw new Error(m(msg("That Open VSX theme could not be downloaded.")));
+  }
   const manifestResponse = await fetch(extension.manifestUrl, signal ? { signal } : {});
   if (!manifestResponse.ok)
     throw new Error(m(msg("That Open VSX extension has no readable manifest.")));
