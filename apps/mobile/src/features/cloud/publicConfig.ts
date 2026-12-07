@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import { relayClerkTokenOptions } from "@t3tools/shared/relayAuth";
 import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
 import * as Schema from "effect/Schema";
@@ -56,7 +57,27 @@ function normalizeSecureUrl(value: unknown): string | null {
   }
 }
 
-export function resolveCloudPublicConfig(extra: ExpoExtra = Constants.expoConfig?.extra) {
+export function resolveCloudPublicConfig(
+  extra: ExpoExtra = Constants.expoConfig?.extra,
+  options: { readonly allowConnect?: boolean } = {},
+) {
+  // Local fork: hosted T3 Connect and Clerk sign-in are off by default.
+  if (!(options.allowConnect ?? T3_CONNECT_ENABLED)) {
+    return {
+      clerk: {
+        publishableKey: null,
+        jwtTemplate: null,
+      },
+      relay: {
+        url: null,
+      },
+      observability: {
+        tracesUrl: null,
+        tracesDataset: null,
+        tracesToken: null,
+      },
+    } satisfies CloudPublicConfig;
+  }
   return {
     clerk: {
       publishableKey: trimNonEmpty(extra?.clerk?.publishableKey),
@@ -73,8 +94,11 @@ export function resolveCloudPublicConfig(extra: ExpoExtra = Constants.expoConfig
   } satisfies CloudPublicConfig;
 }
 
-export function hasCloudPublicConfig(): boolean {
-  const config = resolveCloudPublicConfig();
+export function hasCloudPublicConfig(options: { readonly allowConnect?: boolean } = {}): boolean {
+  if (!(options.allowConnect ?? T3_CONNECT_ENABLED)) {
+    return false;
+  }
+  const config = resolveCloudPublicConfig(Constants.expoConfig?.extra, options);
   return Boolean(config.clerk.publishableKey && config.clerk.jwtTemplate && config.relay.url);
 }
 

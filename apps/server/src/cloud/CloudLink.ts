@@ -25,6 +25,7 @@ import {
   type RelayManagedEndpointRuntimeConfig,
   RelayOkResponse,
 } from "@t3tools/contracts/relay";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
 import {
   decodeRelayJwt,
@@ -526,7 +527,9 @@ export class CloudLink extends Context.Service<
   }
 >()("t3/cloud/CloudLink") {}
 
-const make = Effect.gen(function* () {
+const makeWithOptions = Effect.fn("CloudLink.make")(function* ({
+  allowConnect = T3_CONNECT_ENABLED,
+}: { readonly allowConnect?: boolean } = {}) {
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const endpointRuntime = yield* ManagedEndpointRuntime.CloudManagedEndpointRuntime;
@@ -1791,6 +1794,52 @@ const make = Effect.gen(function* () {
     Effect.catchIf(ServerSecretStore.isSecretStoreError, internalError("issue-credential")),
   );
 
+  // Local fork: keep T3 Connect disabled without making any relay or tunnel network calls.
+  if (!allowConnect) {
+    const refused = Effect.fn("CloudLink.disabledInFork")(function* () {
+      return yield* new ManagedLimits.ManagedPolicyRefusedError({
+        organization: "This build",
+        action: "T3 Connect",
+      });
+    });
+    const unlinkedState = Effect.fn("CloudLink.unlinkedInFork")(() =>
+      Effect.succeed({
+        linked: false,
+        cloudUserId: null,
+        relayUrl: null,
+        relayIssuer: null,
+        publishAgentActivity: false,
+      } satisfies EnvironmentCloudLinkStateResult),
+    );
+    const unlinkedResult = Effect.fn("CloudLink.unlinkInFork")(() =>
+      Effect.succeed({
+        ok: true,
+        endpointRuntimeStatus: null,
+      } satisfies EnvironmentCloudRelayConfigResult),
+    );
+    const notLinked = Effect.fn("CloudLink.notLinkedInFork")(() =>
+      Effect.succeed({ status: "not_linked" as const }),
+    );
+    const notDesired = Effect.fn("CloudLink.notDesiredInFork")(() => Effect.succeed(null));
+    const notStarted = Effect.fn("CloudLink.notStartedInFork")(() => Effect.succeed(false));
+    return CloudLink.of({
+      linkProof: refused,
+      applyRelayConfig: refused,
+      linkState: unlinkedState,
+      unlink: unlinkedResult,
+      updatePreferences: refused,
+      updateLiveActivityPreference: refused,
+      answerHealthRequest: refused,
+      mintCredential: refused,
+      reconcileDesiredLinkIfStillDesired: notDesired,
+      linkFromHostRequest: refused,
+      registerManagedTunnelRecovery: notLinked,
+      recoverManagedTunnel: notStarted,
+      startManagedTunnelIfOriginConfirmed: notStarted,
+      releaseManagedTunnelOnShutdown: notStarted,
+    });
+  }
+
   if (!ManagedLimits.allowsConnect(managedPolicy)) {
     // Reading state and unlinking stay available so clients can show and leave the old link.
     yield* unlink().pipe(
@@ -1843,4 +1892,7 @@ const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(CloudLink, make);
+export const layerWithOptions = (options?: { readonly allowConnect?: boolean }) =>
+  Layer.effect(CloudLink, makeWithOptions(options));
+
+export const layer = layerWithOptions();

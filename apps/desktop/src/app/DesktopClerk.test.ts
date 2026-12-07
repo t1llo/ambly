@@ -65,6 +65,7 @@ const layerDesktopClerk = (
   },
   listeners = new Map<string, (...args: unknown[]) => void>(),
   stateDir = clerkStateDir,
+  allowConnect = false,
 ) => {
   const environment = DesktopEnvironment.DesktopEnvironment.of({
     stateDir,
@@ -98,7 +99,7 @@ const layerDesktopClerk = (
       ).pipe(Effect.asVoid),
   } as unknown as ElectronApp.ElectronApp["Service"];
 
-  return DesktopClerk.layer.pipe(
+  return DesktopClerk.layerWithOptions({ allowConnect }).pipe(
     Layer.provide(
       Layer.mergeAll(
         NodePathLayer.layerPosix,
@@ -150,7 +151,16 @@ describe("DesktopClerk", () => {
       Effect.runSync(
         Effect.scoped(
           Layer.build(
-            layerDesktopClerk(isDevelopment, events, platform, DesktopPreReadyFileSystem.layer),
+            layerDesktopClerk(
+              isDevelopment,
+              events,
+              platform,
+              DesktopPreReadyFileSystem.layer,
+              undefined,
+              undefined,
+              clerkStateDir,
+              true,
+            ),
           ),
         ),
       );
@@ -168,6 +178,25 @@ describe("DesktopClerk", () => {
       assert.strictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
     },
   );
+
+  it("skips creating the Clerk bridge by default while preserving single-instance and deep-link setup", () => {
+    const events: string[] = [];
+    // oxlint-disable-next-line t3code/no-manual-effect-runtime-in-tests -- The assertion IS that the layer builds synchronously; it.effect would mask a regression to async.
+    Effect.runSync(
+      Effect.scoped(
+        Layer.build(layerDesktopClerk(false, events, "darwin", DesktopPreReadyFileSystem.layer)),
+      ),
+    );
+
+    assert.deepEqual(events, [
+      "setPath:userData:/tmp/app-data/t3code-v2",
+      "requestSingleInstanceLock",
+      "on:second-instance",
+      "on:open-url",
+    ]);
+    assert.strictEqual(createClerkBridgeMock.mock.calls.length, 0);
+    assert.strictEqual(storageMock.mock.calls.length, 0);
+  });
 
   it.effect.each(["before configure", "after configure"] as const)(
     "reveals the running window when a second instance launches %s",

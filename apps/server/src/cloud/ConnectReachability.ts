@@ -5,6 +5,7 @@ import {
   type EnvironmentConnectReachability,
   formatConnectReachable,
 } from "@t3tools/contracts";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { SpawnExecutableResolution } from "@t3tools/shared/shell";
 import { readTailscaleExitNode, type TailscaleExitNode } from "@t3tools/tailscale";
@@ -255,7 +256,9 @@ export class ConnectReachability extends Context.Service<
   }
 >()("t3/cloud/ConnectReachability") {}
 
-const make = Effect.gen(function* () {
+const makeWithOptions = Effect.fn("ConnectReachability.make")(function* ({
+  allowConnect = T3_CONNECT_ENABLED,
+}: { readonly allowConnect?: boolean } = {}) {
   const runtime = yield* ManagedEndpointRuntime.CloudManagedEndpointRuntime;
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const httpClient = yield* HttpClient.HttpClient;
@@ -527,6 +530,26 @@ const make = Effect.gen(function* () {
     return result;
   }).pipe(Effect.withSpan("ConnectReachability.check"));
 
+  // Local fork: do not fork background reachability probes when T3 Connect is disabled.
+  if (!allowConnect) {
+    const disabledCheck = Effect.gen(function* () {
+      return classifyReachability(
+        {
+          managedTunnelConfigured: false,
+          connector: null,
+          endpoint: null,
+          edgeReachable: null,
+          exitNode: null,
+        },
+        DateTime.formatIso(yield* DateTime.now),
+      );
+    }).pipe(Effect.withSpan("ConnectReachability.disabledInFork"));
+    return ConnectReachability.of({
+      check: disabledCheck,
+      latest: Effect.succeedNone,
+    });
+  }
+
   yield* runtime.readinessChanged.pipe(
     Stream.debounce(READINESS_CHANGE_DEBOUNCE),
     Stream.runForEach(() => check),
@@ -544,4 +567,7 @@ const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(ConnectReachability, make);
+export const layerWithOptions = (options?: { readonly allowConnect?: boolean }) =>
+  Layer.effect(ConnectReachability, makeWithOptions(options));
+
+export const layer = layerWithOptions();

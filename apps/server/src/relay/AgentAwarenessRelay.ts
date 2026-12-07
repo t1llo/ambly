@@ -20,6 +20,7 @@ import {
   turnItemCanChangeUserWait,
 } from "@t3tools/shared/agentAwareness";
 import { turnItemUpdateCanEndBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
 import { normalizeRelayIssuer, RELAY_ACTIVITY_PUBLISH_TYP } from "@t3tools/shared/relayJwt";
@@ -424,8 +425,9 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
     .map((thread) => thread.id);
 }
 
-/** @public */
-export const make = Effect.gen(function* () {
+export const makeWithOptions = Effect.fn("AgentAwarenessRelay.make")(function* ({
+  allowConnect = T3_CONNECT_ENABLED,
+}: { readonly allowConnect?: boolean } = {}) {
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
   const threads = yield* ThreadManagement.ThreadManagementService;
@@ -990,6 +992,17 @@ export const make = Effect.gen(function* () {
     },
   );
 
+  // Local fork: do not poll or publish agent activity to the relay when T3 Connect is disabled.
+  if (!allowConnect) {
+    const noop = Effect.fn("AgentAwarenessRelay.disabledInFork")(function* () {});
+    return AgentAwarenessRelay.of({
+      publishThread: noop,
+      drain: Effect.void,
+      requestCatchUp: noop,
+      start: noop,
+    });
+  }
+
   return AgentAwarenessRelay.of({
     publishThread,
     drain: worker.drain,
@@ -999,5 +1012,8 @@ export const make = Effect.gen(function* () {
     start,
   });
 });
+
+/** @public */
+export const make = makeWithOptions();
 
 export const layer = Layer.effect(AgentAwarenessRelay, make);

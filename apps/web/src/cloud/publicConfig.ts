@@ -1,3 +1,4 @@
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import {
   clerkFrontendApiHostnameFromPublishableKey,
   relayClerkTokenOptions,
@@ -42,7 +43,22 @@ function normalizeSecureUrl(value: string): string | null {
   }
 }
 
-export function resolveCloudPublicConfig(): CloudPublicConfig {
+export function resolveCloudPublicConfig(
+  options: { readonly allowConnect?: boolean } = {},
+): CloudPublicConfig {
+  // Local fork: hosted T3 Connect and Clerk sign-in are off by default.
+  if (!(options.allowConnect ?? T3_CONNECT_ENABLED)) {
+    return {
+      clerkPublishableKey: null,
+      clerkJwtTemplate: null,
+      relayUrl: null,
+      relayTracing: {
+        tracesUrl: null,
+        tracesDataset: null,
+        tracesToken: null,
+      },
+    };
+  }
   return {
     clerkPublishableKey: trimNonEmpty(
       import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
@@ -94,8 +110,11 @@ export function resolveRelayTracingConfig() {
     : null;
 }
 
-export function hasCloudPublicConfig(): boolean {
-  const config = resolveCloudPublicConfig();
+export function hasCloudPublicConfig(options: { readonly allowConnect?: boolean } = {}): boolean {
+  if (!(options.allowConnect ?? T3_CONNECT_ENABLED)) {
+    return false;
+  }
+  const config = resolveCloudPublicConfig(options);
   if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
     return false;
   }

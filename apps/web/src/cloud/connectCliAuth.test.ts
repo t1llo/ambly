@@ -13,11 +13,14 @@ describe("connectCliAuth", () => {
     vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", TEST_PUBLISHABLE_KEY);
     vi.stubEnv("VITE_CLERK_CLI_OAUTH_CLIENT_ID", "oauthapp_123");
 
-    const authorizeUrl = buildConnectCliClerkAuthorizeUrl({
-      state: "state-1",
-      challenge: "challenge-1",
-      loopbackPort: 34338,
-    });
+    const authorizeUrl = buildConnectCliClerkAuthorizeUrl(
+      {
+        state: "state-1",
+        challenge: "challenge-1",
+        loopbackPort: 34338,
+      },
+      { allowConnect: true },
+    );
     expect(authorizeUrl).not.toBeNull();
 
     const url = new URL(authorizeUrl!);

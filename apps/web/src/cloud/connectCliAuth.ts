@@ -23,8 +23,11 @@ export function connectCliAuthRoutesEnabled(): boolean {
   return isHostedStaticApp() && hasCloudPublicConfig() && hasConnectCliAuthConfig();
 }
 
-export function buildConnectCliClerkAuthorizeUrl(request: ConnectAuthorizeRequest): string | null {
-  const { clerkPublishableKey } = resolveCloudPublicConfig();
+export function buildConnectCliClerkAuthorizeUrl(
+  request: ConnectAuthorizeRequest,
+  options?: { readonly allowConnect?: boolean },
+): string | null {
+  const { clerkPublishableKey } = resolveCloudPublicConfig(options);
   const clientId = resolveConnectCliOAuthClientId();
   if (!clerkPublishableKey || !clientId) {
     return null;

@@ -1,11 +1,14 @@
 import Constants from "expo-constants";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import { Observe } from "expo-observe";
 
 // Importing expo-observe installs its global JS error handler; reports leave only through the relay.
 const relayUrl: unknown = Constants.expoConfig?.extra?.relay?.url;
 const appVariant: unknown = Constants.expoConfig?.extra?.appVariant;
 
-export const crashReportingAvailable = typeof relayUrl === "string" && relayUrl.trim() !== "";
+// Local fork: disable crash report dispatch to the hosted relay by default.
+export const crashReportingAvailable =
+  T3_CONNECT_ENABLED && typeof relayUrl === "string" && relayUrl.trim() !== "";
 
 interface PromiseRejectionTracker {
   readonly enablePromiseRejectionTracker?: (options: {

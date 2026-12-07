@@ -1,5 +1,6 @@
 import { DpopProof, ManagedRelay } from "@t3tools/client-runtime/relay";
 import { RelayMobileClientId } from "@t3tools/contracts/relay";
+import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -13,7 +14,8 @@ const layerDpopSigner = DpopProof.layerSigner({
   loadOrCreateKey: Effect.suspend(() => makeLoadOrCreateProofKey(t3Platform())),
 });
 
+// Local fork: keep the managed relay client disabled when T3 Connect is off.
 export const layer = ManagedRelay.layer({
-  relayUrl: RELAY_URL,
+  relayUrl: T3_CONNECT_ENABLED ? RELAY_URL : "http://relay.invalid",
   clientId: RelayMobileClientId,
 }).pipe(Layer.provideMerge(layerDpopSigner));

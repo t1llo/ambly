@@ -79,7 +79,7 @@ const reachabilityLayer = (
     readonly httpClient?: Layer.Layer<HttpClient.HttpClient>;
   } = {},
 ) =>
-  ConnectReachability.layer.pipe(
+  ConnectReachability.layerWithOptions({ allowConnect: true }).pipe(
     Layer.provide(
       Layer.mergeAll(
         Layer.mock(ManagedEndpointRuntime.CloudManagedEndpointRuntime)({
