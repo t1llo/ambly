@@ -13176,26 +13176,6 @@
   ],
   "e91952ce5869d80c": "ahora",
   "216ab7514aea1d61": "Empezar sin agente",
-  "b089e0792d542bed": [
-    "T3 Code recopila datos de uso del producto seudonimizados para mejorar la app. Para desactivarlo, consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Activar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
@@ -13209,10 +13189,14 @@
   "41c978af6006ea19": "Más agentes en el ACP Registry",
   "2e2db5059c528f47": "Explorar",
   "53d6f3510e1d2505": "Trae tus proyectos",
-  "01c6bbc1f4d6794d": [
-    "T3 Code puede leer tu historial de sesiones de ",
+  "9a104df0a71d6dd8": [
     {
       "i": 1,
+      "v": "v"
+    },
+    " puede leer tu historial de sesiones de ",
+    {
+      "i": 2,
       "v": "v"
     },
     " para encontrar las carpetas en las que trabajaste y sus remotos de git."
@@ -17714,7 +17698,11 @@
       "c": "Más información"
     }
   ],
-  "b98758fde5f1896b": "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras T3 Code está abierto.",
+  "e51f3ee3d1c6cd44": [
+    "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras ",
+    ["appName"],
+    " está abierto."
+  ],
   "8f3543ce0f2efc8f": "Las notificaciones requieren un navegador compatible con HTTPS, o la app de escritorio. Solo sonido sigue disponible.",
   "ef17f1556922239b": "Las notificaciones no están disponibles en este navegador. Solo sonido sigue disponible.",
   "9ee6f063bf6f5ed6": "Permite las notificaciones en los ajustes del navegador o del sistema y vuelve a elegir esta opción. Solo sonido sigue disponible.",
@@ -20394,7 +20382,7 @@
   "2d5c2ae988aab0e2": "Ese archivo de tema no es válido.",
   "e0dba26c06830eb7": "Elegir archivos",
   "7a0519cb192a9918": "Leyendo…",
-  "d9faaa2e9a656592": "Suelta archivos .json de T3 Code o VS Code",
+  "ad18f37bc1bed223": ["Suelta archivos .json de ", ["appName"], " o VS Code"],
   "d9b33fc9ec6e71e5": "Añadir un tema",
   "bd980445dcea2bc1": "o importa un archivo",
   "00980f2deaad3a4c": "JSON del tema",
@@ -21251,7 +21239,7 @@
   "5d79960ab601b701": "Elegir atajo",
   "2fbd421139ce3c29": "Atrás",
   "c4828c33d09ed09c": "Adelante",
-  "18600b36873c0a35": "Inicio de T3 Code",
+  "1b8d12f1c3904289": ["Inicio de ", ["appName"]],
   "aba2fe3ecdb4e1ed": [
     [
       "count",

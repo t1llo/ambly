@@ -29,6 +29,7 @@ import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../
 import { OPEN_VSX_THEMES_ENABLED } from "../../openVsxThemes";
 import { ThemeSearchSection } from "./ThemeSearchSection";
 import { msg, T, useGT } from "gt-react";
+import { APP_BASE_NAME } from "../../branding";
 import { m } from "../../i18n/messages";
 
 /**
@@ -558,7 +559,7 @@ function ThemeImportBody({
                   <T>Theme file</T>
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {fileName ?? gt`Drop T3 Code or VS Code .json files`}
+                  {fileName ?? gt`Drop ${{ appName: APP_BASE_NAME }} or VS Code .json files`}
                 </p>
               </div>
               {chooseButton()}
