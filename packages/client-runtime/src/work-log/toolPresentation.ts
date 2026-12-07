@@ -31,9 +31,8 @@ function imageUrl(value: unknown): string | undefined {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
-    return url.protocol === "http:" || url.protocol === "https:" || url.protocol === "data:"
-      ? url.href
-      : undefined;
+    // Local fork: a remote logo would tell its host which tools ran.
+    return url.protocol === "data:" ? url.href : undefined;
   } catch {
     return undefined;
   }

@@ -15,6 +15,10 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { toastManager } from "./ui/toast";
 
+// The fork defaults to dismissed; these tests cover the prompt itself.
+const SERVER_SETTINGS = { ...DEFAULT_SERVER_SETTINGS, githubStarPromptDismissed: false };
+const CLIENT_SETTINGS = { ...DEFAULT_CLIENT_SETTINGS, githubStarPromptDismissed: false };
+
 interface MockEnvState {
   phase: "connected" | "disconnected";
   generation: number;
@@ -237,7 +241,7 @@ function setEnvironment(id: EnvironmentId, state: Partial<MockEnvState> = {}) {
   const next: MockEnvState = {
     phase: "connected",
     generation: 1,
-    settings: DEFAULT_SERVER_SETTINGS,
+    settings: SERVER_SETTINGS,
     scopes: [AuthOrchestrationReadScope, AuthSettingsWriteScope],
     ...registryState.envs.get(id),
     ...state,
@@ -279,7 +283,7 @@ function setup({
   alreadyStarred = false,
   clientHydrated = true,
   clientHydrateError = null as Error | null,
-  serverSettings = DEFAULT_SERVER_SETTINGS as ServerSettings | null,
+  serverSettings = SERVER_SETTINGS as ServerSettings | null,
   localDismissed = false,
 } = {}) {
   vi.clearAllTimers();
@@ -318,7 +322,7 @@ function setup({
   registryState.envs.clear();
   setEnvironment(environmentId, { settings: serverSettings });
 
-  clientSettingsState.value = DEFAULT_CLIENT_SETTINGS;
+  clientSettingsState.value = CLIENT_SETTINGS;
   clientSettingsState.hydrated = clientHydrated;
   clientSettingsState.hydrateError = clientHydrateError;
   clientSettingsState.listeners.clear();
@@ -389,7 +393,7 @@ describe("recordPromptSent", () => {
 
     // A reinstall or a new browser has empty client stores; the server still holds the dismissal.
     store.delete(DISMISSED_KEY);
-    clientSettingsState.value = DEFAULT_CLIENT_SETTINGS;
+    clientSettingsState.value = CLIENT_SETTINGS;
     session = await startSession();
     for (let sent = 0; sent < 10; sent++) await session.send();
     expect(add).toHaveBeenCalledTimes(2);

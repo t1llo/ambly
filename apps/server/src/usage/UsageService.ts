@@ -555,6 +555,14 @@ export const make = Effect.gen(function* () {
 
   const fetchAndSaveRates = Effect.fn("UsageService.fetchAndSaveRates")(function* () {
     const now = yield* Clock.currentTimeMillis;
+    const settings = yield* settingsService.getSettings.pipe(
+      Effect.catchCause(() => Effect.succeed(null)),
+    );
+    // Same switch as the CLI version checks; saved rates keep working while it is off.
+    if (settings === null || !settings.enableProviderUpdateChecks) {
+      if (rates.size > 0) ratesStatus = "cached";
+      return;
+    }
     let fetched = yield* fetchRates(LITELLM_RATES_URL);
     if (fetched === null) {
       fetched = yield* fetchRates(LITELLM_RATES_API_URL, "application/vnd.github.raw+json");

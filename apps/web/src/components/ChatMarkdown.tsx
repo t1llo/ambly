@@ -1794,13 +1794,16 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const authoredSizeStyle = authoredImageSizeStyle(width, height);
     const imageSource = classifyMarkdownImageSource(classifiedSrc, imageBaseDir ?? cwd);
     const mediaKind = mediaKindFromPath(classifiedSrc);
+    // Local fork: a remote URL would let agent output send data to any host on render.
+    const remoteDirect =
+      imageSource._tag === "Direct" && /^(?:https?:|\/\/)/i.test(imageSource.uri);
     if (mediaKind === "audio") {
       const filePath = imageSource._tag === "WorkspaceFile" ? imageSource.path : null;
       const name =
         (filePath ?? classifiedSrc.split(/[?#]/, 1)[0] ?? "").split(/[\\/]/).at(-1) ||
         altText ||
         "Audio";
-      if (imageSource._tag !== "Direct" && !(filePath && threadRef)) {
+      if ((imageSource._tag !== "Direct" || remoteDirect) && !(filePath && threadRef)) {
         return <ChatMarkdownImageFallback alt={altText} copyMarkdown={copyMarkdown} kind="audio" />;
       }
       return (
@@ -1865,6 +1868,9 @@ const CHAT_MARKDOWN_COMPONENTS = {
           onImageExpand={imageExpand}
         />
       );
+    }
+    if (remoteDirect) {
+      return <ChatMarkdownImageFallback alt={altText} copyMarkdown={copyMarkdown} kind={kind} />;
     }
     if (imageSource._tag === "Direct") {
       const mediaSrc = resolveProtocolRelativeMediaUrl(imageSource.uri);
