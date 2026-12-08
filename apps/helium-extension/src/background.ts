@@ -9,7 +9,7 @@ import {
   parseJson,
   type ConnectionStatus,
 } from "./connection.ts";
-import { AMBLY_GROUP_TITLE, isAttachable, sharedTabIds } from "./tabGroups.ts";
+import { AMBLY_GROUP_TITLE, attachableUrl, isAttachable, sharedTabIds } from "./tabGroups.ts";
 
 type Send = (message: ExtensionToServer) => void;
 type CdpCommand = Extract<ServerToExtension, { type: "cdp" }>;
@@ -51,7 +51,7 @@ const publish = () => {
 
 const tabInfo = (tabId: number, tab: chrome.tabs.Tab, fallbackUrl = ""): BrowserExtensionTab => ({
   tabId,
-  url: tab.pendingUrl || tab.url || fallbackUrl,
+  url: tab.url || tab.pendingUrl || fallbackUrl,
   title: tab.title ?? "",
 });
 
@@ -93,7 +93,7 @@ const reconcile = async (announce: boolean) => {
     const next = tabInfo(tab.id, tab);
     const known = shared.get(tab.id);
     if (known) {
-      if (!isAttachable(next.url)) {
+      if (tab.url && !isAttachable(tab.url)) {
         unshare(tab.id);
         await detach(tab.id);
       } else if (known.url !== next.url || known.title !== next.title) {
@@ -102,10 +102,13 @@ const reconcile = async (announce: boolean) => {
       }
       continue;
     }
-    if (!isAttachable(next.url) || failedAt.get(tab.id) === next.url) continue;
+    const failedUrl = failedAt.get(tab.id);
+    if (failedUrl !== tab.url) failedAt.delete(tab.id);
+    const url = attachableUrl(tab, failedUrl);
+    if (url === undefined) continue;
     if (send !== link) return;
     if (!(await attach(tab.id))) {
-      failedAt.set(tab.id, next.url);
+      failedAt.set(tab.id, url);
       continue;
     }
     failedAt.delete(tab.id);

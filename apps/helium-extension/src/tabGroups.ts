@@ -31,3 +31,15 @@ export const isAttachable = (url: string): boolean => {
   if (hostname === "chromewebstore.google.com") return false;
   return !(hostname === "chrome.google.com" && pathname.startsWith("/webstore"));
 };
+
+/**
+ * The URL to attach a grouped tab at, or undefined while it must wait. Judged on the committed
+ * page: chrome.debugger checks that one, and a failed URL only retries after a navigation.
+ */
+export const attachableUrl = (
+  tab: { readonly url?: string },
+  failedUrl: string | undefined,
+): string | undefined => {
+  const url = tab.url ?? "";
+  return isAttachable(url) && url !== failedUrl ? url : undefined;
+};

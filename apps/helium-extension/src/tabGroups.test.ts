@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test";
 
 import { AMBLY_TAB_GROUP_TITLE } from "../../../packages/contracts/src/browserExtension.ts";
-import { AMBLY_GROUP_TITLE, isAttachable, sharedTabIds } from "./tabGroups.ts";
+import { AMBLY_GROUP_TITLE, attachableUrl, isAttachable, sharedTabIds } from "./tabGroups.ts";
 
 it("shares only tabs in groups titled Ambly, in any window", () => {
   expect(AMBLY_GROUP_TITLE).toBe(AMBLY_TAB_GROUP_TITLE);
@@ -36,4 +36,16 @@ it("refuses browser-internal pages so a grouped tab waits for an ordinary page",
   ]) {
     expect(isAttachable(url), url).toBe(false);
   }
+});
+
+it("judges a grouped tab by its committed page, not the one it is navigating to", () => {
+  // Typing a URL into a grouped new tab: the debugger still sees chrome://newtab/ until commit.
+  const typing = { url: "chrome://newtab/", pendingUrl: "https://example.com/" };
+  expect(attachableUrl(typing, undefined)).toBeUndefined();
+  expect(attachableUrl({ url: "https://example.com/" }, undefined)).toBe("https://example.com/");
+  // A failed attach waits for the next navigation, not for the same page.
+  expect(attachableUrl({ url: "https://example.com/" }, "https://example.com/")).toBeUndefined();
+  expect(attachableUrl({ url: "https://example.org/" }, "https://example.com/")).toBe(
+    "https://example.org/",
+  );
 });
