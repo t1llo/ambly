@@ -20,7 +20,7 @@ export class BrowserExtensionPairing extends Context.Service<
   }
 >()("t3/browserExtension/BrowserExtensionPairing") {}
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const store = yield* ServerSecretStore.ServerSecretStore;
   const random = yield* SecureRandom.SecureRandom;
 
