@@ -906,8 +906,8 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
 
 const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(layerUsage),
-  Layer.provideMerge(BrowserExtensionHub.layer),
   Layer.provideMerge(BrowserExtensionPairing.layer.pipe(Layer.provide(ServerSecretStore.layer))),
+  Layer.provideMerge(BrowserExtensionHub.layer),
   Layer.provideMerge(layerBackground),
   // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
   Layer.provideMerge(ThreadViewers.layer),
