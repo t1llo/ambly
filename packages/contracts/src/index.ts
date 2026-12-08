@@ -76,6 +76,7 @@ export * from "./resourceTelemetry.ts";
 export * from "./rpc.ts";
 export * from "./amblyUsage.ts";
 export * from "./browserExtension.ts";
+export * from "./browserExtensionCdp.ts";
 export * from "./worktreeSetup.ts";
 export * from "./secretRequest.ts";
 export * from "./agentFeedback.ts";

@@ -1,4 +1,4 @@
-import type { BrowserExtensionTab } from "@t3tools/contracts";
+import { isDeniedCdpSessionCommand, type BrowserExtensionTab } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 export interface CdpError {
@@ -47,27 +47,12 @@ const SESSION_NOT_FOUND: CdpError = { code: -32001, message: "Session with given
 const NO_TARGET: CdpError = { code: -32602, message: "No target with given id found" };
 const NOT_ALLOWED: CdpError = { code: -32601, message: "Not allowed through the Ambly extension" };
 
-// chrome.debugger reaches browser-wide state from any tab, which would leak past the Ambly group.
-const SESSION_TARGET_ALLOWED = new Set([
-  "Target.setAutoAttach",
-  "Target.setDiscoverTargets",
-  "Target.detachFromTarget",
-  "Target.getTargetInfo",
+// The emulator announces its own targets; a tab's would describe the whole browser.
+const TAB_TARGET_EVENTS = new Set([
+  "Target.targetCreated",
+  "Target.targetInfoChanged",
+  "Target.targetDestroyed",
 ]);
-const SESSION_DENIED = new Set([
-  "Network.getAllCookies",
-  "Network.clearBrowserCookies",
-  "Network.clearBrowserCache",
-  "Storage.getCookies",
-  "Storage.setCookies",
-  "Storage.clearCookies",
-  "Storage.clearDataForOrigin",
-  "Storage.clearDataForStorageKey",
-]);
-const deniedOnSession = (method: string) =>
-  method.startsWith("Browser.") ||
-  (method.startsWith("Target.") && !SESSION_TARGET_ALLOWED.has(method)) ||
-  SESSION_DENIED.has(method);
 
 export const targetIdOf = (tabId: number) => `tab-${tabId}`;
 
@@ -118,8 +103,13 @@ export class CdpBrowserEmulator {
     }
     const pageTab = this.#pageSessions.get(sessionId);
     const tabId = pageTab ?? this.#childSessions.get(sessionId);
+    const targetId = command.params?.["targetId"];
     if (tabId === undefined) respond({ error: SESSION_NOT_FOUND });
-    else if (deniedOnSession(method)) respond({ error: NOT_ALLOWED });
+    // Chrome would announce every tab in the browser, so discovery stays browser-level.
+    else if (method === "Target.setDiscoverTargets") respond({});
+    else if (method === "Target.getTargetInfo" && targetId !== undefined)
+      respond(this.#targetInfoReply(targetId));
+    else if (isDeniedCdpSessionCommand(method, command.params)) respond({ error: NOT_ALLOWED });
     else
       this.#host.forward(
         tabId,
@@ -151,6 +141,7 @@ export class CdpBrowserEmulator {
   }
 
   tabEvent(tabId: number, sessionId: string | undefined, method: string, params: unknown): void {
+    if (TAB_TARGET_EVENTS.has(method)) return;
     let delivered = false;
     if (sessionId === undefined) {
       for (const [pageSession, tab] of this.#pageSessions) {
@@ -220,7 +211,7 @@ export class CdpBrowserEmulator {
             },
           });
         }
-        return respond(tab ? { result: { targetInfo: targetInfo(tab) } } : { error: NO_TARGET });
+        return respond(this.#targetInfoReply(params["targetId"]));
       case "Target.setAutoAttach": {
         const autoAttach = params["autoAttach"] === true;
         if (autoAttach && !this.#autoAttaching) {
@@ -290,6 +281,11 @@ export class CdpBrowserEmulator {
       waitingForDebugger: false,
     });
     return sessionId;
+  }
+
+  #targetInfoReply(targetId: unknown): CdpReply {
+    const tab = this.#tabForTarget(targetId);
+    return tab ? { result: { targetInfo: targetInfo(tab) } } : { error: NO_TARGET };
   }
 
   #tabForTarget(targetId: unknown): BrowserExtensionTab | undefined {

@@ -122,6 +122,50 @@ describe("BrowserExtensionHub", () => {
     }).pipe(Effect.provide(BrowserExtensionHub.layer)),
   );
 
+  it.effect("keeps target discovery on a session inside the group", () =>
+    Effect.gen(function* () {
+      const extension = yield* fakeExtension;
+      const client = yield* fakeClient;
+      const sessionId = yield* autoAttach(client, 1);
+
+      yield* client.send({
+        id: 2,
+        sessionId,
+        method: "Target.setDiscoverTargets",
+        params: { discover: true },
+      });
+      assert.deepStrictEqual(yield* client.next, { id: 2, sessionId, result: {} });
+      yield* client.send({
+        id: 3,
+        sessionId,
+        method: "Target.getTargetInfo",
+        params: { targetId: "B2C4E6" },
+      });
+      assert.deepStrictEqual(yield* client.next, {
+        id: 3,
+        sessionId,
+        error: { code: -32602, message: "No target with given id found" },
+      });
+
+      const foreign = { targetInfo: { targetId: "B2C4E6", url: "https://bank.example/" } };
+      yield* extension.link.receive({
+        type: "cdpEvent",
+        tabId: 5,
+        method: "Target.targetCreated",
+        params: foreign,
+      });
+      const event = { method: "Runtime.consoleAPICalled", params: { type: "log" } };
+      yield* extension.link.receive({ type: "cdpEvent", tabId: 5, ...event });
+      assert.deepStrictEqual(yield* client.next, { ...event, sessionId });
+
+      // Neither target command left the server: the extension's first frame is this one.
+      yield* client.send({ id: 4, sessionId, method: "Runtime.enable" });
+      const forwarded = yield* extension.next;
+      assert(forwarded.type === "cdp");
+      assert.strictEqual(forwarded.method, "Runtime.enable");
+    }).pipe(Effect.provide(BrowserExtensionHub.layer)),
+  );
+
   it.effect("fans events out to two clients and detaches independently", () =>
     Effect.gen(function* () {
       const extension = yield* fakeExtension;
