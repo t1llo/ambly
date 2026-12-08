@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ambly</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --text: #111827;
+        --muted: #6b7280;
+        --background: #ffffff;
+        --border: #d1d5db;
+        --accent: #2563eb;
+        --danger: #b91c1c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #f3f4f6;
+          --muted: #9ca3af;
+          --background: #18181b;
+          --border: #3f3f46;
+          --accent: #3b82f6;
+          --danger: #f87171;
+        }
+      }
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+        color: var(--text);
+        background: var(--background);
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      #status {
+        font-weight: 600;
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        padding: 5px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+      }
+      button {
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[type="submit"] {
+        border-color: var(--accent);
+        color: #ffffff;
+        background: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #error {
+        margin-top: 6px;
+        color: var(--danger);
+      }
+      #hint {
+        margin: 12px 0 0;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status" role="status"></p>
+    <form id="pair">
+      <label for="code">Pairing code</label>
+      <div class="row">
+        <input id="code" type="password" autocomplete="off" spellcheck="false" required />
+        <button type="submit">Save</button>
+      </div>
+      <p id="error" hidden></p>
+    </form>
+    <button id="unpair" type="button">Unpair</button>
+    <p id="hint"></p>
+    <script type="module" src="./src/popup.ts"></script>
+  </body>
+</html>

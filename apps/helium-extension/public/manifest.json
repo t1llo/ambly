@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Ambly",
+  "version": "0.1.0",
+  "description": "Lets agents in Ambly use the tabs in your Ambly tab group.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAukm3nVH05T4TeZ8KPZMU+EhjylaOZRnXp7uBDueoe9RmJP3IEB8Z7wCgEr+Q1Nz6VZ1TuTbhOxxbZ+1V6Q+r1F97qpkVaYrbGNuj0oGd7uQShRbC3XIE0Oh/IDK1872KITRMh9TzJAjKDeqL7OOTJGELzAryfvlTF60tb4pX75V4IbvnNUQzoSuBN7Skfc0ZK1+HrnXEI5cQ042NvFnk9/qx6QcyQWYVe7Nxd4/LV0Nh2J7UTfLbmbcVJkdK+AzuS5cALqjvS4EqXvSdoAfYeJumyzAluq+LIjiVyDGz4xbaqx+d3QPoKW1+pecbGYJYvTjwfNGktYZqiNK6U2vdwwIDAQAB",
+  "minimum_chrome_version": "125",
+  "permissions": ["debugger", "tabs", "tabGroups", "storage", "alarms"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

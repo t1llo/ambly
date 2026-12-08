@@ -1,0 +1,11 @@
+{
+  "name": "@t3tools/helium-extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "test": "vp test run --passWithNoTests --dir ."
+  }
+}
