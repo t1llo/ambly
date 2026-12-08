@@ -128,6 +128,10 @@ import * as DeviceHubProxy from "./device/DeviceHubProxy.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import * as PortScanner from "./preview/PortScanner.ts";
 import * as PreviewTunnel from "./preview/PreviewTunnel.ts";
+import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
+import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
+import * as BrowserExtensionRoutes from "./browserExtension/routes.ts";
+import { writeCdpConfigFile } from "./browserExtension/cdpConfigFile.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as PreviewAgentActivity from "./preview/PreviewAgentActivity.ts";
 import * as DesktopBrowserChannel from "./preview/DesktopBrowserChannel.ts";
@@ -902,6 +906,8 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
 
 const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(layerUsage),
+  Layer.provideMerge(BrowserExtensionHub.layer),
+  Layer.provideMerge(BrowserExtensionPairing.layer.pipe(Layer.provide(ServerSecretStore.layer))),
   Layer.provideMerge(layerBackground),
   // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
   Layer.provideMerge(ThreadViewers.layer),
@@ -958,6 +964,7 @@ const layerMakeRoutes = Layer.mergeAll(
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
+    BrowserExtensionRoutes.routeLayer,
     ServerHttp.layerStaticAndDevRoute,
     Ws.layer,
     speechStreamRouteLayer,
@@ -1093,6 +1100,7 @@ const layerMakeServer = Layer.unwrap(
         if (typeof address === "string" || !("port" in address)) {
           return;
         }
+        yield* writeCdpConfigFile(address.port);
 
         const launcher = yield* ServiceLauncherClient.ServiceLauncherClient;
         const state = yield* makePersistedServerRuntimeState({

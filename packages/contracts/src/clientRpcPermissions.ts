@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./git.ts";
 import { AMBLY_USAGE_WS_METHODS } from "./amblyUsage.ts";
+import { BROWSER_EXTENSION_WS_METHODS } from "./browserExtension.ts";
 import {
   AuthAccessWriteScope,
   AuthEnvironmentMaintainScope,
@@ -116,6 +117,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
   [AMBLY_USAGE_WS_METHODS.record]: AuthOrchestrationOperateScope,
   [AMBLY_USAGE_WS_METHODS.update]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.pairingCode]: AuthSettingsWriteScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

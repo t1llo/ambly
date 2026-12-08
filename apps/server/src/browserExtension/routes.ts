@@ -1,0 +1,115 @@
+import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
+import {
+  BROWSER_EXTENSION_CDP_ROUTE,
+  BROWSER_EXTENSION_ROUTE,
+  ExtensionToServer,
+  HELIUM_EXTENSION_ID,
+  type ServerToExtension,
+} from "@t3tools/contracts";
+import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Effect from "effect/Effect";
+import * as Base64Url from "effect/encoding/Base64Url";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
+import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as Socket from "effect/socket/Socket";
+
+import { BrowserExtensionHub } from "./BrowserExtensionHub.ts";
+import { BrowserExtensionPairing } from "./BrowserExtensionPairing.ts";
+import { constantTimeEqual, proof, verifyProof } from "./proof.ts";
+
+const EXTENSION_ORIGIN = `chrome-extension://${HELIUM_EXTENSION_ID}`;
+const HELLO_TIMEOUT = "10 seconds";
+const POLICY_VIOLATION = 1008;
+
+const decodeExtensionMessage = Schema.decodeUnknownEffect(Schema.fromJsonString(ExtensionToServer));
+
+const isLoopbackAddress = (address: string | undefined) =>
+  address === "::1" || (address !== undefined && /^(::ffff:)?127\./.test(address));
+
+// T3 Connect and Tailscale Serve also reach us from loopback; their forwarding headers tell them apart.
+const isLocalRequest = (request: HttpServerRequest.HttpServerRequest) =>
+  request.headers["x-forwarded-for"] === undefined &&
+  request.headers["x-forwarded-host"] === undefined &&
+  request.headers["x-forwarded-proto"] === undefined &&
+  isLoopbackAddress(NodeHttpServerRequest.toIncomingMessage(request).socket.remoteAddress);
+
+const isWebSocketUpgrade = (request: HttpServerRequest.HttpServerRequest) =>
+  request.headers.upgrade?.toLowerCase() === "websocket";
+
+const forbidden = HttpServerResponse.empty({ status: 403 });
+
+const extensionSession = Effect.fn("BrowserExtension.extensionSession")(function* (
+  socket: Socket.Socket,
+  secret: Uint8Array,
+) {
+  const hub = yield* BrowserExtensionHub;
+  const random = yield* SecureRandom.SecureRandom;
+  const writer = yield* socket.writer;
+  const send = (message: ServerToExtension) =>
+    writer.write(JSON.stringify(message)).pipe(Effect.ignore);
+  yield* Effect.gen(function* () {
+    const pull = yield* Socket.readerString(socket);
+    const nonce = Base64Url.encode(yield* random.randomBytes(32));
+    yield* send({ type: "challenge", nonce });
+    const [first, ...rest] = yield* pull.pipe(Effect.timeout(HELLO_TIMEOUT));
+    const hello = yield* decodeExtensionMessage(first);
+    if (hello.type !== "hello" || !verifyProof(secret, "extension", nonce, hello.proof)) {
+      return yield* writer.write(new Socket.CloseEvent(POLICY_VIOLATION, "Pairing proof rejected"));
+    }
+    yield* send({ type: "serverProof", proof: proof(secret, "server", hello.nonce) });
+    const link = yield* hub.attachExtension(send);
+    let frames: ReadonlyArray<string> = rest;
+    while (true) {
+      for (const frame of frames) yield* link.receive(yield* decodeExtensionMessage(frame));
+      frames = yield* pull;
+    }
+  }).pipe(
+    Effect.catch(() =>
+      writer.write(new Socket.CloseEvent(POLICY_VIOLATION, "Invalid message")).pipe(Effect.ignore),
+    ),
+  );
+});
+
+const extensionHandler = Effect.gen(function* () {
+  const request = yield* HttpServerRequest.HttpServerRequest;
+  if (!isLocalRequest(request) || request.headers.origin !== EXTENSION_ORIGIN) return forbidden;
+  if (!isWebSocketUpgrade(request)) return HttpServerResponse.empty({ status: 400 });
+  const secret = yield* (yield* BrowserExtensionPairing).secret;
+  if (Option.isNone(secret)) return forbidden;
+  yield* Effect.gen(function* () {
+    yield* extensionSession(yield* request.upgrade, secret.value);
+  }).pipe(Effect.scoped, Effect.ignoreCause);
+  return HttpServerResponse.empty();
+});
+
+const cdpSession = Effect.fn("BrowserExtension.cdpSession")(function* (socket: Socket.Socket) {
+  const hub = yield* BrowserExtensionHub;
+  const writer = yield* socket.writer;
+  const pull = yield* Socket.readerString(socket);
+  const client = yield* hub.connectClient((raw) => writer.write(raw).pipe(Effect.ignore));
+  while (true) {
+    for (const frame of yield* pull) yield* client.receive(frame);
+  }
+});
+
+const cdpHandler = Effect.gen(function* () {
+  const request = yield* HttpServerRequest.HttpServerRequest;
+  // Browsers always send Origin; a CDP client is a local process, so any page is refused.
+  if (!isLocalRequest(request) || request.headers.origin !== undefined) return forbidden;
+  const token = yield* (yield* BrowserExtensionPairing).cdpToken;
+  if (!constantTimeEqual(`Bearer ${token}`, request.headers.authorization ?? "")) {
+    return HttpServerResponse.empty({ status: 401 });
+  }
+  if (!isWebSocketUpgrade(request)) return HttpServerResponse.empty({ status: 400 });
+  yield* Effect.gen(function* () {
+    return yield* cdpSession(yield* request.upgrade);
+  }).pipe(Effect.scoped, Effect.ignoreCause);
+  return HttpServerResponse.empty();
+});
+
+export const routeLayer = Layer.mergeAll(
+  HttpRouter.add("GET", BROWSER_EXTENSION_ROUTE, extensionHandler),
+  HttpRouter.add("GET", BROWSER_EXTENSION_CDP_ROUTE, cdpHandler),
+);

@@ -520,6 +520,10 @@ import {
   WsAmblyUsageStatusRpc,
   WsAmblyUsageUpdateRpc,
 } from "./amblyUsage.ts";
+import {
+  WsBrowserExtensionPairingCodeRpc,
+  WsBrowserExtensionStatusRpc,
+} from "./browserExtension.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -2970,4 +2974,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsAmblyUsageRecordRpc,
   WsAmblyUsageStatusRpc,
   WsAmblyUsageUpdateRpc,
+  WsBrowserExtensionStatusRpc,
+  WsBrowserExtensionPairingCodeRpc,
 ).middleware(RpcScopeAuthorization);

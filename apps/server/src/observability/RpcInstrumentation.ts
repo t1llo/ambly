@@ -1,5 +1,6 @@
 import {
   AMBLY_USAGE_WS_METHODS,
+  BROWSER_EXTENSION_WS_METHODS,
   ORCHESTRATION_V2_WS_METHODS,
   WS_METHODS,
   type WsRpcGroup,
@@ -294,6 +295,8 @@ const RPC_AGGREGATES = {
   [AMBLY_USAGE_WS_METHODS.record]: "ambly",
   [AMBLY_USAGE_WS_METHODS.status]: "ambly",
   [AMBLY_USAGE_WS_METHODS.update]: "ambly",
+  [BROWSER_EXTENSION_WS_METHODS.status]: "ambly",
+  [BROWSER_EXTENSION_WS_METHODS.pairingCode]: "ambly",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 const RPC_SPAN_PREFIX = "ws.rpc";

@@ -1,6 +1,7 @@
 import {
   AgentToolsListError,
   AMBLY_USAGE_WS_METHODS,
+  BROWSER_EXTENSION_WS_METHODS,
   GitCommandError,
   OrchestrationDispatchCommandError,
 } from "@t3tools/contracts";
@@ -300,6 +301,8 @@ import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import * as FeatureUsageCounter from "./telemetry/FeatureUsageCounter.ts";
+import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
+import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
 import type { TelemetryOwner } from "./telemetry/Identify.ts";
 import * as UsageService from "./usage/UsageService.ts";
@@ -2022,6 +2025,8 @@ export const layerWsRpc = (
       const agentMcpServers = yield* AgentMcpServers.AgentMcpServers;
       const analytics = yield* AnalyticsService.AnalyticsService;
       const featureUsageCounter = yield* FeatureUsageCounter.FeatureUsageCounter;
+      const browserExtensionHub = yield* BrowserExtensionHub.BrowserExtensionHub;
+      const browserExtensionPairing = yield* BrowserExtensionPairing.BrowserExtensionPairing;
       const originProps = clientAnalyticsProps;
       const recordClientCommandAnalytics = (command: OrchestrationV2Command) => {
         const usage = commandFeatureUsage(command);
@@ -4684,6 +4689,17 @@ export const layerWsRpc = (
           ),
         [AMBLY_USAGE_WS_METHODS.status]: () => featureUsageCounter.status,
         [AMBLY_USAGE_WS_METHODS.update]: (input) => featureUsageCounter.update(input),
+        [BROWSER_EXTENSION_WS_METHODS.status]: () =>
+          Effect.zipWith(
+            browserExtensionPairing.secret,
+            browserExtensionHub.status,
+            (secret, hub) => ({
+              paired: Option.isSome(secret),
+              ...hub,
+            }),
+          ),
+        [BROWSER_EXTENSION_WS_METHODS.pairingCode]: ({ rotate }) =>
+          Effect.map(browserExtensionPairing.pairingCode(rotate), (code) => ({ code })),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =

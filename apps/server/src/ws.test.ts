@@ -118,6 +118,8 @@ import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
 import * as AgentSessionScanner from "./project/AgentSessionScanner.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import * as FeatureUsageCounter from "./telemetry/FeatureUsageCounter.ts";
+import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
+import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
 import * as ProviderInstallation from "./provider/providerInstallation.ts";
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
@@ -1622,6 +1624,8 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(AgentSessionScanner.AgentSessionScanner)({}),
   Layer.mock(AnalyticsService.AnalyticsService)({}),
   Layer.mock(FeatureUsageCounter.FeatureUsageCounter)({}),
+  Layer.mock(BrowserExtensionHub.BrowserExtensionHub)({}),
+  Layer.mock(BrowserExtensionPairing.BrowserExtensionPairing)({}),
   Layer.mock(AntigravityInstallation.AntigravityInstallation)({
     managedDirectory: "/unused",
     supported: true,
