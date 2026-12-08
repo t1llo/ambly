@@ -22,6 +22,8 @@ Everything stays on your Mac: the extension talks only to the Ambly app on `127.
 
    Ambly keeps that file up to date, so the tools find Ambly even when its port changes. Agent sessions started before adding the server need a new session.
 
+   Name the server entry `helium-browser`: agents recognize it by that name and only then get guidance on when to use it.
+
 ## Share and unshare tabs
 
 - **Share a tab**: drag it into the **Ambly** tab group, or right-click it and add it to a new group named `Ambly`.
