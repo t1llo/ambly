@@ -29,12 +29,22 @@ const decodeExtensionMessage = Schema.decodeUnknownEffect(Schema.fromJsonString(
 const isLoopbackAddress = (address: string | undefined) =>
   address === "::1" || (address !== undefined && /^(::ffff:)?127\./.test(address));
 
+// Both clients dial 127.0.0.1. On a wildcard bind, a process squatting 127.0.0.1:port could relay
+// to us over ::1 and the port-bound proof would still pass.
+const DIALED_ADDRESSES = new Set(["127.0.0.1", "::ffff:127.0.0.1"]);
+
 // T3 Connect and Tailscale Serve also reach us from loopback; their forwarding headers tell them apart.
-const isLocalRequest = (request: HttpServerRequest.HttpServerRequest) =>
-  request.headers["x-forwarded-for"] === undefined &&
-  request.headers["x-forwarded-host"] === undefined &&
-  request.headers["x-forwarded-proto"] === undefined &&
-  isLoopbackAddress(NodeHttpServerRequest.toIncomingMessage(request).socket.remoteAddress);
+const isLocalRequest = (request: HttpServerRequest.HttpServerRequest) => {
+  const { remoteAddress, localAddress } = NodeHttpServerRequest.toIncomingMessage(request).socket;
+  return (
+    request.headers["x-forwarded-for"] === undefined &&
+    request.headers["x-forwarded-host"] === undefined &&
+    request.headers["x-forwarded-proto"] === undefined &&
+    isLoopbackAddress(remoteAddress) &&
+    localAddress !== undefined &&
+    DIALED_ADDRESSES.has(localAddress)
+  );
+};
 
 const isWebSocketUpgrade = (request: HttpServerRequest.HttpServerRequest) =>
   request.headers.upgrade?.toLowerCase() === "websocket";
