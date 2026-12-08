@@ -10,6 +10,8 @@ export const LAST_PORT = 3793;
 export const ROUTE = "/api/browser-extension";
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_REVOKED = 4002;
+/** WebSocket policy violation: an Ambly server answered but refused the pairing proof. */
+const CLOSE_PROOF_REJECTED = 1008;
 
 export const RECONNECT_ALARM = "reconnect";
 const RECONNECT_PERIOD_MINUTES = 0.5;
@@ -103,14 +105,17 @@ export const createConnection = (handlers: ConnectionHandlers) => {
   const keepRetrying = () =>
     chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: RECONNECT_PERIOD_MINUTES });
 
+  /** Stops scanning until a new code is saved, since retrying the same code cannot succeed. */
+  const codeRejected = async () => {
+    await chrome.storage.local.set({ revoked: true });
+    await chrome.alarms.clear(RECONNECT_ALARM);
+    handlers.status("revoked");
+  };
+
   const serverClosed = async (code: number) => {
     socket = undefined;
     handlers.closed();
-    if (code === CLOSE_REVOKED) {
-      await chrome.storage.local.set({ revoked: true });
-      await chrome.alarms.clear(RECONNECT_ALARM);
-      return handlers.status("revoked");
-    }
+    if (code === CLOSE_REVOKED) return codeRejected();
     if (code === CLOSE_REPLACED) {
       await chrome.storage.local.set({ backoffUntil: Date.now() + REPLACED_BACKOFF_MS });
     }
@@ -154,6 +159,7 @@ export const createConnection = (handlers: ConnectionHandlers) => {
         return handlers.status("replaced");
       }
       if (announce) handlers.status("connecting");
+      let rejected = false;
       for (let port = FIRST_PORT; port <= LAST_PORT; port++) {
         const result = await handshake(
           new WebSocket(`ws://127.0.0.1:${port}${ROUTE}`),
@@ -165,7 +171,10 @@ export const createConnection = (handlers: ConnectionHandlers) => {
           return;
         }
         if (result.kind === "open") return adopt(result.socket);
+        if (result.kind === "closed" && result.code === CLOSE_PROOF_REJECTED) rejected = true;
       }
+      // Keep scanning past a rejection: another Ambly on a later port may hold this code.
+      if (rejected) return codeRejected();
       handlers.status("disconnected");
     } finally {
       if (scanning === scan) scanning = undefined;

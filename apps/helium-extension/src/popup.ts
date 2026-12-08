@@ -25,7 +25,7 @@ const describe = (state: ConnectionStatus, tabCount: number) => {
     case "replaced":
       return "Another browser took over. Retrying in 5 minutes.";
     case "revoked":
-      return "Pairing code changed, paste the new one";
+      return "Pairing code rejected, paste a new code from Ambly Settings";
   }
 };
 
