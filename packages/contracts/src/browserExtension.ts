@@ -49,6 +49,8 @@ export const ServerToExtension = Schema.Union([
   }),
   Schema.Struct({ type: Schema.Literal("closeTab"), tabId: Schema.Number }),
   Schema.Struct({ type: Schema.Literal("activateTab"), tabId: Schema.Number }),
+  /** No client holds the tab any more; reattach the debugger so it is left as the user had it. */
+  Schema.Struct({ type: Schema.Literal("releaseTab"), tabId: Schema.Number }),
 ]);
 export type ServerToExtension = typeof ServerToExtension.Type;
 

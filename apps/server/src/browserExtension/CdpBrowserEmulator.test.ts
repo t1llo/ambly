@@ -92,8 +92,16 @@ describe("BrowserExtensionHub", () => {
       const client = yield* fakeClient;
       const sessionId = yield* autoAttach(client, 1);
 
-      yield* client.send({
+      // Browser-wide cookie reads are refused here; the next extension frame shows it never left.
+      yield* client.send({ id: 2, sessionId, method: "Network.getAllCookies" });
+      assert.deepStrictEqual(yield* client.next, {
         id: 2,
+        sessionId,
+        error: { code: -32601, message: "Not allowed through the Ambly extension" },
+      });
+
+      yield* client.send({
+        id: 3,
         sessionId,
         method: "Runtime.evaluate",
         params: { expression: "1 + 1" },
@@ -110,7 +118,7 @@ describe("BrowserExtensionHub", () => {
 
       const result = { result: { type: "number", value: 2 } };
       yield* extension.link.receive({ type: "cdpResult", id: forwarded.id, result });
-      assert.deepStrictEqual(yield* client.next, { id: 2, sessionId, result });
+      assert.deepStrictEqual(yield* client.next, { id: 3, sessionId, result });
     }).pipe(Effect.provide(BrowserExtensionHub.layer)),
   );
 
@@ -144,6 +152,21 @@ describe("BrowserExtensionHub", () => {
       // The detached client's next frame is this reply, so the event never reached it.
       yield* first.send({ id: 3, method: "Target.getBrowserContexts" });
       assert.deepStrictEqual(yield* first.next, { id: 3, result: { browserContextIds: [] } });
+
+      // The second client still holds the tab, so its command is the extension's next frame.
+      yield* second.send({ id: 2, sessionId: secondSession, method: "Runtime.enable" });
+      const enable = yield* extension.next;
+      assert(enable.type === "cdp");
+      assert.strictEqual(enable.method, "Runtime.enable");
+
+      yield* Scope.close(second.scope, Exit.void);
+      assert.deepStrictEqual(yield* extension.next, { type: "releaseTab", tabId: 5 });
+      yield* first.send({
+        id: 4,
+        method: "Target.activateTarget",
+        params: { targetId: "tab-5" },
+      });
+      assert.deepStrictEqual(yield* extension.next, { type: "activateTab", tabId: 5 });
     }).pipe(Effect.provide(BrowserExtensionHub.layer)),
   );
 

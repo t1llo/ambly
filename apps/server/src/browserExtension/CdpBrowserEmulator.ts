@@ -25,6 +25,9 @@ export interface CdpEmulatorHost {
   readonly createTab: (url: string, done: (reply: CdpReply) => void) => void;
   readonly closeTab: (tabId: number) => void;
   readonly activateTab: (tabId: number) => void;
+  /** Counts page sessions per tab across clients; the last release resets the tab. */
+  readonly retainTab: (tabId: number) => void;
+  readonly releaseTab: (tabId: number) => void;
 }
 
 interface CdpCommand {
@@ -42,6 +45,29 @@ const isCommand = (value: unknown): value is CdpCommand =>
 
 const SESSION_NOT_FOUND: CdpError = { code: -32001, message: "Session with given id not found." };
 const NO_TARGET: CdpError = { code: -32602, message: "No target with given id found" };
+const NOT_ALLOWED: CdpError = { code: -32601, message: "Not allowed through the Ambly extension" };
+
+// chrome.debugger reaches browser-wide state from any tab, which would leak past the Ambly group.
+const SESSION_TARGET_ALLOWED = new Set([
+  "Target.setAutoAttach",
+  "Target.setDiscoverTargets",
+  "Target.detachFromTarget",
+  "Target.getTargetInfo",
+]);
+const SESSION_DENIED = new Set([
+  "Network.getAllCookies",
+  "Network.clearBrowserCookies",
+  "Network.clearBrowserCache",
+  "Storage.getCookies",
+  "Storage.setCookies",
+  "Storage.clearCookies",
+  "Storage.clearDataForOrigin",
+  "Storage.clearDataForStorageKey",
+]);
+const deniedOnSession = (method: string) =>
+  method.startsWith("Browser.") ||
+  (method.startsWith("Target.") && !SESSION_TARGET_ALLOWED.has(method)) ||
+  SESSION_DENIED.has(method);
 
 export const targetIdOf = (tabId: number) => `tab-${tabId}`;
 
@@ -91,12 +117,17 @@ export class CdpBrowserEmulator {
       return;
     }
     const pageTab = this.#pageSessions.get(sessionId);
-    const childTab = this.#childSessions.get(sessionId);
-    if (pageTab !== undefined)
-      this.#host.forward(pageTab, undefined, method, command.params, respond);
-    else if (childTab !== undefined)
-      this.#host.forward(childTab, sessionId, method, command.params, respond);
-    else respond({ error: SESSION_NOT_FOUND });
+    const tabId = pageTab ?? this.#childSessions.get(sessionId);
+    if (tabId === undefined) respond({ error: SESSION_NOT_FOUND });
+    else if (deniedOnSession(method)) respond({ error: NOT_ALLOWED });
+    else
+      this.#host.forward(
+        tabId,
+        pageTab === undefined ? sessionId : undefined,
+        method,
+        command.params,
+        respond,
+      );
   }
 
   tabAdded(tab: BrowserExtensionTab): void {
@@ -140,6 +171,8 @@ export class CdpBrowserEmulator {
 
   close(): void {
     this.#closed = true;
+    for (const tabId of this.#pageSessions.values()) this.#host.releaseTab(tabId);
+    this.#pageSessions.clear();
   }
 
   #browserCommand(
@@ -232,6 +265,7 @@ export class CdpBrowserEmulator {
       this.#pageSessions.delete(sessionId);
       this.#event("Target.detachedFromTarget", { sessionId, targetId: targetIdOf(pageTab) });
       this.#releaseChildren(pageTab);
+      this.#host.releaseTab(pageTab);
       return respond({});
     }
     const childTab = this.#childSessions.get(sessionId);
@@ -249,6 +283,7 @@ export class CdpBrowserEmulator {
   #attach(tab: BrowserExtensionTab): string {
     const sessionId = SecureRandom.uuidV4Unsafe();
     this.#pageSessions.set(sessionId, tab.tabId);
+    this.#host.retainTab(tab.tabId);
     this.#event("Target.attachedToTarget", {
       sessionId,
       targetInfo: targetInfo(tab),

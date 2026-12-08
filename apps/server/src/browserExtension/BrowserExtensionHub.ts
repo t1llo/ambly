@@ -52,21 +52,26 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
   const clients = new Set<CdpBrowserEmulator>();
   const pending = new Map<
     number,
-    { readonly tabId: number; readonly reply: (r: CdpReply) => void }
+    { readonly tabId: number; readonly owner: object; readonly reply: (r: CdpReply) => void }
   >();
-  const creates = new Map<string, (reply: CdpReply) => void>();
+  const creates = new Map<
+    string,
+    { readonly owner: object; readonly done: (r: CdpReply) => void }
+  >();
+  /** Page sessions per tab across all clients. */
+  const retained = new Map<number, number>();
 
   const toExtension = (message: ServerToExtension) => {
     if (extension) Queue.offerUnsafe(extension.outbox, message);
   };
 
-  const host: CdpEmulatorHost = {
+  const hostFor = (owner: object): CdpEmulatorHost => ({
     tabs: () => tabs.values(),
     tab: (tabId) => tabs.get(tabId),
     forward: (tabId, sessionId, method, params, reply) => {
       if (!extension) return reply({ error: DISCONNECTED });
       const id = nextId++;
-      pending.set(id, { tabId, reply });
+      pending.set(id, { tabId, owner, reply });
       toExtension({
         type: "cdp",
         id,
@@ -79,12 +84,23 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
     createTab: (url, done) => {
       if (!extension) return done({ error: DISCONNECTED });
       const requestId = String(nextId++);
-      creates.set(requestId, done);
+      creates.set(requestId, { owner, done });
       toExtension({ type: "createTab", requestId, url });
     },
     closeTab: (tabId) => toExtension({ type: "closeTab", tabId }),
     activateTab: (tabId) => toExtension({ type: "activateTab", tabId }),
-  };
+    retainTab: (tabId) => retained.set(tabId, (retained.get(tabId) ?? 0) + 1),
+    releaseTab: (tabId) => {
+      const count = retained.get(tabId);
+      if (count === undefined) return;
+      if (count > 1) {
+        retained.set(tabId, count - 1);
+        return;
+      }
+      retained.delete(tabId);
+      if (tabs.has(tabId)) toExtension({ type: "releaseTab", tabId });
+    },
+  });
 
   const putTab = (tab: BrowserExtensionTab) => {
     const known = tabs.get(tab.tabId);
@@ -95,6 +111,7 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
 
   const removeTab = (tabId: number, error: CdpError) => {
     if (!tabs.delete(tabId)) return;
+    retained.delete(tabId);
     for (const [id, entry] of pending) {
       if (entry.tabId !== tabId) continue;
       pending.delete(id);
@@ -109,7 +126,7 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
     for (const tabId of Array.from(tabs.keys())) removeTab(tabId, DISCONNECTED);
     for (const entry of pending.values()) entry.reply({ error: DISCONNECTED });
     pending.clear();
-    for (const done of creates.values()) done({ error: DISCONNECTED });
+    for (const { done } of creates.values()) done({ error: DISCONNECTED });
     creates.clear();
   };
 
@@ -144,10 +161,10 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
         }
         return;
       case "tabCreated": {
-        const done = creates.get(message.requestId);
-        if (!done) return;
+        const entry = creates.get(message.requestId);
+        if (!entry) return;
         creates.delete(message.requestId);
-        return done(
+        return entry.done(
           message.tabId === undefined
             ? { error: { code: -32000, message: message.error ?? "Failed to create tab." } }
             : { result: { targetId: targetIdOf(message.tabId) } },
@@ -181,7 +198,8 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
   ) {
     const outbox = yield* Queue.unbounded<string>();
     yield* drain(outbox, send);
-    const client = new CdpBrowserEmulator(host, (frame) => {
+    const owner = {};
+    const client = new CdpBrowserEmulator(hostFor(owner), (frame) => {
       Queue.offerUnsafe(outbox, frame);
     });
     clients.add(client);
@@ -189,6 +207,8 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
       Effect.sync(() => {
         clients.delete(client);
         client.close();
+        for (const [id, entry] of pending) if (entry.owner === owner) pending.delete(id);
+        for (const [id, entry] of creates) if (entry.owner === owner) creates.delete(id);
       }),
     );
     return { receive: (raw) => Effect.sync(() => client.receive(raw)) } satisfies CdpClient;
