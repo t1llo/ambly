@@ -2,6 +2,8 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Base64Url from "effect/encoding/Base64Url";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 
@@ -20,20 +22,20 @@ export class BrowserExtensionPairing extends Context.Service<
 
 export const make = Effect.gen(function* () {
   const store = yield* ServerSecretStore.ServerSecretStore;
-  const toBase64Url = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64url");
+  const random = yield* SecureRandom.SecureRandom;
 
   const secret = store.get(PAIRING_SECRET).pipe(Effect.orDie);
 
   const pairingCode = Effect.fn("BrowserExtensionPairing.pairingCode")(function* (rotate: boolean) {
     if (rotate) {
-      yield* store.set(PAIRING_SECRET, crypto.getRandomValues(new Uint8Array(32)));
+      yield* store.set(PAIRING_SECRET, yield* random.randomBytes(32));
     }
-    return toBase64Url(yield* store.getOrCreateRandom(PAIRING_SECRET, 32));
+    return Base64Url.encode(yield* store.getOrCreateRandom(PAIRING_SECRET, 32));
   }, Effect.orDie);
 
   const cdpToken = store
     .getOrCreateRandom(CDP_TOKEN_SECRET, 32)
-    .pipe(Effect.map(toBase64Url), Effect.orDie);
+    .pipe(Effect.map(Base64Url.encode), Effect.orDie);
 
   return BrowserExtensionPairing.of({ secret, pairingCode, cdpToken });
 });
