@@ -39,6 +39,7 @@ import {
   isProcessAlive,
   readPersistedServerRuntimeState,
 } from "../serverRuntimeState.ts";
+import { persistTailscaleServeState } from "../tailscaleServeState.ts";
 import {
   buildPairingUrl,
   isLoopbackHost,
@@ -562,6 +563,7 @@ export const pairCommand = Command.make("pair", {
         });
       }
 
+      const config = yield* makePairServerConfig({ target, logLevel });
       const notes: Array<string> = [];
       let pairingBaseUrl: string;
       if (flags.tailscale) {
@@ -579,6 +581,24 @@ export const pairCommand = Command.make("pair", {
         });
         pairingBaseUrl = resolved.baseUrl;
         notes.push(...resolved.notes);
+        if (target.state.devUrl === undefined) {
+          const localTarget = resolveTailscaleLocalTarget(target.state);
+          if (!isDevServerNotProxiableError(localTarget)) {
+            yield* persistTailscaleServeState({
+              path: config.tailscaleServeStatePath,
+              state: {
+                version: 1,
+                servePort: flags.tailscaleServePort,
+                localHost: localTarget.localHost ?? "127.0.0.1",
+                localPort: localTarget.localPort,
+              },
+            }).pipe(
+              Effect.catch((cause) =>
+                Effect.logWarning("Failed to persist Tailscale Serve route state", { cause }),
+              ),
+            );
+          }
+        }
       } else {
         pairingBaseUrl = resolveDirectPairingBaseUrl(target.state, yield* HostProcess.Platform);
         if (isLoopbackHost(new URL(pairingBaseUrl).hostname)) {
@@ -597,7 +617,6 @@ export const pairCommand = Command.make("pair", {
         }
       }
 
-      const config = yield* makePairServerConfig({ target, logLevel });
       const issued = yield* mintPairingLink({
         config,
         scopes: flags.scopes,

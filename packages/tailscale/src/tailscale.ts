@@ -895,6 +895,99 @@ export const manageTailscaleServe = Effect.fn("tailscale.manageTailscaleServe")(
   );
 });
 
+type TailscaleServeRepointOutcome =
+  | "already-current"
+  | "repointed"
+  | "removed"
+  | "other-holder"
+  | "previous-still-live"
+  | "unreadable";
+
+/**
+ * Repoints a persistent Tailscale Serve root route (for example one created by `pair --tailscale`)
+ * from `previousTarget` to `localHost:localPort` when `servePort` still points to `previousTarget`
+ * and nothing is listening there anymore. Never re-enables a route the user turned off, and never
+ * takes over a route owned by another service.
+ */
+export const repointStaleTailscaleServe = Effect.fn("tailscale.repointStaleTailscaleServe")(
+  function* (input: {
+    readonly servePort: number;
+    readonly previousTarget: { readonly host: string; readonly port: number };
+    readonly localPort: number;
+    readonly localHost?: string;
+  }): Effect.fn.Return<
+    TailscaleServeRepointOutcome,
+    never,
+    ChildProcessSpawner.ChildProcessSpawner | NetService.NetService
+  > {
+    const urlHost = input.localHost ?? "127.0.0.1";
+    const localHost = urlHost.replace(/^\[|\]$/gu, "");
+    const target = { host: localHost, port: input.localPort };
+    const previousHost = normalizeHostname(input.previousTarget.host);
+    const previousPort = input.previousTarget.port;
+
+    const holders = yield* readTailscaleServeRootHolders(input.servePort, target).pipe(
+      Effect.option,
+    );
+    if (Option.isNone(holders)) {
+      return "unreadable" as const;
+    }
+    if (holders.value.length === 0) {
+      return "removed" as const;
+    }
+    if (holders.value.some((holder) => holder.ours)) {
+      return "already-current" as const;
+    }
+
+    const matchesPrevious = (holder: TailscaleServeRootHolder) =>
+      !holder.ours &&
+      holder.loopback !== undefined &&
+      holder.loopback.port === previousPort &&
+      (holder.loopback.host === previousHost ||
+        reaches(holder.loopback.host, previousHost) !== undefined ||
+        reaches(previousHost, holder.loopback.host) !== undefined);
+
+    if (!holders.value.some(matchesPrevious)) {
+      return "other-holder" as const;
+    }
+
+    const net = yield* NetService.NetService;
+    let previousLive = false;
+    for (const holder of holders.value) {
+      if (holder.ours) continue;
+      if (holder.loopback === undefined) {
+        return "other-holder" as const;
+      }
+      const listening = yield* net.hasListenerOnHost(holder.loopback.port, holder.loopback.host);
+      if (listening) {
+        if (!matchesPrevious(holder)) {
+          return "other-holder" as const;
+        }
+        previousLive = true;
+      }
+    }
+    if (previousLive) {
+      return "previous-still-live" as const;
+    }
+
+    return yield* ensureTailscaleServe({
+      localPort: input.localPort,
+      servePort: input.servePort,
+      localHost: urlHost,
+    }).pipe(
+      Effect.as("repointed" as const),
+      Effect.catch((cause) =>
+        Effect.logWarning("Failed to repoint stale Tailscale Serve route", {
+          cause,
+          localPort: input.localPort,
+          previousPort,
+          servePort: input.servePort,
+        }).pipe(Effect.as("unreadable" as const)),
+      ),
+    );
+  },
+);
+
 export const probeTailscaleHttpsEndpoint = Effect.fn("tailscale.probeTailscaleHttpsEndpoint")(
   function* (input: {
     readonly baseUrl: string;

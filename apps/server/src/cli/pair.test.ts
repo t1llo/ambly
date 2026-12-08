@@ -37,6 +37,7 @@ import {
   persistServerRuntimeState,
   type PersistedServerRuntimeState,
 } from "../serverRuntimeState.ts";
+import { readPersistedTailscaleServeState } from "../tailscaleServeState.ts";
 import { resolveHostCliCommand } from "./invocation.ts";
 import { ServePortOccupiedError } from "./pair.ts";
 
@@ -524,6 +525,91 @@ describe("t3 pair", () => {
         assert.include(String(error), "Tailscale Serve is not enabled on your tailnet.");
         assert.include(String(error), "https://login.tailscale.com/admin/dns");
         assert.deepEqual(tailscaleCalls, [["status", "--json"]]);
+      }),
+    ).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+
+  it.effect("persists the Tailscale Serve route target after configuring --tailscale", () =>
+    withDescriptorServer((origin) =>
+      Effect.gen(function* () {
+        const baseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-pair-ts-persist-"));
+        const fetch = yield* FetchHttpClient.Fetch;
+        const port = Number(new URL(origin).port);
+        yield* persistServerRuntimeState({
+          path: NodePath.join(baseDir, "userdata", "server-runtime.json"),
+          state: yield* makePersistedServerRuntimeState({
+            config: { host: "127.0.0.1", devUrl: undefined },
+            port,
+          }),
+        });
+        let served = false;
+        const spawner = ChildProcessSpawner.make((command) => {
+          const { args } = command as unknown as { readonly args: ReadonlyArray<string> };
+          if (args[0] === "serve" && args.includes("--bg")) {
+            served = true;
+          }
+          const stdout =
+            args[0] === "status"
+              ? `{"Self":{"DNSName":"pair-test.invalid.","CapMap":{"https":null}}}`
+              : args[1] === "status"
+                ? "{}"
+                : "";
+          return Effect.succeed(
+            ChildProcessSpawner.makeHandle({
+              pid: ChildProcessSpawner.ProcessId(1),
+              exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+              exitStatus: Effect.succeed({
+                _tag: "Exited",
+                code: ChildProcessSpawner.ExitCode(0),
+              }),
+              isRunning: Effect.succeed(false),
+              kill: () => Effect.void,
+              unref: Effect.succeed(Effect.void),
+              stdin: Sink.drain,
+              stdout: Stream.make(new TextEncoder().encode(stdout)),
+              stderr: Stream.empty,
+              all: Stream.empty,
+              getInputFd: () => Sink.drain,
+              getOutputFd: () => Stream.empty,
+            }),
+          );
+        });
+
+        yield* provideCliTestLayers(
+          captureStdout(
+            runCli([
+              "pair",
+              "--base-dir",
+              baseDir,
+              "--tailscale",
+              "--tailscale-serve-port",
+              "8443",
+            ]),
+          ).pipe(
+            Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+            Effect.provideService(FetchHttpClient.Fetch, async (input, init) => {
+              const url = String(input);
+              if (url.startsWith("https://pair-test.invalid:8443/")) {
+                if (!served) return new Response(null, { status: 502 });
+                return fetch(url.replace("https://pair-test.invalid:8443", origin), init);
+              }
+              return fetch(input, init);
+            }),
+          ),
+        );
+
+        const saved = yield* readPersistedTailscaleServeState(
+          NodePath.join(baseDir, "userdata", "tailscale-serve.json"),
+        );
+        assert.isTrue(saved._tag === "Some");
+        if (saved._tag === "Some") {
+          assert.deepEqual(saved.value, {
+            version: 1,
+            servePort: 8443,
+            localHost: "127.0.0.1",
+            localPort: port,
+          });
+        }
       }),
     ).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );

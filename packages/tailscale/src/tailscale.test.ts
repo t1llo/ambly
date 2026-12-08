@@ -20,6 +20,7 @@ import {
   parseTailscaleStatus,
   probeTailscaleHttpsEndpoint,
   readTailscaleStatus,
+  repointStaleTailscaleServe,
   TailscaleCommandExitError,
 } from "./tailscale.ts";
 
@@ -382,6 +383,97 @@ describe("tailscale", () => {
 
         yield* Scope.close(scope, Exit.void);
         assert.isNull(currentRoot);
+      }),
+  );
+
+  it.effect(
+    "repointStaleTailscaleServe repoints only when the route points to the dead previous port",
+    () =>
+      Effect.gen(function* () {
+        let currentRoot: string | null = "http://127.0.0.1:3774";
+        let livePorts = new Set<number>([3773]);
+        const calls: Array<ReadonlyArray<string>> = [];
+        const layer = Layer.mergeAll(
+          layerMockSpawner((_command, args) => {
+            calls.push(args);
+            if (args[0] === "status") return { stdout: tailscaleStatusJson };
+            if (args[1] === "status") {
+              return {
+                stdout:
+                  currentRoot === null
+                    ? "{}"
+                    : JSON.stringify({
+                        TCP: { "443": { HTTPS: true } },
+                        Web: {
+                          "desktop.tail.ts.net:443": {
+                            Handlers: { "/": { Proxy: currentRoot } },
+                          },
+                        },
+                      }),
+              };
+            }
+            currentRoot = args[args.length - 1] ?? null;
+            return { stdout: "" };
+          }),
+          Layer.mock(NetService.NetService, {
+            hasListenerOnHost: (port) => Effect.succeed(livePorts.has(port)),
+          }),
+        );
+
+        // Repoints when Serve still targets the dead previous port 3774.
+        const repointed = yield* repointStaleTailscaleServe({
+          servePort: 443,
+          previousTarget: { host: "127.0.0.1", port: 3774 },
+          localPort: 3773,
+          localHost: "127.0.0.1",
+        }).pipe(Effect.provide(layer));
+        assert.equal(repointed, "repointed");
+        assert.equal(currentRoot, "http://127.0.0.1:3773");
+
+        // Recognizes when Serve already targets the current port.
+        const callsBeforeCurrent = calls.length;
+        const alreadyCurrent = yield* repointStaleTailscaleServe({
+          servePort: 443,
+          previousTarget: { host: "127.0.0.1", port: 3774 },
+          localPort: 3773,
+          localHost: "127.0.0.1",
+        }).pipe(Effect.provide(layer));
+        assert.equal(alreadyCurrent, "already-current");
+        assert.isFalse(calls.slice(callsBeforeCurrent).some((args) => args.includes("--bg")));
+
+        // Never re-enables a route the user turned off.
+        currentRoot = null;
+        const removed = yield* repointStaleTailscaleServe({
+          servePort: 443,
+          previousTarget: { host: "127.0.0.1", port: 3774 },
+          localPort: 3773,
+          localHost: "127.0.0.1",
+        }).pipe(Effect.provide(layer));
+        assert.equal(removed, "removed");
+        assert.isNull(currentRoot);
+
+        // Never hijacks another app's route, even if that other app's port is stopped.
+        currentRoot = "http://127.0.0.1:8080";
+        const otherHolder = yield* repointStaleTailscaleServe({
+          servePort: 443,
+          previousTarget: { host: "127.0.0.1", port: 3774 },
+          localPort: 3773,
+          localHost: "127.0.0.1",
+        }).pipe(Effect.provide(layer));
+        assert.equal(otherHolder, "other-holder");
+        assert.equal(currentRoot, "http://127.0.0.1:8080");
+
+        // Does not overwrite when the previous port is still listening.
+        currentRoot = "http://127.0.0.1:3774";
+        livePorts = new Set<number>([3773, 3774]);
+        const previousLive = yield* repointStaleTailscaleServe({
+          servePort: 443,
+          previousTarget: { host: "127.0.0.1", port: 3774 },
+          localPort: 3773,
+          localHost: "127.0.0.1",
+        }).pipe(Effect.provide(layer));
+        assert.equal(previousLive, "previous-still-live");
+        assert.equal(currentRoot, "http://127.0.0.1:3774");
       }),
   );
 });

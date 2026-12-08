@@ -269,6 +269,7 @@ import * as ProjectionMaintenance from "./orchestration-v2/ProjectionMaintenance
 import * as ProjectionStoreV2 from "./orchestration-v2/ProjectionStore.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
+import { reconcilePersistedTailscaleServe } from "./tailscaleServeState.ts";
 import { closeNonPrivateNetworkConnections, loopbackUrlHostForAddress } from "./startupAccess.ts";
 import * as OrchestrationHttp from "./orchestration-v2/http.ts";
 import * as ProjectHttp from "./project/http.ts";
@@ -1118,24 +1119,39 @@ const layerMakeServer = Layer.unwrap(
           );
       }),
     );
-    const layerTailscaleServe = config.tailscaleServeEnabled
-      ? Layer.effectDiscard(
-          Effect.gen(function* () {
-            yield* Deferred.succeed(tailscaleParked, undefined).pipe(Effect.orDie);
-            yield* awaitActivation;
-            const server = yield* HttpServer.HttpServer;
-            const address = server.address;
-            if (typeof address === "string" || !("port" in address)) {
-              return;
-            }
-            yield* manageTailscaleServe({
-              localPort: address.port,
-              servePort: config.tailscaleServePort,
-              localHost: loopbackUrlHostForAddress(address),
-            });
-          }),
-        ).pipe(Layer.provide(NetService.layer))
-      : Layer.empty;
+    const layerTailscaleServe = Layer.effectDiscard(
+      Effect.gen(function* () {
+        yield* Deferred.succeed(tailscaleParked, undefined).pipe(Effect.orDie);
+        yield* awaitActivation;
+        const server = yield* HttpServer.HttpServer;
+        const address = server.address;
+        if (typeof address === "string" || !("port" in address)) {
+          return;
+        }
+        const localHost = loopbackUrlHostForAddress(address);
+        if (config.tailscaleServeEnabled) {
+          yield* manageTailscaleServe({
+            localPort: address.port,
+            servePort: config.tailscaleServePort,
+            localHost,
+          });
+          return;
+        }
+        if (!ManagedLimits.allowsRemoteClients(yield* ManagedPolicy.ManagedPolicy)) {
+          return;
+        }
+        yield* reconcilePersistedTailscaleServe({
+          statePath: config.tailscaleServeStatePath,
+          localHost,
+          localPort: address.port,
+        }).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Failed to reconcile persisted Tailscale Serve route", { cause }),
+          ),
+          Effect.forkScoped,
+        );
+      }),
+    ).pipe(Layer.provide(NetService.layer));
     const layerCloudDesiredLinkReconcile = Layer.effectDiscard(
       Effect.gen(function* () {
         const cloudLink = yield* CloudLink.CloudLink;
@@ -1366,7 +1382,7 @@ const layerMakeServer = Layer.unwrap(
           Deferred.await(runtimeStateParked),
           Deferred.await(cloudLinkParked),
           Deferred.await(routesReady),
-          ...(config.tailscaleServeEnabled ? [Deferred.await(tailscaleParked)] : []),
+          Deferred.await(tailscaleParked),
         ],
         { concurrency: "unbounded" },
       ).pipe(Effect.asVoid),

@@ -168,6 +168,7 @@ export function makeReplayServerConfig(
       anonymousIdPath: path.join(stateDir, "anonymous-id"),
       environmentIdPath: path.join(stateDir, "environment-id"),
       serverRuntimeStatePath: path.join(stateDir, "server-runtime.json"),
+      tailscaleServeStatePath: path.join(stateDir, "tailscale-serve.json"),
       secretsDir: path.join(stateDir, "secrets"),
     };
   });
