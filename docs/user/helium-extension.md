@@ -7,7 +7,7 @@ Everything stays on your Mac: the extension talks only to the Ambly app on `127.
 ## Set it up
 
 1. Open `helium://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the extension's `dist` folder (`apps/helium-extension/dist` in the Ambly repository, after `vp run build` there).
-2. In Ambly, open **Settings → Browser → Helium extension** and copy the pairing code.
+2. In the Ambly desktop app, open **Settings → Browser → Helium extension** and copy the pairing code.
 3. Click the Ambly extension icon in Helium, paste the code, and save. The icon shows a blue dot once it is connected.
 4. Give agents the browser tools by adding this MCP server (for example by asking an agent to add it):
 
