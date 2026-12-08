@@ -3,6 +3,7 @@ import type {
   ExtensionToServer,
   ServerToExtension,
 } from "../../../packages/contracts/src/browserExtension.ts";
+import { isDeniedCdpSessionCommand } from "../../../packages/contracts/src/browserExtensionCdp.ts";
 import {
   RECONNECT_ALARM,
   createConnection,
@@ -148,6 +149,14 @@ const runCdp = async ({ id, tabId, sessionId, method, params }: CdpCommand) => {
       type: "cdpResult",
       id,
       error: { code: -32000, message: "Tab is not shared." },
+    });
+  }
+  // The server refuses these too; checking here keeps the group the limit if the secret leaks.
+  if (isDeniedCdpSessionCommand(method, params)) {
+    return link?.({
+      type: "cdpResult",
+      id,
+      error: { code: -32601, message: "Not allowed through the Ambly extension" },
     });
   }
   try {
