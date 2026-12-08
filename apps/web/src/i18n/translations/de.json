@@ -23105,5 +23105,31 @@
   "78de9d014f8f05c1": "Zählt lokal auf diesem Gerät, welche Funktionen du nutzt. Es wird nichts versendet.",
   "bb9faaf368769dc3": "Datei anzeigen",
   "9d1c19e5e03530b0": "Zähler zurücksetzen",
-  "8b75043225df874d": "Funktionsnutzung Zähler lokal Datenschutz zurücksetzen Datei anzeigen"
+  "8b75043225df874d": "Funktionsnutzung Zähler lokal Datenschutz zurücksetzen Datei anzeigen",
+  "2c98ec552cbe30de": "Die Zwischenablage ist beim Kopieren des Kopplungscodes nicht verfügbar.",
+  "4e4a65d63ad540e0": "Der Kopplungscode konnte nicht in die Zwischenablage kopiert werden.",
+  "8c7b6e89ee62d527": "Noch nicht gekoppelt",
+  "6d35f61983de6f75": [
+    "Verbunden, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Tab geteilt"],
+        "other": [["count"], " Tabs geteilt"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Helium-Erweiterung",
+  "b16b9c21c9b1da0d": [
+    "Agenten können die Tabs nutzen, die du in Helium in eine Tab-Gruppe namens \"",
+    ["groupName"],
+    "\" legst."
+  ],
+  "71c39c3fd834a887": "Kopplungscode kopieren",
+  "1b87dfbf60ffb6f2": "Kopplungscode anzeigen",
+  "6960a903a207b646": "Kopplungscode verbergen",
+  "c99799f32637c7c3": "Neuer Code",
+  "4e7e290d3ed4e4d3": "Ein neuer Code trennt die Erweiterung, bis du den neuen Code dort einfügst.",
+  "3b6bdbbc3384afe4": "kopplungscode tab-gruppe tabs teilen agenten verbinden trennen neuer code"
 }

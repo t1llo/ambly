@@ -22879,5 +22879,31 @@
   "78de9d014f8f05c1": "Håller en lokal räkning över vilka funktioner du använder på den här datorn. Inget skickas någonstans.",
   "bb9faaf368769dc3": "Visa fil",
   "9d1c19e5e03530b0": "Återställ räknare",
-  "8b75043225df874d": "funktionsanvändning räknare lokalt integritet återställ visa fil"
+  "8b75043225df874d": "funktionsanvändning räknare lokalt integritet återställ visa fil",
+  "2c98ec552cbe30de": "Urklipp är inte tillgängligt när kopplingskoden kopieras.",
+  "4e4a65d63ad540e0": "Det gick inte att kopiera kopplingskoden till urklipp.",
+  "8c7b6e89ee62d527": "Inte kopplad ännu",
+  "6d35f61983de6f75": [
+    "Ansluten, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " flik delad"],
+        "other": [["count"], " flikar delade"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Helium-tillägg",
+  "b16b9c21c9b1da0d": [
+    "Agenter kan använda flikarna du lägger i en flikgrupp som heter \"",
+    ["groupName"],
+    "\" i Helium."
+  ],
+  "71c39c3fd834a887": "Kopiera kopplingskod",
+  "1b87dfbf60ffb6f2": "Visa kopplingskod",
+  "6960a903a207b646": "Dölj kopplingskod",
+  "c99799f32637c7c3": "Ny kod",
+  "4e7e290d3ed4e4d3": "En ny kod kopplar från tillägget tills du klistrar in den nya koden i det.",
+  "3b6bdbbc3384afe4": "kopplingskod flikgrupp flikar dela agenter anslut koppla från ny kod"
 }

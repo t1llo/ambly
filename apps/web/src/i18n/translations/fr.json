@@ -23141,5 +23141,31 @@
   "78de9d014f8f05c1": "Conserve un décompte local des fonctionnalités que vous utilisez sur cette machine. Rien n’est jamais envoyé.",
   "bb9faaf368769dc3": "Afficher le fichier",
   "9d1c19e5e03530b0": "Réinitialiser les compteurs",
-  "8b75043225df874d": "utilisation fonctionnalités compteur local confidentialité réinitialiser afficher fichier"
+  "8b75043225df874d": "utilisation fonctionnalités compteur local confidentialité réinitialiser afficher fichier",
+  "2c98ec552cbe30de": "Le presse-papiers n'est pas disponible pour copier le code d'appairage.",
+  "4e4a65d63ad540e0": "Impossible de copier le code d'appairage dans le presse-papiers.",
+  "8c7b6e89ee62d527": "Pas encore appairé",
+  "6d35f61983de6f75": [
+    "Connecté, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " onglet partagé"],
+        "other": [["count"], " onglets partagés"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Extension Helium",
+  "b16b9c21c9b1da0d": [
+    "Les agents peuvent utiliser les onglets que vous placez dans un groupe d'onglets nommé \"",
+    ["groupName"],
+    "\" dans Helium."
+  ],
+  "71c39c3fd834a887": "Copier le code d'appairage",
+  "1b87dfbf60ffb6f2": "Afficher le code d'appairage",
+  "6960a903a207b646": "Masquer le code d'appairage",
+  "c99799f32637c7c3": "Nouveau code",
+  "4e7e290d3ed4e4d3": "Un nouveau code déconnecte l'extension jusqu'à ce que vous le colliez dedans.",
+  "3b6bdbbc3384afe4": "code appairage groupe d'onglets partager onglets agents connecter déconnecter nouveau code"
 }

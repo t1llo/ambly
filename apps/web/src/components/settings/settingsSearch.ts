@@ -1259,6 +1259,14 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("simulator support xcode android studio sdk avd runtime")],
   },
   {
+    id: "helium-extension",
+    title: msg("Helium extension"),
+    to: "/settings/browser",
+    searchTerms: [msg("pairing code tab group share tabs agents connect disconnect new code")],
+    desktopOnly: true,
+    localEnvironmentOnly: true,
+  },
+  {
     id: "browser-profiles",
     title: msg("Browser profiles"),
     to: "/settings/browser",

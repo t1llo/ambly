@@ -23047,5 +23047,31 @@
   "78de9d014f8f05c1": "Mantém uma contagem local dos recursos que você usa nesta máquina. Nada é enviado para lugar nenhum.",
   "bb9faaf368769dc3": "Mostrar arquivo",
   "9d1c19e5e03530b0": "Redefinir contadores",
-  "8b75043225df874d": "uso de recursos contador local privacidade redefinir mostrar arquivo"
+  "8b75043225df874d": "uso de recursos contador local privacidade redefinir mostrar arquivo",
+  "2c98ec552cbe30de": "A área de transferência não está disponível ao copiar o código de pareamento.",
+  "4e4a65d63ad540e0": "Não foi possível copiar o código de pareamento para a área de transferência.",
+  "8c7b6e89ee62d527": "Ainda não pareado",
+  "6d35f61983de6f75": [
+    "Conectado, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aba compartilhada"],
+        "other": [["count"], " abas compartilhadas"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Extensão do Helium",
+  "b16b9c21c9b1da0d": [
+    "Os agentes podem usar as abas que você colocar no Helium em um grupo de abas chamado \"",
+    ["groupName"],
+    "\"."
+  ],
+  "71c39c3fd834a887": "Copiar código de pareamento",
+  "1b87dfbf60ffb6f2": "Mostrar código de pareamento",
+  "6960a903a207b646": "Ocultar código de pareamento",
+  "c99799f32637c7c3": "Novo código",
+  "4e7e290d3ed4e4d3": "Um novo código desconecta a extensão até que você cole o novo código nela.",
+  "3b6bdbbc3384afe4": "código pareamento grupo de abas compartilhar abas agentes conectar desconectar novo código"
 }

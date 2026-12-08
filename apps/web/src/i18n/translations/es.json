@@ -23030,5 +23030,31 @@
   "78de9d014f8f05c1": "Lleva un recuento local de las funciones que usas en este equipo. Nunca se envía nada.",
   "bb9faaf368769dc3": "Mostrar archivo",
   "9d1c19e5e03530b0": "Restablecer contadores",
-  "8b75043225df874d": "uso de funciones contador local privacidad restablecer mostrar archivo"
+  "8b75043225df874d": "uso de funciones contador local privacidad restablecer mostrar archivo",
+  "2c98ec552cbe30de": "El portapapeles no está disponible al copiar el código de emparejamiento.",
+  "4e4a65d63ad540e0": "No se pudo copiar el código de emparejamiento al portapapeles.",
+  "8c7b6e89ee62d527": "Aún no emparejado",
+  "6d35f61983de6f75": [
+    "Conectado, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " pestaña compartida"],
+        "other": [["count"], " pestañas compartidas"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Extensión de Helium",
+  "b16b9c21c9b1da0d": [
+    "Los agentes pueden usar las pestañas que pongas en Helium en un grupo de pestañas llamado \"",
+    ["groupName"],
+    "\"."
+  ],
+  "71c39c3fd834a887": "Copiar código de emparejamiento",
+  "1b87dfbf60ffb6f2": "Mostrar código de emparejamiento",
+  "6960a903a207b646": "Ocultar código de emparejamiento",
+  "c99799f32637c7c3": "Nuevo código",
+  "4e7e290d3ed4e4d3": "Un código nuevo desconecta la extensión hasta que pegues el código nuevo en ella.",
+  "3b6bdbbc3384afe4": "código emparejamiento grupo de pestañas compartir pestañas agentes conectar desconectar nuevo código"
 }

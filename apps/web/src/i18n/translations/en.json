@@ -22744,5 +22744,31 @@
   "78de9d014f8f05c1": "Keep a local count of which features you use on this machine. Nothing is ever sent anywhere.",
   "bb9faaf368769dc3": "Show file",
   "9d1c19e5e03530b0": "Reset counts",
-  "8b75043225df874d": "feature usage counter local privacy reset show file"
+  "8b75043225df874d": "feature usage counter local privacy reset show file",
+  "2c98ec552cbe30de": "Clipboard API is unavailable while copying the pairing code.",
+  "4e4a65d63ad540e0": "Failed to copy the pairing code to the clipboard.",
+  "8c7b6e89ee62d527": "Not paired yet",
+  "6d35f61983de6f75": [
+    "Connected, ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tab shared"],
+        "other": [["count"], " tabs shared"]
+      }
+    ]
+  ],
+  "c3eb007c4826badd": "Helium extension",
+  "b16b9c21c9b1da0d": [
+    "Agents can use the tabs you put in a tab group named \"",
+    ["groupName"],
+    "\" in Helium."
+  ],
+  "71c39c3fd834a887": "Copy pairing code",
+  "1b87dfbf60ffb6f2": "Show pairing code",
+  "6960a903a207b646": "Hide pairing code",
+  "c99799f32637c7c3": "New code",
+  "4e7e290d3ed4e4d3": "A new code disconnects the extension until you paste the new code into it.",
+  "3b6bdbbc3384afe4": "pairing code tab group share tabs agents connect disconnect new code"
 }

@@ -24671,5 +24671,21 @@
   "78de9d014f8f05c1": "Zlicza lokalnie na tym urządzeniu, z których funkcji korzystasz. Nic nie jest nigdzie wysyłane.",
   "bb9faaf368769dc3": "Pokaż plik",
   "9d1c19e5e03530b0": "Zresetuj liczniki",
-  "8b75043225df874d": "użycie funkcji licznik lokalny prywatność reset pokaż plik"
+  "8b75043225df874d": "użycie funkcji licznik lokalny prywatność reset pokaż plik",
+  "2c98ec552cbe30de": "Schowek jest niedostępny podczas kopiowania kodu parowania.",
+  "4e4a65d63ad540e0": "Nie udało się skopiować kodu parowania do schowka.",
+  "8c7b6e89ee62d527": "Jeszcze nie sparowano",
+  "6d35f61983de6f75": ["Połączono, udostępnione karty: ", ["count"]],
+  "c3eb007c4826badd": "Rozszerzenie Helium",
+  "b16b9c21c9b1da0d": [
+    "Agenci mogą używać kart, które umieścisz w Helium w grupie kart o nazwie \"",
+    ["groupName"],
+    "\"."
+  ],
+  "71c39c3fd834a887": "Kopiuj kod parowania",
+  "1b87dfbf60ffb6f2": "Pokaż kod parowania",
+  "6960a903a207b646": "Ukryj kod parowania",
+  "c99799f32637c7c3": "Nowy kod",
+  "4e7e290d3ed4e4d3": "Nowy kod rozłącza rozszerzenie, dopóki nie wkleisz do niego nowego kodu.",
+  "3b6bdbbc3384afe4": "kod parowania grupa kart udostępnianie karty agenci połącz rozłącz nowy kod"
 }
