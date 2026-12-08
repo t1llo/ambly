@@ -21,7 +21,7 @@ export const writeCdpConfigFile = Effect.fn("BrowserExtension.writeCdpConfigFile
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const token = yield* (yield* BrowserExtensionPairing).cdpToken;
-    const directory = path.join(config.baseDir, "browser-extension");
+    const directory = path.join(config.stateDir, "browser-extension");
     const filePath = path.join(directory, "cdp.json");
     yield* fs.makeDirectory(directory, { recursive: true, mode: 0o700 });
     yield* fs.chmod(directory, 0o700);

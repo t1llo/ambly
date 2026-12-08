@@ -15,6 +15,14 @@ export const BROWSER_EXTENSION_CDP_ROUTE = "/api/browser-extension/cdp";
 export const AMBLY_TAB_GROUP_TITLE = "Ambly";
 export const BROWSER_EXTENSION_PORT_RANGE = { first: 3773, last: 3793 } as const;
 
+/** Close frames the server sends when it drops an authenticated extension; neither should trigger a reconnect loop. */
+export const BROWSER_EXTENSION_CLOSE = {
+  replaced: { code: 4001, reason: "replaced" },
+  revoked: { code: 4002, reason: "revoked" },
+} as const;
+export type BrowserExtensionClose =
+  (typeof BROWSER_EXTENSION_CLOSE)[keyof typeof BROWSER_EXTENSION_CLOSE];
+
 export const BROWSER_EXTENSION_WS_METHODS = {
   status: "browserExtension.status",
   pairingCode: "browserExtension.pairingCode",

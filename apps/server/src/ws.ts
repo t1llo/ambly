@@ -4699,7 +4699,10 @@ export const layerWsRpc = (
             }),
           ),
         [BROWSER_EXTENSION_WS_METHODS.pairingCode]: ({ rotate }) =>
-          Effect.map(browserExtensionPairing.pairingCode(rotate), (code) => ({ code })),
+          browserExtensionPairing.pairingCode(rotate).pipe(
+            Effect.tap(() => (rotate ? browserExtensionHub.revokeExtension : Effect.void)),
+            Effect.map((code) => ({ code })),
+          ),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =

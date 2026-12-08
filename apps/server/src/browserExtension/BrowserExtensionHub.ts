@@ -1,4 +1,10 @@
-import type { BrowserExtensionTab, ExtensionToServer, ServerToExtension } from "@t3tools/contracts";
+import {
+  BROWSER_EXTENSION_CLOSE,
+  type BrowserExtensionClose,
+  type BrowserExtensionTab,
+  type ExtensionToServer,
+  type ServerToExtension,
+} from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,6 +21,8 @@ import {
 
 export interface ExtensionLink {
   readonly receive: (message: ExtensionToServer) => Effect.Effect<void>;
+  /** Completes when the hub drops this extension (replaced or pairing revoked); close the socket with it. */
+  readonly dropped: Effect.Effect<BrowserExtensionClose>;
 }
 
 export interface CdpClient {
@@ -32,6 +40,8 @@ export class BrowserExtensionHub extends Context.Service<
       send: (raw: string) => Effect.Effect<void>,
     ) => Effect.Effect<CdpClient, never, Scope.Scope>;
     readonly status: Effect.Effect<{ readonly connected: boolean; readonly tabCount: number }>;
+    /** Drops the attached extension, e.g. after the pairing secret rotated. */
+    readonly revokeExtension: Effect.Effect<void>;
   }
 >()("t3/browserExtension/BrowserExtensionHub") {}
 
@@ -40,6 +50,7 @@ const TARGET_CLOSED: CdpError = { code: -32000, message: "Target closed." };
 
 interface Extension {
   readonly outbox: Queue.Queue<ServerToExtension>;
+  readonly dropped: Queue.Queue<BrowserExtensionClose>;
 }
 
 const sameTab = (a: BrowserExtensionTab, b: BrowserExtensionTab) =>
@@ -130,6 +141,13 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
     creates.clear();
   };
 
+  const drop = (close: BrowserExtensionClose) => {
+    if (!extension) return;
+    const link = extension;
+    disconnect(link);
+    Queue.offerUnsafe(link.dropped, close);
+  };
+
   const receive = (link: Extension, message: ExtensionToServer) => {
     if (extension !== link) return;
     switch (message.type) {
@@ -184,12 +202,13 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
   ) {
     const outbox = yield* Queue.unbounded<ServerToExtension>();
     yield* drain(outbox, send);
-    const link: Extension = { outbox };
-    if (extension) disconnect(extension);
+    const link: Extension = { outbox, dropped: yield* Queue.bounded<BrowserExtensionClose>(1) };
+    drop(BROWSER_EXTENSION_CLOSE.replaced);
     extension = link;
     yield* Effect.addFinalizer(() => Effect.sync(() => disconnect(link)));
     return {
       receive: (message) => Effect.sync(() => receive(link, message)),
+      dropped: Queue.take(link.dropped),
     } satisfies ExtensionLink;
   });
 
@@ -216,5 +235,7 @@ export const layer = Layer.sync(BrowserExtensionHub, () => {
 
   const status = Effect.sync(() => ({ connected: extension !== undefined, tabCount: tabs.size }));
 
-  return BrowserExtensionHub.of({ attachExtension, connectClient, status });
+  const revokeExtension = Effect.sync(() => drop(BROWSER_EXTENSION_CLOSE.revoked));
+
+  return BrowserExtensionHub.of({ attachExtension, connectClient, status, revokeExtension });
 });

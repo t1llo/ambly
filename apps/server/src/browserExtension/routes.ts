@@ -60,11 +60,15 @@ const extensionSession = Effect.fn("BrowserExtension.extensionSession")(function
     }
     yield* send({ type: "serverProof", proof: proof(secret, "server", hello.nonce) });
     const link = yield* hub.attachExtension(send);
-    let frames: ReadonlyArray<string> = rest;
-    while (true) {
-      for (const frame of frames) yield* link.receive(yield* decodeExtensionMessage(frame));
-      frames = yield* pull;
-    }
+    const forward = Effect.gen(function* () {
+      let frames: ReadonlyArray<string> = rest;
+      while (true) {
+        for (const frame of frames) yield* link.receive(yield* decodeExtensionMessage(frame));
+        frames = yield* pull;
+      }
+    });
+    const close = yield* Effect.raceFirst(forward, link.dropped);
+    yield* writer.write(new Socket.CloseEvent(close.code, close.reason));
   }).pipe(
     Effect.catch(() =>
       writer.write(new Socket.CloseEvent(POLICY_VIOLATION, "Invalid message")).pipe(Effect.ignore),
