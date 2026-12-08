@@ -1,6 +1,7 @@
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import {
   BROWSER_EXTENSION_CDP_ROUTE,
+  BROWSER_EXTENSION_CLOSE,
   BROWSER_EXTENSION_ROUTE,
   ExtensionToServer,
   HELIUM_EXTENSION_ID,
@@ -40,11 +41,15 @@ const isWebSocketUpgrade = (request: HttpServerRequest.HttpServerRequest) =>
 
 const forbidden = HttpServerResponse.empty({ status: 403 });
 
+const sameSecret = (a: Uint8Array, b: Uint8Array) =>
+  constantTimeEqual(Base64Url.encode(a), Base64Url.encode(b));
+
 const extensionSession = Effect.fn("BrowserExtension.extensionSession")(function* (
   socket: Socket.Socket,
-  secret: Uint8Array,
+  port: number,
 ) {
   const hub = yield* BrowserExtensionHub;
+  const pairing = yield* BrowserExtensionPairing;
   const random = yield* SecureRandom.SecureRandom;
   const writer = yield* socket.writer;
   const send = (message: ServerToExtension) =>
@@ -55,11 +60,27 @@ const extensionSession = Effect.fn("BrowserExtension.extensionSession")(function
     yield* send({ type: "challenge", nonce });
     const [first, ...rest] = yield* pull.pipe(Effect.timeout(HELLO_TIMEOUT));
     const hello = yield* decodeExtensionMessage(first);
-    if (hello.type !== "hello" || !verifyProof(secret, "extension", nonce, hello.proof)) {
+    // Read after the hello so a pairing code rotated during the handshake already counts.
+    const secret = yield* pairing.secret;
+    if (
+      hello.type !== "hello" ||
+      Option.isNone(secret) ||
+      !verifyProof(secret.value, "extension", port, nonce, hello.proof)
+    ) {
       return yield* writer.write(new Socket.CloseEvent(POLICY_VIOLATION, "Pairing proof rejected"));
     }
-    yield* send({ type: "serverProof", proof: proof(secret, "server", hello.nonce) });
+    yield* send({ type: "serverProof", proof: proof(secret.value, "server", port, hello.nonce) });
     const link = yield* hub.attachExtension(send);
+    // A rotation between that read and the attach found nothing to revoke, so check once more.
+    const current = yield* pairing.secret;
+    if (Option.isNone(current) || !sameSecret(current.value, secret.value)) {
+      return yield* writer.write(
+        new Socket.CloseEvent(
+          BROWSER_EXTENSION_CLOSE.revoked.code,
+          BROWSER_EXTENSION_CLOSE.revoked.reason,
+        ),
+      );
+    }
     const forward = Effect.gen(function* () {
       let frames: ReadonlyArray<string> = rest;
       while (true) {
@@ -80,10 +101,11 @@ const extensionHandler = Effect.gen(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   if (!isLocalRequest(request) || request.headers.origin !== EXTENSION_ORIGIN) return forbidden;
   if (!isWebSocketUpgrade(request)) return HttpServerResponse.empty({ status: 400 });
-  const secret = yield* (yield* BrowserExtensionPairing).secret;
-  if (Option.isNone(secret)) return forbidden;
+  const port = NodeHttpServerRequest.toIncomingMessage(request).socket.localPort;
+  if (port === undefined) return forbidden;
+  if (Option.isNone(yield* (yield* BrowserExtensionPairing).secret)) return forbidden;
   yield* Effect.gen(function* () {
-    yield* extensionSession(yield* request.upgrade, secret.value);
+    yield* extensionSession(yield* request.upgrade, port);
   }).pipe(Effect.scoped, Effect.ignoreCause);
   return HttpServerResponse.empty();
 });

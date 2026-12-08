@@ -33,7 +33,11 @@ const serve = Effect.gen(function* () {
   const address = new URL(
     HttpServer.formatAddress(Context.get(services, HttpServer.HttpServer).address),
   );
-  return { origin: `ws://${address.host}`, hub: Context.get(services, BrowserExtensionHub) };
+  return {
+    origin: `ws://${address.host}`,
+    port: Number(address.port),
+    hub: Context.get(services, BrowserExtensionHub),
+  };
 });
 
 const open = (url: string, options: NodeWS.ClientOptions) =>
@@ -73,26 +77,28 @@ it.effect("extension route drops a wrong proof", () =>
       origin: `chrome-extension://${HELIUM_EXTENSION_ID}`,
     });
     const received: unknown[] = [];
-    yield* Effect.promise(
+    const closeCode = yield* Effect.promise(
       () =>
-        new Promise<void>((resolve, reject) => {
+        new Promise<number>((resolve, reject) => {
           client.on("error", reject);
-          client.on("close", () => resolve());
+          client.on("close", (code) => resolve(code));
           client.on("message", (data: Buffer) => {
             const message = JSON.parse(data.toString()) as { type: string; nonce?: string };
             received.push(message);
-            if (message.type !== "challenge" || message.nonce === undefined) return;
+            // Anything past the challenge means the proof was accepted; end now instead of hanging.
+            if (message.type !== "challenge" || message.nonce === undefined) return client.close();
             const otherSecret = new Uint8Array(32).fill(9);
             client.send(
               JSON.stringify({
                 type: "hello",
-                proof: proof(otherSecret, "extension", message.nonce),
+                proof: proof(otherSecret, "extension", server.port, message.nonce),
                 nonce: "extension-nonce",
               }),
             );
           });
         }),
     );
+    expect(closeCode).toBe(1008);
     expect(received).toEqual([{ type: "challenge", nonce: expect.any(String) }]);
     expect((yield* server.hub.status).connected).toBe(false);
   }),
