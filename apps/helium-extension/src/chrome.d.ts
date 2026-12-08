@@ -98,7 +98,12 @@ declare namespace chrome {
     }
     function attach(target: Debuggee, requiredVersion: string): Promise<void>;
     function detach(target: Debuggee): Promise<void>;
+    interface TargetInfo {
+      attached: boolean;
+      tabId?: number;
+    }
     function sendCommand(target: Debuggee, method: string, params?: unknown): Promise<unknown>;
+    function getTargets(): Promise<TargetInfo[]>;
     const onEvent: ChromeEvent<(source: Debuggee, method: string, params?: unknown) => void>;
     const onDetach: ChromeEvent<(source: Debuggee, reason: string) => void>;
   }

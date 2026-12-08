@@ -333,4 +333,18 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === RECONNECT_ALARM) void connection.connect(false);
 });
 
+// Sessions outlive a restarted worker; their banner would suggest agents still reach ungrouped tabs.
+serial(async () => {
+  const [targets, tabs, groups] = await Promise.all([
+    chrome.debugger.getTargets(),
+    chrome.tabs.query({}),
+    chrome.tabGroups.query({}),
+  ]);
+  const wanted = sharedTabIds(tabs, groups);
+  const stale = targets.flatMap(({ attached, tabId }) =>
+    attached && tabId !== undefined && !wanted.has(tabId) ? [tabId] : [],
+  );
+  await Promise.all(stale.map(detach));
+});
+
 void connection.connect(true);
