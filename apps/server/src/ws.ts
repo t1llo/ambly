@@ -4,6 +4,7 @@ import {
   BROWSER_EXTENSION_WS_METHODS,
   GitCommandError,
   OrchestrationDispatchCommandError,
+  PLUGINS_WS_METHODS,
 } from "@t3tools/contracts";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
@@ -303,6 +304,7 @@ import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import * as FeatureUsageCounter from "./telemetry/FeatureUsageCounter.ts";
 import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
 import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
+import * as PluginRuntime from "./plugins/PluginRuntime.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
 import type { TelemetryOwner } from "./telemetry/Identify.ts";
 import * as UsageService from "./usage/UsageService.ts";
@@ -2027,6 +2029,7 @@ export const layerWsRpc = (
       const featureUsageCounter = yield* FeatureUsageCounter.FeatureUsageCounter;
       const browserExtensionHub = yield* BrowserExtensionHub.BrowserExtensionHub;
       const browserExtensionPairing = yield* BrowserExtensionPairing.BrowserExtensionPairing;
+      const pluginRuntime = yield* PluginRuntime.PluginRuntime;
       const originProps = clientAnalyticsProps;
       const recordClientCommandAnalytics = (command: OrchestrationV2Command) => {
         const usage = commandFeatureUsage(command);
@@ -4700,6 +4703,16 @@ export const layerWsRpc = (
           ),
         [BROWSER_EXTENSION_WS_METHODS.pairingCode]: ({ rotate }) =>
           browserExtensionPairing.pairingCode(rotate).pipe(Effect.map((code) => ({ code }))),
+        [PLUGINS_WS_METHODS.list]: () => pluginRuntime.list,
+        [PLUGINS_WS_METHODS.subscribe]: () => pluginRuntime.subscribe,
+        [PLUGINS_WS_METHODS.install]: (input) => pluginRuntime.install(input),
+        [PLUGINS_WS_METHODS.uninstall]: (input) => pluginRuntime.uninstall(input),
+        [PLUGINS_WS_METHODS.updateConfig]: (input) => pluginRuntime.updateConfig(input),
+        [PLUGINS_WS_METHODS.reload]: (input) => pluginRuntime.reload(input),
+        [PLUGINS_WS_METHODS.updateFromSource]: (input) => pluginRuntime.updateFromSource(input),
+        [PLUGINS_WS_METHODS.call]: (input) => pluginRuntime.call(input),
+        [PLUGINS_WS_METHODS.runAction]: (input) => pluginRuntime.runAction(input),
+        [PLUGINS_WS_METHODS.logs]: (input) => pluginRuntime.logs(input),
       });
       const splitHandlers: Pick<typeof handlers, SplitWsRpc["_tag"]> = handlers;
       const otherHandlers: Pick<typeof handlers, Exclude<ServerWsRpc, SplitWsRpc>["_tag"]> =

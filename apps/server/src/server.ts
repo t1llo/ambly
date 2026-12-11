@@ -264,9 +264,17 @@ import * as ThreadSettlementService from "./orchestration-v2/ThreadSettlementSer
 import * as IdleCompactionService from "./orchestration-v2/IdleCompactionService.ts";
 import * as ThreadPullRequestService from "./orchestration-v2/ThreadPullRequestService.ts";
 import * as ThreadIssueService from "./orchestration-v2/ThreadIssueService.ts";
+import * as ThreadLaunchService from "./orchestration-v2/ThreadLaunchService.ts";
+import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
 import * as RunFinalizationService from "./orchestration-v2/RunFinalizationService.ts";
 import * as ProjectionMaintenance from "./orchestration-v2/ProjectionMaintenance.ts";
 import * as ProjectionStoreV2 from "./orchestration-v2/ProjectionStore.ts";
+import * as PluginDiscovery from "./plugins/PluginDiscovery.ts";
+import * as PluginHttp from "./plugins/PluginHttp.ts";
+import * as PluginMcpHttp from "./plugins/PluginMcpHttp.ts";
+import * as PluginPushGate from "./plugins/PluginPushGate.ts";
+import * as PluginRuntime from "./plugins/PluginRuntime.ts";
+import * as PluginStore from "./plugins/PluginStore.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
 import { reconcilePersistedTailscaleServe } from "./tailscaleServeState.ts";
@@ -501,8 +509,22 @@ const layerIssueService = Layer.merge(IssueService.layer, IssueTrackerConnection
 // One instance serves MCP link calls and refreshes snapshots on thread events.
 const layerThreadIssueService = ThreadIssueService.layer;
 
+// Shared across HTTP, MCP, WS, GitManager, and ProviderSessionManager via layer memoization.
+const layerPluginStore = PluginStore.layer;
+const layerPluginDiscovery = PluginDiscovery.layer.pipe(Layer.provide(T3ProjectFileLoader.layer));
+const layerPluginPushGate = PluginPushGate.layer.pipe(Layer.provide(ProjectStore.layer));
+const layerPluginRuntime = PluginRuntime.layer.pipe(
+  Layer.provideMerge(layerPluginStore),
+  Layer.provideMerge(layerPluginDiscovery),
+  Layer.provideMerge(layerPluginPushGate),
+  Layer.provide(
+    Layer.mergeAll(ProjectStore.layer, ProjectionStoreV2.layer, RuntimeLayer.layerEventSink),
+  ),
+);
+
 const layerGitManager = GitManager.layer.pipe(
   Layer.provide(Layer.merge(ProjectionStoreV2.layer, ProjectStore.layer)),
+  Layer.provide(layerPluginPushGate),
   Layer.provide(layerPullRequestService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
   Layer.provideMerge(RuntimeLayer.layerProjectSetupScriptRunner),
   Layer.provideMerge(WorktreeSetupTracker.layer),
@@ -814,6 +836,15 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ProviderInstallation.layer,
   ReplayMarkers.layer,
   Layer.effectDiscard(ProjectSettingsOverrideSweep.sweep),
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const pluginRuntime = yield* PluginRuntime.PluginRuntime;
+      const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
+      const threadManagement = yield* ThreadManagementService.ThreadManagementService;
+      yield* pluginRuntime.bindOrchestrationServices({ threadLaunch, threadManagement });
+      yield* ServerActivation.forkParked(pluginRuntime.startWatching);
+    }),
+  ),
 ).pipe(
   Layer.provideMerge(layerOrchestrationApplication),
   // One hub, which the feeders above and the workflow store inside the runtime publish to.
@@ -832,7 +863,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.provideMerge(layerSourceControlProviderRegistry),
   Layer.provideMerge(layerGit),
   Layer.provideMerge(layerVcs),
-  Layer.provideMerge(Layer.mergeAll(layerTerminal, layerPreview, layerDevice)),
+  Layer.provideMerge(Layer.mergeAll(layerTerminal, layerPreview, layerDevice, layerPluginRuntime)),
   Layer.provideMerge(layerPersistence),
   Layer.provideMerge(Layer.mergeAll(Keybindings.layer, UsageLimitSources.layer)),
   Layer.provideMerge(ProviderRegistry.layer),
@@ -966,6 +997,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
     BrowserExtensionRoutes.routeLayer,
+    PluginHttp.layer,
+    PluginMcpHttp.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
     ServerHttp.layerStaticAndDevRoute,
     Ws.layer,
     speechStreamRouteLayer,

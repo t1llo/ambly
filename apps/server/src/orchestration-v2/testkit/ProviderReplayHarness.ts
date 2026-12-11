@@ -156,6 +156,8 @@ export function makeReplayServerConfig(
       worktreesDir,
       worktreeCheckoutCacheDir: path.join(providerStatusCacheDir, "worktree-checkouts"),
       workflowsDir: path.join(baseDir, "workflows"),
+      pluginsDir: path.join(baseDir, "plugins"),
+      pluginsStateDir: path.join(stateDir, "plugins"),
       attachmentsDir,
       browserArtifactsDir: path.join(stateDir, "browser-artifacts"),
       environmentThemesDir,

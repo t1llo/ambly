@@ -2,6 +2,7 @@ import {
   AMBLY_USAGE_WS_METHODS,
   BROWSER_EXTENSION_WS_METHODS,
   ORCHESTRATION_V2_WS_METHODS,
+  PLUGINS_WS_METHODS,
   WS_METHODS,
   type WsRpcGroup,
 } from "@t3tools/contracts";
@@ -297,6 +298,16 @@ const RPC_AGGREGATES = {
   [AMBLY_USAGE_WS_METHODS.update]: "ambly",
   [BROWSER_EXTENSION_WS_METHODS.status]: "ambly",
   [BROWSER_EXTENSION_WS_METHODS.pairingCode]: "ambly",
+  [PLUGINS_WS_METHODS.list]: "plugins",
+  [PLUGINS_WS_METHODS.subscribe]: "plugins",
+  [PLUGINS_WS_METHODS.install]: "plugins",
+  [PLUGINS_WS_METHODS.uninstall]: "plugins",
+  [PLUGINS_WS_METHODS.updateConfig]: "plugins",
+  [PLUGINS_WS_METHODS.reload]: "plugins",
+  [PLUGINS_WS_METHODS.updateFromSource]: "plugins",
+  [PLUGINS_WS_METHODS.call]: "plugins",
+  [PLUGINS_WS_METHODS.runAction]: "plugins",
+  [PLUGINS_WS_METHODS.logs]: "plugins",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 const RPC_SPAN_PREFIX = "ws.rpc";
