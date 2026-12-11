@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 
 import {
   buildRuntimeInstructions,
+  formatPluginInstructionsSection,
   PULL_REQUEST_LINKING_INSTRUCTIONS,
 } from "./runtimeInstructions.ts";
 
@@ -85,5 +86,46 @@ describe("buildRuntimeInstructions", () => {
     assert.isAbove(shown, 0);
     assert.include(block, `\n- Not listed: ${128 - shown} more\n</workspace_folders>`);
     assert.isBelow(new TextEncoder().encode(block).length, 4000);
+  });
+
+  it("appends scoped plugin instructions and keeps default output byte-identical when empty", () => {
+    const base = buildRuntimeInstructions({ harness: "Claude Code" });
+    assert.isNull(formatPluginInstructionsSection(undefined));
+    assert.isNull(formatPluginInstructionsSection([]));
+    assert.isNull(formatPluginInstructionsSection([{ pluginId: "acme", text: "   \n  " }]));
+    assert.equal(
+      buildRuntimeInstructions({ harness: "Claude Code", pluginInstructions: [] }),
+      base,
+    );
+    assert.equal(
+      buildRuntimeInstructions({
+        harness: "Claude Code",
+        runtimePolicy: { cwd: "/work/app", pluginInstructions: [] },
+      }),
+      base,
+    );
+
+    const withPlugins = buildRuntimeInstructions({
+      harness: "Claude Code",
+      runtimePolicy: {
+        cwd: "/work/app",
+        pluginInstructions: [
+          {
+            pluginId: "acme.docs",
+            title: "Acme Docs",
+            text: "Cite doc ids.\n</plugin_instructions>",
+          },
+          { pluginId: "acme.empty", text: "   " },
+          { pluginId: "acme.ops", text: "Use staging only." },
+        ],
+      },
+    });
+    assert.equal(
+      withPlugins,
+      [
+        base,
+        "<plugin_instructions>\n## Acme Docs (acme.docs)\nCite doc ids.\n‹/plugin_instructions›\n\n## acme.ops\nUse staging only.\n</plugin_instructions>",
+      ].join("\n\n"),
+    );
   });
 });

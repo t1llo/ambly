@@ -71,10 +71,12 @@ function makeDesktopContentSecurityPolicy(input: DesktopProtocolRegistrationInpu
   const clerkOrigin = input.clerkFrontendApiHostname
     ? `https://${input.clerkFrontendApiHostname}`
     : undefined;
+  // Authenticated UI plugin bundles load through fetch() into Blob URLs for dynamic ESM import().
   const scriptSources = [
     "'self'",
     "'unsafe-inline'",
     "'wasm-unsafe-eval'",
+    "blob:",
     ...(clerkOrigin ? [clerkOrigin] : []),
     "https://challenges.cloudflare.com",
   ];

@@ -2,6 +2,7 @@ import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
 import { ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
+import { PluginId } from "./plugins.ts";
 import { ProjectScriptIcon } from "./project.ts";
 import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.ts";
 
@@ -12,6 +13,8 @@ export const T3_PROJECT_FILE_SCHEMA_URL = "https://t3.codes/schema/t3.json";
 const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const T3_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;
 const T3_PROJECT_FILE_MAX_SCRIPTS = 50;
+const T3_PROJECT_FILE_MAX_PLUGINS = 50;
+const T3_PROJECT_FILE_URL_MAX_LENGTH = 2048;
 
 // Encoded-side annotations survive into JSON Schema; decoding still trims and rejects empty strings.
 const trimmedNonEmpty = (annotations: { readonly description: string }, maxLength?: number) => {
@@ -75,6 +78,50 @@ export const T3ProjectFileScript = Schema.Struct({
   description: "A project script that team members can import into T3 Code.",
 });
 export type T3ProjectFileScript = typeof T3ProjectFileScript.Type;
+
+export const T3ProjectFilePlugin = Schema.Struct({
+  id: Schema.optionalKey(
+    PluginId.annotate({
+      description: "Optional plugin identifier matching the plugin manifest id.",
+    }),
+  ),
+  path: Schema.optionalKey(
+    trimmedNonEmpty(
+      {
+        description:
+          'Workspace-relative path to a plugin directory inside this repository (e.g. ".ambly/plugins/my-plugin").',
+      },
+      T3_PROJECT_FILE_PATH_MAX_LENGTH,
+    ),
+  ),
+  gitUrl: Schema.optionalKey(
+    trimmedNonEmpty(
+      {
+        description: "Git repository URL for a recommended plugin to install.",
+      },
+      T3_PROJECT_FILE_URL_MAX_LENGTH,
+    ),
+  ),
+  ref: Schema.optionalKey(
+    trimmedNonEmpty(
+      {
+        description: "Optional git branch, tag, or commit ref to install from gitUrl.",
+      },
+      T3_PROJECT_FILE_PATH_MAX_LENGTH,
+    ),
+  ),
+  subdir: Schema.optionalKey(
+    trimmedNonEmpty(
+      {
+        description: "Optional subdirectory inside the git repository containing plugin.json.",
+      },
+      T3_PROJECT_FILE_PATH_MAX_LENGTH,
+    ),
+  ),
+}).annotate({
+  description: "A recommended or repository-local plugin declared in t3.json.",
+});
+export type T3ProjectFilePlugin = typeof T3ProjectFilePlugin.Type;
 
 export const T3ProjectFile = Schema.Struct({
   $schema: Schema.optionalKey(
@@ -147,6 +194,13 @@ export const T3ProjectFile = Schema.Struct({
         description: "Project scripts shared with everyone who opens this repository in T3 Code.",
       })
       .check(Schema.isMaxLength(T3_PROJECT_FILE_MAX_SCRIPTS)),
+  ),
+  plugins: Schema.optionalKey(
+    Schema.Array(T3ProjectFilePlugin)
+      .annotate({
+        description: "Recommended or repository-local plugins for this repository.",
+      })
+      .check(Schema.isMaxLength(T3_PROJECT_FILE_MAX_PLUGINS)),
   ),
 }).annotate({
   title: "T3 project file",

@@ -130,9 +130,21 @@ export const SCRIPT_RUN_COMMAND_PATTERN = Schema.TemplateLiteral([
   Schema.Literal(".run"),
 ]);
 
+const PLUGIN_COMMAND_SEGMENT = Schema.NonEmptyString.check(
+  Schema.isPattern(/^[a-z0-9][a-z0-9._-]{0,63}$/),
+);
+
+export const PLUGIN_COMMAND_PATTERN = Schema.TemplateLiteral([
+  Schema.Literal("plugin."),
+  PLUGIN_COMMAND_SEGMENT,
+  Schema.Literal("."),
+  PLUGIN_COMMAND_SEGMENT,
+]);
+
 export const KeybindingCommand = Schema.Union([
   Schema.Literals(STATIC_KEYBINDING_COMMANDS),
   SCRIPT_RUN_COMMAND_PATTERN,
+  PLUGIN_COMMAND_PATTERN,
 ]);
 export type KeybindingCommand = typeof KeybindingCommand.Type;
 

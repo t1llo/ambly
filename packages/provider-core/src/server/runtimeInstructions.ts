@@ -1,6 +1,6 @@
 import type { AgentFeedbackMode } from "@t3tools/contracts";
 
-import type { ProviderAdapterV2RuntimePolicy } from "./ProviderAdapter.ts";
+import type { PluginInstructionEntry, ProviderAdapterV2RuntimePolicy } from "./ProviderAdapter.ts";
 
 /** None while agent feedback is off, so users who never opt in pay no context for it. */
 const AGENT_FEEDBACK_INSTRUCTIONS = {
@@ -24,8 +24,11 @@ export function buildRuntimeInstructions(runtime: {
   readonly reasoningEffort?: string | undefined;
   /** False when the session's system prompt already carries the linking instructions. */
   readonly pullRequestLinking?: boolean;
-  /** Adds the folder list of a multi-folder thread. */
-  readonly runtimePolicy?: Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace"> | undefined;
+  /** Adds the folder list of a multi-folder thread and scoped plugin instructions. */
+  readonly runtimePolicy?:
+    | Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace" | "pluginInstructions">
+    | undefined;
+  readonly pluginInstructions?: ReadonlyArray<PluginInstructionEntry> | undefined;
 }): string {
   const harness = toSingleLine(runtime.harness);
   const model = toSingleLine(runtime.model ?? "");
@@ -40,11 +43,18 @@ export function buildRuntimeInstructions(runtime: {
   const feedback = feedbackLine ? `\n${feedbackLine}` : "";
   const workspace =
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
+  const pluginSection = formatPluginInstructionsSection(
+    runtime.pluginInstructions ?? runtime.runtimePolicy?.pluginInstructions,
+  );
   const linked =
     runtime.pullRequestLinking === false
       ? runtimeInfo
       : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
-  return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
+  return [
+    linked + feedback,
+    ...(workspace === "" ? [] : [workspace]),
+    ...(pluginSection === null ? [] : [pluginSection]),
+  ].join("\n\n");
 }
 
 function toSingleLine(value: string): string {
@@ -54,6 +64,10 @@ function toSingleLine(value: string): string {
 // Codex truncates context entries over 4,000 bytes, and this block is sent as its own entry.
 const WORKSPACE_INSTRUCTIONS_MAX_BYTES = 3_600;
 const FOLDER_NAME_MAX_LENGTH = 64;
+const PLUGIN_LABEL_MAX_LENGTH = 128;
+const PLUGIN_INSTRUCTIONS_OPEN_TAG = "<plugin_instructions>";
+const PLUGIN_INSTRUCTIONS_CLOSE_TAG = "</plugin_instructions>";
+const PLUGIN_INSTRUCTIONS_CLOSE_TAG_PATTERN = /<\/plugin_instructions>/gi;
 // Control characters and Unicode line separators would let a name or path add lines.
 const LINE_BREAKING = /[\p{Cc}\p{Zl}\p{Zp}]/gu;
 const textEncoder = new TextEncoder();
@@ -69,6 +83,39 @@ function folderLabel(name: string): string {
   return label.length > FOLDER_NAME_MAX_LENGTH
     ? `${label.slice(0, FOLDER_NAME_MAX_LENGTH - 1).join("")}…`
     : label.join("");
+}
+
+function pluginLabel(value: string): string {
+  const label = Array.from(
+    value.replaceAll(LINE_BREAKING, " ").replaceAll(/[<>`]/g, " ").replaceAll(/\s+/g, " ").trim(),
+  );
+  if (label.length === 0) return "";
+  return label.length > PLUGIN_LABEL_MAX_LENGTH
+    ? `${label.slice(0, PLUGIN_LABEL_MAX_LENGTH - 1).join("")}…`
+    : label.join("");
+}
+
+function sanitizePluginInstructionText(text: string): string {
+  return text.trim().replaceAll(PLUGIN_INSTRUCTIONS_CLOSE_TAG_PATTERN, "‹/plugin_instructions›");
+}
+
+/** Returns null when empty so default instructions stay byte-identical. */
+export function formatPluginInstructionsSection(
+  entries: ReadonlyArray<PluginInstructionEntry> | undefined,
+): string | null {
+  if (entries === undefined || entries.length === 0) return null;
+  const blocks: Array<string> = [];
+  for (const entry of entries) {
+    const text = sanitizePluginInstructionText(entry.text);
+    if (text === "") continue;
+    const pluginId = pluginLabel(entry.pluginId) || "plugin";
+    const title = entry.title === undefined ? "" : pluginLabel(entry.title);
+    const heading =
+      title !== "" && title !== pluginId ? `## ${title} (${pluginId})` : `## ${pluginId}`;
+    blocks.push(`${heading}\n${text}`);
+  }
+  if (blocks.length === 0) return null;
+  return `${PLUGIN_INSTRUCTIONS_OPEN_TAG}\n${blocks.join("\n\n")}\n${PLUGIN_INSTRUCTIONS_CLOSE_TAG}`;
 }
 
 const folderPath = (value: string) =>
