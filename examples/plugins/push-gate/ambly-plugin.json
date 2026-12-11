@@ -1,0 +1,126 @@
+{
+  "id": "push-gate",
+  "name": "Push Gate",
+  "version": "1.0.0",
+  "description": "Pre-push security, quality, and optional Ambly reviewer agent gate with live side panel, chat banners, custom tool cards, MCP tools, and Git pre-push hook integration.",
+  "author": "Ambly",
+  "icon": "shield-check",
+  "defaultScope": {
+    "kind": "projects"
+  },
+  "server": {
+    "entry": "server.mjs"
+  },
+  "client": {
+    "entry": "client.mjs",
+    "styles": ["styles.css"]
+  },
+  "capabilities": [
+    "server:events",
+    "server:rpc",
+    "server:mcp",
+    "server:git-push-gate",
+    "server:agent-instructions",
+    "server:storage",
+    "ui:sidebar",
+    "ui:right-panel",
+    "ui:chat",
+    "ui:timeline",
+    "ui:commands",
+    "ui:keybindings",
+    "ui:routes",
+    "ui:settings",
+    "ui:browser",
+    "ui:styles"
+  ],
+  "settingsSchema": [
+    {
+      "key": "gateMode",
+      "type": "select",
+      "label": "Gate policy",
+      "description": "Controls whether findings block pushes or report warnings only.",
+      "default": "block-critical",
+      "projectOverridable": true,
+      "options": [
+        {
+          "value": "block-critical",
+          "label": "Block on critical findings"
+        },
+        {
+          "value": "block-any",
+          "label": "Block on critical or warning findings"
+        },
+        {
+          "value": "advisory",
+          "label": "Advisory only (never block)"
+        }
+      ]
+    },
+    {
+      "key": "reviewEngine",
+      "type": "select",
+      "label": "Review engine",
+      "description": "Run fast deterministic rules alone or pair them with an Ambly reviewer agent thread.",
+      "default": "agent-and-rules",
+      "projectOverridable": true,
+      "options": [
+        {
+          "value": "agent-and-rules",
+          "label": "Rules + Ambly reviewer agent"
+        },
+        {
+          "value": "rules-only",
+          "label": "Deterministic rules only"
+        }
+      ]
+    },
+    {
+      "key": "autoInstallGitHook",
+      "type": "boolean",
+      "label": "Auto-install Git pre-push hook",
+      "description": "Install Ambly's local .git/hooks/pre-push hook for scoped projects so terminal git push runs Push Gate.",
+      "default": false,
+      "projectOverridable": true
+    },
+    {
+      "key": "customRulesPrompt",
+      "type": "textarea",
+      "label": "Custom review instructions",
+      "description": "Additional guidelines injected into the Push Gate reviewer agent and scoped project instructions.",
+      "placeholder": "Flag schema changes without migrations, missing authorization checks, or unguarded external fetches...",
+      "default": "",
+      "projectOverridable": true
+    },
+    {
+      "key": "blockedPatterns",
+      "type": "string",
+      "label": "Blocked diff patterns",
+      "description": "Comma-separated literal tokens or /regex/ patterns flagged in added diff lines.",
+      "placeholder": "PRIVATE KEY,AKIA,DO_NOT_PUSH,console.log(",
+      "default": "PRIVATE KEY,AKIA,DO_NOT_PUSH",
+      "projectOverridable": true
+    },
+    {
+      "key": "previewViewportPreset",
+      "type": "select",
+      "label": "Preview browser viewport preset",
+      "description": "Scoped built-in browser viewport default applied while working in projects where Push Gate is enabled.",
+      "default": "default",
+      "projectOverridable": true,
+      "options": [
+        {
+          "value": "default",
+          "label": "Use Ambly default"
+        },
+        {
+          "value": "desktop-wide",
+          "label": "Desktop review (1440x900)"
+        },
+        {
+          "value": "mobile-review",
+          "label": "Mobile review (iPhone 14 Pro Max)"
+        }
+      ]
+    }
+  ]
+}
