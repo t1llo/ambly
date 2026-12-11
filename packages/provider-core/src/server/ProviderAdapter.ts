@@ -62,6 +62,13 @@ export const ProviderAdapterV2RuntimeWorkspace = Schema.Struct({
 });
 export type ProviderAdapterV2RuntimeWorkspace = typeof ProviderAdapterV2RuntimeWorkspace.Type;
 
+export const PluginInstructionEntry = Schema.Struct({
+  pluginId: Schema.String,
+  title: Schema.optional(Schema.String),
+  text: Schema.String,
+});
+export type PluginInstructionEntry = typeof PluginInstructionEntry.Type;
+
 export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
@@ -74,6 +81,7 @@ export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
    */
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterV2RuntimeWorkspace),
+  pluginInstructions: Schema.optional(Schema.Array(PluginInstructionEntry)),
 });
 export type ProviderAdapterV2RuntimePolicy = typeof ProviderAdapterV2RuntimePolicy.Type;
 

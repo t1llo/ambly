@@ -32,6 +32,7 @@ import { EnvironmentsScreen } from "./EnvironmentsScreen.tsx";
 import { LabsScreen } from "./LabsScreen.tsx";
 import { NavigationTabsScreen } from "./NavigationTabsScreen.tsx";
 import { NotificationsScreen } from "./NotificationsScreen.tsx";
+import { PluginsSettingsScreen } from "./PluginsSettingsScreen.tsx";
 import { ChatScreen, GeneralScreen, KeyboardScreen, LanguageScreen } from "./PreferencePages.tsx";
 import { ProjectScreen, ProjectsScreen } from "./ProjectsScreen.tsx";
 import { ProvidersScreen } from "./ProvidersScreen.tsx";
@@ -228,6 +229,12 @@ export function SettingsTab() {
         name="ScheduledTaskThread"
         component={ScheduledTaskThreadScreen}
         options={{ title: m(msg("Destination")) }}
+      />
+      <SettingsStack.Screen
+        name="Plugins"
+        component={PluginsSettingsScreen}
+        getId={() => "Plugins"}
+        options={{ title: m(msg("Plugins")) }}
       />
       <SettingsStack.Screen
         name="Projects"

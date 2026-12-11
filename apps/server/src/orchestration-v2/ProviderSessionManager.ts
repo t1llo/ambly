@@ -4,6 +4,7 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   CommandId,
   isOrchestrationV2WorkActive,
+  type McpServerName,
   ModelSelection,
   type OrchestrationV2AppThread,
   OrchestrationV2DomainEvent,
@@ -14,9 +15,11 @@ import {
   type OrchestrationV2Run,
   OrchestrationV2RuntimeRequest,
   type OrchestrationV2Subagent,
+  type PluginId,
   ProviderDriverKind,
   ProviderInstanceId,
   ProviderSessionId,
+  type ResolvedMcpServer,
   type RunId,
   ThreadId,
   type OrchestrationV2TurnItem,
@@ -72,6 +75,7 @@ import {
 import { readLoginShellVariables } from "../os-jank.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
+import * as PluginRuntime from "../plugins/PluginRuntime.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EventSink from "./EventSink.ts";
 import {
@@ -478,6 +482,29 @@ function providerThreadLoadKey(input: {
   });
 }
 
+const PLUGIN_MCP_SERVER_NAME_MAX_CHARS = 48;
+
+function pluginMcpServerName(pluginId: PluginId, taken: ReadonlySet<string>): McpServerName {
+  const sanitized = pluginId
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9_-]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
+  const base = `plugin-${sanitized.length > 0 ? sanitized : "tool"}`.slice(
+    0,
+    PLUGIN_MCP_SERVER_NAME_MAX_CHARS,
+  );
+  if (!taken.has(base)) {
+    return base;
+  }
+  for (let suffix = 2; ; suffix += 1) {
+    const tag = `-${suffix}`;
+    const candidate = `${base.slice(0, PLUGIN_MCP_SERVER_NAME_MAX_CHARS - tag.length)}${tag}`;
+    if (!taken.has(candidate)) {
+      return candidate;
+    }
+  }
+}
+
 export const layerWithOptions = (
   options: ProviderSessionManagerV2LayerOptions = {},
 ): Layer.Layer<
@@ -506,6 +533,7 @@ export const layerWithOptions = (
       const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
       const projectService = yield* Effect.serviceOption(ProjectService.ProjectService);
       const spawner = yield* Effect.serviceOption(ChildProcessSpawner.ChildProcessSpawner);
+      const pluginRuntime = yield* Effect.serviceOption(PluginRuntime.PluginRuntime);
       const withEnvironmentReferences = Effect.fn(
         "ProviderSessionManagerV2.withEnvironmentReferences",
       )(function* (threadId: ThreadId, tools: McpProviderSessionTools) {
@@ -739,6 +767,86 @@ export const layerWithOptions = (
           });
         },
       );
+      const withPluginMcpServers = Effect.fn("ProviderSessionManagerV2.withPluginMcpServers")(
+        function* (
+          threadId: ThreadId,
+          credential: {
+            readonly endpoint: string;
+            readonly authorizationHeader: string;
+          },
+          tools: McpProviderSessionTools,
+        ) {
+          if (Option.isNone(pluginRuntime)) return tools;
+          const thread = yield* projectionStore
+            .findThread(threadId)
+            .pipe(Effect.orElseSucceed(() => null));
+          if (thread === null || thread.projectId === null) return tools;
+          const activeMcpPlugins = yield* pluginRuntime.value
+            .getActiveMcpPluginIdsForProject(thread.projectId)
+            .pipe(Effect.orElseSucceed(() => []));
+          if (activeMcpPlugins.length === 0) return tools;
+          const baseEndpoint = credential.endpoint.replace(/\/+$/, "");
+          const taken = new Set<string>(tools.servers.map((server) => server.name));
+          const pluginServers: Array<ResolvedMcpServer> = [];
+          for (const entry of activeMcpPlugins) {
+            const name = pluginMcpServerName(entry.pluginId, taken);
+            taken.add(name);
+            pluginServers.push({
+              name,
+              transport: {
+                type: "http",
+                url: `${baseEndpoint}/plugins/${encodeURIComponent(entry.pluginId)}`,
+                headers: [
+                  {
+                    name: "Authorization",
+                    value: credential.authorizationHeader,
+                    sensitive: true,
+                  },
+                ],
+              },
+            });
+          }
+          return agentTools([...tools.servers, ...pluginServers], tools.disabledSkills);
+        },
+      );
+      const withPluginInstructions = Effect.fn("ProviderSessionManagerV2.withPluginInstructions")(
+        function* (
+          threadId: ThreadId,
+          runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
+        ): Effect.fn.Return<ProviderAdapter.ProviderAdapterV2RuntimePolicy> {
+          if (Option.isNone(pluginRuntime) || runtimePolicy.pluginInstructions !== undefined) {
+            return runtimePolicy;
+          }
+          const thread = yield* projectionStore
+            .findThread(threadId)
+            .pipe(Effect.orElseSucceed(() => null));
+          if (thread === null || thread.projectId === null) {
+            return runtimePolicy;
+          }
+          const instructions = yield* pluginRuntime.value
+            .resolveInstructionsForThread({
+              projectId: thread.projectId,
+              threadId,
+              cwd: runtimePolicy.cwd ?? "",
+            })
+            .pipe(
+              Effect.orElseSucceed(
+                () => [] as ReadonlyArray<PluginRuntime.PluginResolvedInstruction>,
+              ),
+            );
+          if (instructions.length === 0) {
+            return runtimePolicy;
+          }
+          return {
+            ...runtimePolicy,
+            pluginInstructions: instructions.map((entry) => ({
+              pluginId: entry.pluginId,
+              ...(entry.title === undefined ? {} : { title: entry.title }),
+              text: entry.text,
+            })),
+          };
+        },
+      );
       const gatewaySignInRequiredFor = (threadId: ThreadId) =>
         Option.isNone(mcpGateway)
           ? {}
@@ -814,15 +922,16 @@ export const layerWithOptions = (
                     // secret store, so an interruption before the caller gets the credential
                     // releases the reservation, as during resolution.
                     yield* Effect.gen(function* () {
+                      const routedTools = yield* routeThroughGateway(
+                        threadId,
+                        providerInstanceId,
+                        existing,
+                        tools,
+                      );
                       yield* mcpSessions.set({
                         ...existing,
                         ...gatewaySignInRequiredFor(threadId),
-                        tools: yield* routeThroughGateway(
-                          threadId,
-                          providerInstanceId,
-                          existing,
-                          tools,
-                        ),
+                        tools: yield* withPluginMcpServers(threadId, existing, routedTools),
                       });
                     }).pipe(
                       Effect.onInterrupt(() =>
@@ -854,15 +963,16 @@ export const layerWithOptions = (
                   capabilities,
                   subagent,
                 });
+                const routedTools = yield* routeThroughGateway(
+                  threadId,
+                  providerInstanceId,
+                  credential.config,
+                  tools,
+                );
                 yield* mcpSessions.set({
                   ...credential.config,
                   ...gatewaySignInRequiredFor(threadId),
-                  tools: yield* routeThroughGateway(
-                    threadId,
-                    providerInstanceId,
-                    credential.config,
-                    tools,
-                  ),
+                  tools: yield* withPluginMcpServers(threadId, credential.config, routedTools),
                   hasPendingWake: projectionStore
                     .getThreadRecords(threadId, ["runs", "subagents"])
                     .pipe(
@@ -3000,7 +3110,13 @@ export const layerWithOptions = (
                 providerInstanceId: runtime.instanceId,
               }),
             ).pipe(
-              Effect.andThen(loadNatively(runtime.ensureThread(input))),
+              Effect.andThen(
+                withPluginInstructions(input.threadId, input.runtimePolicy).pipe(
+                  Effect.flatMap((runtimePolicy) =>
+                    loadNatively(runtime.ensureThread({ ...input, runtimePolicy })),
+                  ),
+                ),
+              ),
               Effect.tap(({ loaded: providerThread, linkedEnvironments }) =>
                 markProviderThreadLoaded({
                   providerSessionId,
@@ -3060,7 +3176,13 @@ export const layerWithOptions = (
                       loaded: input.providerThread,
                       linkedEnvironments: undefined,
                     })
-                  : loadNatively(runtime.resumeThread(input)),
+                  : input.runtimePolicy === undefined
+                    ? loadNatively(runtime.resumeThread(input))
+                    : withPluginInstructions(threadId, input.runtimePolicy).pipe(
+                        Effect.flatMap((runtimePolicy) =>
+                          loadNatively(runtime.resumeThread({ ...input, runtimePolicy })),
+                        ),
+                      ),
               ),
               Effect.tap(({ loaded: providerThread, linkedEnvironments }) =>
                 markProviderThreadLoaded({
@@ -3091,7 +3213,15 @@ export const layerWithOptions = (
                 providerInstanceId: runtime.instanceId,
               }),
             ).pipe(
-              Effect.andThen(loadNatively(runtime.forkThread(input))),
+              Effect.andThen(
+                input.runtimePolicy === undefined
+                  ? loadNatively(runtime.forkThread(input))
+                  : withPluginInstructions(input.targetThreadId, input.runtimePolicy).pipe(
+                      Effect.flatMap((runtimePolicy) =>
+                        loadNatively(runtime.forkThread({ ...input, runtimePolicy })),
+                      ),
+                    ),
+              ),
               Effect.tap(({ loaded: providerThread, linkedEnvironments }) =>
                 markProviderThreadLoaded({
                   providerSessionId,
@@ -3113,8 +3243,13 @@ export const layerWithOptions = (
             ),
           startTurn: (input) =>
             busyTurn(input, () =>
-              agentFeedbackMode.pipe(
-                Effect.flatMap((agentFeedback) => runtime.startTurn({ ...input, agentFeedback })),
+              Effect.all({
+                agentFeedback: agentFeedbackMode,
+                runtimePolicy: withPluginInstructions(input.threadId, input.runtimePolicy),
+              }).pipe(
+                Effect.flatMap(({ agentFeedback, runtimePolicy }) =>
+                  runtime.startTurn({ ...input, agentFeedback, runtimePolicy }),
+                ),
                 turnMetrics("send", input.modelSelection.model),
               ),
             ),
@@ -3123,7 +3258,10 @@ export const layerWithOptions = (
             : {
                 resumeTurn: (input: ProviderAdapter.ProviderAdapterV2ResumeTurnInput) =>
                   busyTurn(input, () =>
-                    runtime.resumeTurn!(input).pipe(
+                    withPluginInstructions(input.threadId, input.runtimePolicy).pipe(
+                      Effect.flatMap((runtimePolicy) =>
+                        runtime.resumeTurn!({ ...input, runtimePolicy }),
+                      ),
                       turnMetrics("resume", input.modelSelection.model),
                     ),
                   ),
@@ -3133,7 +3271,10 @@ export const layerWithOptions = (
             : {
                 compactThread: (input: ProviderAdapter.ProviderAdapterV2TurnInput) =>
                   busyTurn(input, () =>
-                    runtime.compactThread!(input).pipe(
+                    withPluginInstructions(input.threadId, input.runtimePolicy).pipe(
+                      Effect.flatMap((runtimePolicy) =>
+                        runtime.compactThread!({ ...input, runtimePolicy }),
+                      ),
                       turnMetrics("compact", input.modelSelection.model),
                     ),
                   ),
@@ -3747,6 +3888,10 @@ export const layerWithOptions = (
               const sessionClosed = yield* Deferred.make<void>();
               yield* Scope.addFinalizer(sessionScope, Deferred.done(sessionClosed, Exit.void));
               yield* agentScope.clear(input.threadId);
+              const openRuntimePolicy = yield* withPluginInstructions(
+                input.threadId,
+                input.runtimePolicy,
+              );
               const runtime = yield* installationGate
                 .execute(
                   input.modelSelection.instanceId,
@@ -3754,7 +3899,7 @@ export const layerWithOptions = (
                     threadId: input.threadId,
                     providerSessionId: input.providerSessionId,
                     modelSelection: input.modelSelection,
-                    runtimePolicy: input.runtimePolicy,
+                    runtimePolicy: openRuntimePolicy,
                     promptSuggestions: promptSuggestionsEnabled,
                     ...(input.resumeFromSession === undefined
                       ? {}

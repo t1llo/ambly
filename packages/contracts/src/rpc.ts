@@ -524,6 +524,18 @@ import {
   WsBrowserExtensionPairingCodeRpc,
   WsBrowserExtensionStatusRpc,
 } from "./browserExtension.ts";
+import {
+  WsPluginsCallRpc,
+  WsPluginsInstallRpc,
+  WsPluginsListRpc,
+  WsPluginsLogsRpc,
+  WsPluginsReloadRpc,
+  WsPluginsRunActionRpc,
+  WsPluginsSubscribeRpc,
+  WsPluginsUninstallRpc,
+  WsPluginsUpdateConfigRpc,
+  WsPluginsUpdateFromSourceRpc,
+} from "./plugins.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -2976,4 +2988,14 @@ export const WsRpcGroup = RpcGroup.make(
   WsAmblyUsageUpdateRpc,
   WsBrowserExtensionStatusRpc,
   WsBrowserExtensionPairingCodeRpc,
+  WsPluginsListRpc,
+  WsPluginsSubscribeRpc,
+  WsPluginsInstallRpc,
+  WsPluginsUninstallRpc,
+  WsPluginsUpdateConfigRpc,
+  WsPluginsReloadRpc,
+  WsPluginsUpdateFromSourceRpc,
+  WsPluginsCallRpc,
+  WsPluginsRunActionRpc,
+  WsPluginsLogsRpc,
 ).middleware(RpcScopeAuthorization);

@@ -100,6 +100,13 @@ const buildCmd = Command.make(
       } else {
         yield* Effect.logWarning("[cli] Web dist not found. Skipping client bundle.");
       }
+
+      const builtinPluginsSource = path.join(repoRoot, "examples/plugins");
+      const builtinPluginsTarget = path.join(serverDir, "dist/builtin-plugins");
+      if (yield* fs.exists(builtinPluginsSource)) {
+        yield* fs.copy(builtinPluginsSource, builtinPluginsTarget);
+        yield* Effect.log("[cli] Bundled built-in example plugins into dist/builtin-plugins");
+      }
     }),
 ).pipe(Command.withDescription("Build the server package (tsdown + bundle web client)."));
 

@@ -53,6 +53,11 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 import { Menu, MenuPopup } from "../ui/menu";
+import { PluginThreadDetailsBlocks } from "../../plugins/PluginSlots";
+import {
+  isRegistrationActiveForContext,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
 
 interface ThreadDetailsPanelProps extends Pick<
   ComponentProps<typeof ThreadDetailsCard>,
@@ -103,6 +108,11 @@ interface ThreadDetailsPanelProps extends Pick<
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
+  const pluginThreadDetailsBlocks = usePluginUiRegistry((state) => state.threadDetailsBlocks);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const activePluginDetailsCount = pluginThreadDetailsBlocks.filter((block) =>
+    isRegistrationActiveForContext(block, pluginRecords, props.environmentId, props.projectId),
+  ).length;
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const t3File = useT3ProjectFileState(
     props.environmentId,
@@ -165,7 +175,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       handle={props.handle}
       contentKey={`${order.join()}:${THREAD_DETAILS_ITEMS.filter((item) => visible[item.id])
         .map((item) => item.id)
-        .join()}`}
+        .join()}:plugins:${activePluginDetailsCount}`}
       onContextMenu={(event) => {
         // Popups the card opens bubble here through React; they, fields, links, and selected text
         // keep their own menus.
@@ -325,7 +335,24 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
-              <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
+              <div data-thread-details-builtin className="contents">
+                <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
+              </div>
+
+              <div
+                data-thread-details-unit
+                className="not-has-[[data-thread-details-block]:not(:empty)]:hidden border-border/65 [[data-thread-details-builtin]:has([data-thread-details-block]:not(:empty))~&]:border-t"
+              >
+                <div data-thread-details-block>
+                  <PluginThreadDetailsBlocks
+                    environmentId={props.environmentId}
+                    projectId={props.projectId}
+                    threadId={props.threadId}
+                    gitCwd={props.gitCwd}
+                    className="p-2.5"
+                  />
+                </div>
+              </div>
 
               {/* Shown only when no section above has content, so an emptied card can be refilled. */}
               <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">

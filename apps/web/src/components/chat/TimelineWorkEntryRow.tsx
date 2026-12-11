@@ -10,8 +10,10 @@ import {
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type EnvironmentId,
+  type PluginId,
   type ThreadId,
 } from "@t3tools/contracts";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useSyncLayout } from "@legendapp/list/react";
 import { Link } from "@tanstack/react-router";
@@ -30,7 +32,16 @@ import {
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { claudeSkillInvocation } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
-import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  createElement,
+  memo,
+  use,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent,
+} from "react";
 import {
   workEntryDisplayIndicatesToolFailure,
   workEntrySignalsSevereFailure,
@@ -90,6 +101,15 @@ import {
   thoughtPreviewMarkdown,
 } from "./TimelineWorkEntryRow.logic";
 import { inspectorHasDetail, inspectorRepeatsLabel } from "./V2ItemInspector.logic";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { reloadPluginCommand, updatePluginConfigCommand } from "../../state/plugins";
+import { PluginErrorBoundary } from "../../plugins/PluginErrorBoundary";
+import type { PluginToolRendererProps } from "../../plugins/pluginTypes";
+import {
+  findMatchingPluginToolRenderer,
+  pluginRecordKey,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
 
 const NO_TARGET_ENVIRONMENT = Atom.make(null);
 const readThreadTitles = (result: AsyncResult.AsyncResult<Record<ThreadId, string>, unknown>) =>
@@ -341,7 +361,57 @@ type WorkEntryRowProps = {
   workspaceRoot: string | undefined;
   displayLabel?: string | undefined;
   groupAnchorKey?: string;
+  skipPluginToolRenderer?: boolean;
 };
+
+function resolveWorkEntryToolName(workEntry: TimelineWorkEntry): string | null {
+  const projectedItem = workEntry.projectedItem?.item;
+  if (projectedItem?.type === "dynamic_tool") {
+    return projectedItem.toolName ?? null;
+  }
+  if (workEntry.structuredPayload?.type === "dynamic_tool") {
+    return workEntry.structuredPayload.toolName ?? null;
+  }
+  const toolData = workEntry.toolData;
+  if (
+    toolData !== undefined &&
+    typeof toolData === "object" &&
+    toolData !== null &&
+    "toolName" in toolData &&
+    typeof (toolData as { readonly toolName?: unknown }).toolName === "string"
+  ) {
+    return (toolData as { readonly toolName: string }).toolName;
+  }
+  return null;
+}
+
+function reloadPluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    reloadPluginCommand,
+    { environmentId, input: { pluginId } },
+    { reportFailure: false },
+  );
+}
+
+function disablePluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    updatePluginConfigCommand,
+    { environmentId, input: { pluginId, enabled: false } },
+    { reportFailure: false },
+  );
+}
+
+function PluginToolRendererElement({
+  component,
+  componentProps,
+}: {
+  readonly component: ComponentType<PluginToolRendererProps>;
+  readonly componentProps: PluginToolRendererProps;
+}) {
+  return createElement(component, componentProps);
+}
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
   const item = props.workEntry.projectedItem?.item;
@@ -398,6 +468,81 @@ export function ViewedImagesTimelineRow({
 }
 
 function WorkEntryLogRow(props: WorkEntryRowProps) {
+  const hasPluginToolRenderers = usePluginUiRegistry((state) => state.toolRenderers.length > 0);
+  if (!props.skipPluginToolRenderer && hasPluginToolRenderers) {
+    return <WorkEntryLogRowWithPlugins {...props} />;
+  }
+  return <WorkEntryLogRowBody {...props} />;
+}
+
+function WorkEntryLogRowWithPlugins(props: WorkEntryRowProps) {
+  const { workEntry } = props;
+  const ctx = use(TimelineRowCtx);
+  const toolRenderers = usePluginUiRegistry((state) => state.toolRenderers);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const loadedRevisions = usePluginUiRegistry((state) => state.loadedRevisions);
+  const threadShell = useThreadShell(ctx.threadRef);
+
+  const item = workEntry.projectedItem?.item;
+  const pendingApproval =
+    item?.type === "approval_request" ? ctx.pendingApprovals.get(item.requestId) : undefined;
+  const notice = workEntry.structuredPayload;
+  const isMcpSignInCard =
+    notice?.type === "system_notice" &&
+    notice.mcpSignIn?.requested === true &&
+    notice.providerThreadId !== null;
+  const isFailedError = item?.type === "error" && item.status === "failed";
+  if (pendingApproval || isMcpSignInCard || isFailedError) {
+    return <WorkEntryLogRowBody {...props} />;
+  }
+
+  const projectId = threadShell?.projectId ?? null;
+  const toolName = resolveWorkEntryToolName(workEntry);
+  const itemType = item?.type ?? workEntry.itemType ?? null;
+  const renderer = findMatchingPluginToolRenderer(
+    toolRenderers,
+    pluginRecords,
+    ctx.activeThreadEnvironmentId,
+    projectId,
+    toolName,
+    itemType,
+  );
+  if (!renderer) {
+    return <WorkEntryLogRowBody {...props} />;
+  }
+
+  const key = pluginRecordKey(renderer.environmentId, renderer.pluginId);
+  const record = Object.hasOwn(pluginRecords, key) ? pluginRecords[key] : undefined;
+  const resetKey = Object.hasOwn(loadedRevisions, key) ? loadedRevisions[key] : undefined;
+  const fallback = <WorkEntryLogRowBody {...props} skipPluginToolRenderer />;
+
+  return (
+    <PluginErrorBoundary
+      compact
+      onDisable={() => disablePluginInEnvironment(renderer.environmentId, renderer.pluginId)}
+      onReload={() => reloadPluginInEnvironment(renderer.environmentId, renderer.pluginId)}
+      pluginId={renderer.pluginId}
+      pluginName={record?.manifest.name}
+      resetKey={resetKey}
+    >
+      <PluginToolRendererElement
+        component={renderer.render}
+        componentProps={{
+          environmentId: renderer.environmentId,
+          projectId,
+          threadId: ctx.threadRef?.threadId ?? item?.threadId ?? null,
+          pluginId: renderer.pluginId,
+          toolName,
+          itemType,
+          item: item ?? workEntry,
+          fallback,
+        }}
+      />
+    </PluginErrorBoundary>
+  );
+}
+
+function WorkEntryLogRowBody(props: WorkEntryRowProps) {
   const { workEntry, workspaceRoot, displayLabel, groupAnchorKey } = props;
   const ctx = use(TimelineRowCtx);
   const serverIcon = useMcpServerIcon(workEntry.toolSource?.key);
@@ -879,6 +1024,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               onOpenToolDiff={ctx.onOpenToolDiff}
               onImageExpand={expandImage}
               source={ctx.turnItemSource}
+              skipPluginToolRenderer={props.skipPluginToolRenderer}
             />
           ) : showsPlainToolOutput && workEntry.projectedItem ? (
             <FetchedToolOutput

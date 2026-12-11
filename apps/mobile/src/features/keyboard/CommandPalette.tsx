@@ -379,6 +379,13 @@ export function CommandPalette(props: {
         run: () => openSettings(navigation, "SettingsScheduledTasks"),
       },
       {
+        key: "plugins",
+        kind: "action",
+        title: gt`Plugins`,
+        searchTerms: ["extensions", "mcp", "tools", "push gate"],
+        run: () => openSettings(navigation, "SettingsPlugins"),
+      },
+      {
         key: "usage",
         kind: "action",
         title: gt({ context: "command, opens usage settings" })`Usage`,

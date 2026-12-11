@@ -1,5 +1,13 @@
-import { type ServerLifecycleWelcomePayload } from "@t3tools/contracts";
-import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
+import {
+  PluginId,
+  type EnvironmentId,
+  type ServerLifecycleWelcomePayload,
+} from "@t3tools/contracts";
+import {
+  scopedProjectKey,
+  scopeProjectRef,
+  scopeThreadRef,
+} from "@t3tools/client-runtime/environment";
 import {
   Outlet,
   Link,
@@ -58,8 +66,20 @@ import { hasHostedPairingRequest, isHostedStaticApp } from "../hostedPairing";
 import { useHostedPromptLinkLanding } from "../components/promptLinks/HostedPromptLinkLanding";
 import { isLocalEnvironmentDisabled } from "../localEnvironment";
 import { useAtomValue } from "@effect/atom-react";
+import { useComposerDraftStore } from "../composerDraftStore";
+import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
+import { PluginRuntimeHost } from "../plugins/PluginRuntimeHost";
+import { PluginGlobalHosts } from "../plugins/PluginSlots";
+import {
+  registerPluginHostControllers,
+  resolvePluginViewProjectId,
+  usePluginUiRegistry,
+} from "../plugins/pluginUiRegistry";
+import { useRightPanelStore } from "../rightPanelStore";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../state/server";
-import { readProject } from "../state/entities";
+import { readProject, useQuietThreadShell } from "../state/entities";
+import { usePrimaryEnvironmentId } from "../state/environments";
+import { resolveActiveThreadRouteRef } from "../threadRoutes";
 
 import { getDesktopSnapShotBridge } from "../lib/desktopSnapShot";
 import { isChunkLoadError } from "../lib/chunkReloadGuard";
@@ -215,6 +235,7 @@ function RootRouteBranch() {
       <ConnectDeviceApprovalCoordinator />
       <AddProjectToMachineDialogHost />
       <UseInAnotherAppDialogHost />
+      <RootPluginHost />
       {import.meta.env.DEV && primaryEnvironmentAuthenticated ? <DevReplayHost /> : null}
     </>
   );
@@ -356,6 +377,120 @@ function errorReport(error: unknown, pathname: string): string {
     cause = cause instanceof Error ? cause.cause : undefined;
   }
   return lines.join("\n");
+}
+
+function parsePluginRouteInfo(
+  pathname: string,
+  searchStr: string,
+): { readonly pluginId: PluginId; readonly projectIdParam?: string } | null {
+  const match = /^\/(?:plugins|plugins-modal)\/([^/]+)/.exec(pathname);
+  if (!match?.[1]) return null;
+  const decodedPluginId = decodeURIComponent(match[1]);
+  const search = searchStr ? new URLSearchParams(searchStr) : null;
+  const projectIdParam = search?.get("projectId") ?? undefined;
+  return {
+    pluginId: PluginId.make(decodedPluginId),
+    ...(projectIdParam ? { projectIdParam } : {}),
+  };
+}
+
+function RootPluginHost() {
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const searchStr = useLocation({ select: (location) => location.searchStr });
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const { shownTarget } = useShownThreadRouteTarget();
+  const routeDraftThread = useComposerDraftStore((store) =>
+    shownTarget?.kind === "draft" ? store.getDraftSession(shownTarget.draftId) : null,
+  );
+  const routeDraftRedirect = useComposerDraftStore((store) =>
+    shownTarget?.kind === "draft" ? store.getPromotedDraftRedirect(shownTarget.draftId) : null,
+  );
+  const routeThreadRef = resolveActiveThreadRouteRef(
+    shownTarget,
+    routeDraftThread,
+    routeDraftRedirect,
+  );
+  const activePanelThreadRef =
+    routeThreadRef ??
+    (routeDraftThread
+      ? scopeThreadRef(routeDraftThread.environmentId, routeDraftThread.threadId)
+      : null);
+  const activeThread = useQuietThreadShell(routeThreadRef);
+  const activeEnvironmentId = activePanelThreadRef?.environmentId ?? primaryEnvironmentId;
+  const threadProjectId = activeThread?.projectId ?? routeDraftThread?.projectId ?? null;
+  const pluginRouteInfo = parsePluginRouteInfo(pathname, searchStr);
+  const activeProjectId =
+    pluginRouteInfo !== null
+      ? resolvePluginViewProjectId(
+          pluginRecords,
+          activeEnvironmentId,
+          pluginRouteInfo.pluginId,
+          threadProjectId,
+          pluginRouteInfo.projectIdParam,
+        )
+      : threadProjectId;
+  const activeThreadId = activePanelThreadRef?.threadId ?? null;
+
+  const handleOpenRightPanelSurface = useEffectEvent(
+    (input: {
+      readonly environmentId: EnvironmentId;
+      readonly pluginId: PluginId;
+      readonly surfaceId: string;
+      readonly params?: Readonly<Record<string, unknown>>;
+    }) => {
+      if (!activePanelThreadRef) return;
+      const registered = usePluginUiRegistry
+        .getState()
+        .rightPanelSurfaces.find(
+          (candidate) =>
+            candidate.environmentId === input.environmentId &&
+            candidate.pluginId === input.pluginId &&
+            candidate.surfaceId === input.surfaceId,
+        );
+      useRightPanelStore.getState().openPluginSurface(activePanelThreadRef, {
+        pluginId: input.pluginId,
+        surfaceId: input.surfaceId,
+        ...(registered?.title !== undefined ? { title: registered.title } : {}),
+        ...(input.params !== undefined ? { params: { ...input.params } } : {}),
+      });
+    },
+  );
+  const handleCloseRightPanelSurface = useEffectEvent(
+    (input: {
+      readonly environmentId: EnvironmentId;
+      readonly pluginId: PluginId;
+      readonly surfaceId: string;
+    }) => {
+      if (!activePanelThreadRef) return;
+      useRightPanelStore
+        .getState()
+        .closePluginSurface(activePanelThreadRef, input.pluginId, input.surfaceId);
+    },
+  );
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- connects plugin right-panel host controllers to the active thread panel store
+  useEffect(() => {
+    return registerPluginHostControllers({
+      openRightPanelSurface: handleOpenRightPanelSurface,
+      closeRightPanelSurface: handleCloseRightPanelSurface,
+    });
+  }, []);
+
+  return (
+    <>
+      <PluginRuntimeHost
+        activeEnvironmentId={activeEnvironmentId}
+        activeProjectId={activeProjectId}
+        activeThreadId={activeThreadId}
+      />
+      <PluginGlobalHosts
+        environmentId={activeEnvironmentId}
+        projectId={activeProjectId}
+        threadId={activeThreadId}
+      />
+    </>
+  );
 }
 
 function EventRouter({

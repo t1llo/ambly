@@ -11,7 +11,7 @@ import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thr
 import { agentWorkingDirectories } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { T, useGT, useMessages } from "gt-react";
 import { APP_BASE_NAME } from "../../branding";
-import { use, useState } from "react";
+import { createElement, use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
 import { GitForkIcon, ReplyIcon } from "lucide-react";
@@ -27,11 +27,125 @@ import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
-import { readThreadTurnItems } from "../../state/entities";
+import { readThreadTurnItems, useThreadShell } from "../../state/entities";
 import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { getPluginIcon } from "../../plugins/pluginHostBridge";
+import type { PluginMessageActionContext } from "../../plugins/pluginTypes";
+import {
+  isRegistrationActiveForContext,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
+
+function safeEvaluateMessageActionWhen(
+  when: ((ctx: PluginMessageActionContext) => boolean) | undefined,
+  ctx: PluginMessageActionContext,
+): boolean {
+  if (!when) return true;
+  try {
+    return when(ctx);
+  } catch {
+    return false;
+  }
+}
+
+function runSafeMessageAction(
+  onClick: (ctx: PluginMessageActionContext) => void | Promise<void>,
+  ctx: PluginMessageActionContext,
+): void {
+  try {
+    const maybePromise = onClick(ctx);
+    if (maybePromise && typeof maybePromise.catch === "function") {
+      void maybePromise.catch((error: unknown) => {
+        console.error("[plugins] message action failed", error);
+      });
+    }
+  } catch (error) {
+    console.error("[plugins] message action threw", error);
+  }
+}
+
+function PluginMessageActionIcon({ name }: { readonly name: string }) {
+  const Icon = getPluginIcon(name);
+  return createElement(Icon, { "aria-hidden": true, className: "size-3" });
+}
+
+function AssistantPluginMessageActions({ message }: { readonly message: ChatMessage }) {
+  const hasPluginMessageActions = usePluginUiRegistry((state) => state.messageActions.length > 0);
+  if (!hasPluginMessageActions) return null;
+  return <AssistantPluginMessageActionsList message={message} />;
+}
+
+function AssistantPluginMessageActionsList({ message }: { readonly message: ChatMessage }) {
+  const ctx = use(TimelineRowCtx);
+  const messageActions = usePluginUiRegistry((state) => state.messageActions);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const threadShell = useThreadShell(ctx.threadRef);
+  const projectId = threadShell?.projectId ?? null;
+  const threadId = ctx.threadRef?.threadId ?? null;
+
+  const visible = messageActions.filter((action) => {
+    if (action.roles !== undefined && !action.roles.includes("assistant")) return false;
+    if (
+      !isRegistrationActiveForContext(
+        action,
+        pluginRecords,
+        ctx.activeThreadEnvironmentId,
+        projectId,
+      )
+    ) {
+      return false;
+    }
+    return safeEvaluateMessageActionWhen(action.when, {
+      environmentId: action.environmentId,
+      projectId,
+      threadId,
+      messageId: message.id,
+      role: "assistant",
+      text: message.text ?? "",
+    });
+  });
+
+  if (visible.length === 0) return null;
+
+  return (
+    <>
+      {visible.map((action) => {
+        const actionCtx: PluginMessageActionContext = {
+          environmentId: action.environmentId,
+          projectId,
+          threadId,
+          messageId: message.id,
+          role: "assistant",
+          text: message.text ?? "",
+        };
+        return (
+          <SharedTooltipTrigger
+            key={`${action.environmentId}:${action.pluginId}:${action.id}`}
+            render={
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost-muted"
+                onClick={() => runSafeMessageAction(action.onClick, actionCtx)}
+                aria-label={action.label}
+              />
+            }
+            label={action.tooltip ?? action.label}
+          >
+            {action.icon ? (
+              <PluginMessageActionIcon name={action.icon} />
+            ) : (
+              <span>{action.label}</span>
+            )}
+          </SharedTooltipTrigger>
+        );
+      })}
+    </>
+  );
+}
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -261,6 +375,7 @@ function AssistantMessageMeta({
       {!copyStreaming && message.text?.trim() && (
         <ReadAloudButton id={`${ctx.routeThreadKey}:${message.id}`} text={message.text} />
       )}
+      {!message.streaming ? <AssistantPluginMessageActions message={message} /> : null}
       {!message.streaming && (
         <SharedTooltipTrigger
           render={<p className="text-muted-foreground text-xs tabular-nums" />}

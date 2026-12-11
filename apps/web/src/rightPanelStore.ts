@@ -34,6 +34,7 @@ const RIGHT_PANEL_KINDS = [
   "thread",
   "linked-thread",
   "workflow-run",
+  "plugin",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
 
@@ -122,6 +123,14 @@ export type RightPanelSurface =
       environmentId: string;
       runId: string;
       title: string;
+    }
+  | {
+      readonly id: `plugin:${string}`;
+      readonly kind: "plugin";
+      readonly pluginId: string;
+      readonly surfaceId: string;
+      readonly title?: string;
+      readonly params?: Record<string, unknown>;
     };
 
 export type ThreadSurface = { id: `thread:${string}`; kind: "thread"; threadId: ThreadId };
@@ -143,7 +152,7 @@ export function decodeThreadSurface(surface: object): ThreadSurface | null {
 }
 
 const RIGHT_PANEL_STORAGE_KEY = "t3code:right-panel-state:v2";
-const RIGHT_PANEL_STORAGE_VERSION = 17;
+const RIGHT_PANEL_STORAGE_VERSION = 18;
 
 export const PULL_REQUESTS_PANEL_REF = scopeThreadRef(
   EnvironmentId.make("pull-requests-panel"),
@@ -254,6 +263,20 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     target: { environmentId: string; runId: string; title: string },
   ) => void;
+  openPluginSurface: (
+    threadKey: ScopedThreadRef | string,
+    target: {
+      readonly pluginId: string;
+      readonly surfaceId: string;
+      readonly title?: string;
+      readonly params?: Record<string, unknown>;
+    },
+  ) => void;
+  closePluginSurface: (
+    threadKey: ScopedThreadRef | string,
+    pluginId: string,
+    surfaceId: string,
+  ) => void;
   setPullRequestDetailTab: (
     ref: ScopedThreadRef,
     surfaceId: string,
@@ -302,7 +325,14 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     kind: Exclude<
       RightPanelKind,
-      "file" | "terminal" | "pull-request" | "issue" | "thread" | "linked-thread" | "workflow-run"
+      | "file"
+      | "terminal"
+      | "pull-request"
+      | "issue"
+      | "thread"
+      | "linked-thread"
+      | "workflow-run"
+      | "plugin"
     >,
   ) => void;
   setThreadPanelOpen: (
@@ -341,6 +371,7 @@ const singletonSurface = (
     | "thread"
     | "linked-thread"
     | "workflow-run"
+    | "plugin"
   >,
 ): RightPanelSurface => {
   switch (kind) {
@@ -490,6 +521,16 @@ export function pullRequestSurface(target: {
     ...(typeof target.url === "string" ? { url: target.url } : {}),
     ...(target.detailTab === undefined ? {} : { detailTab: target.detailTab }),
   };
+}
+
+export type PluginSurface = Extract<RightPanelSurface, { kind: "plugin" }>;
+
+function pluginSurfaceId(pluginId: string, surfaceId: string): `plugin:${string}` {
+  return `plugin:${encodeURIComponent(pluginId)}:${encodeURIComponent(surfaceId)}`;
+}
+
+function resolveThreadKey(refOrKey: ScopedThreadRef | string): string {
+  return typeof refOrKey === "string" ? refOrKey : scopedThreadKey(refOrKey);
 }
 
 /** A pending link belongs to the click that made it, not to a reload or a reopen. */
@@ -823,6 +864,33 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                         }),
                       ];
                     }
+                    if (surface.kind === "plugin") {
+                      if (
+                        typeof surface.pluginId !== "string" ||
+                        surface.pluginId.length === 0 ||
+                        typeof surface.surfaceId !== "string" ||
+                        surface.surfaceId.length === 0
+                      ) {
+                        return [];
+                      }
+                      const migratedId = pluginSurfaceId(surface.pluginId, surface.surfaceId);
+                      const migrated: PluginSurface = {
+                        id: migratedId,
+                        kind: "plugin",
+                        pluginId: surface.pluginId,
+                        surfaceId: surface.surfaceId,
+                        ...(typeof surface.title === "string" ? { title: surface.title } : {}),
+                        ...(surface.params !== null &&
+                        typeof surface.params === "object" &&
+                        !Array.isArray(surface.params)
+                          ? { params: surface.params as Record<string, unknown> }
+                          : {}),
+                      };
+                      if (migrated.id !== surface.id)
+                        renamedSurfaceIds.set(surface.id, migrated.id);
+                      savedIdOf.set(migrated, surface.id);
+                      return [migrated];
+                    }
                     if (surface.kind !== "terminal") return [surface];
                     if (
                       !("resourceId" in surface) ||
@@ -1014,6 +1082,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       open: (ref, kind) =>
         set((state) =>
           userAction(state, scopedThreadKey(ref), (current) => {
+            if (kind === "plugin") return current;
             if (kind === "preview") {
               const existing = current.surfaces.find((surface) => surface.kind === "preview");
               return upsertSurface(current, existing ?? browserSurface(null));
@@ -1166,6 +1235,54 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
               isOpen: current.isOpen || current.surfaces.length === 0,
               activeSurfaceId: surface.id,
               surfaces: [surface],
+            };
+          }),
+        ),
+      openPluginSurface: (threadKey, target) =>
+        set((state) =>
+          userAction(state, resolveThreadKey(threadKey), (current) => {
+            const surface: PluginSurface = {
+              id: pluginSurfaceId(target.pluginId, target.surfaceId),
+              kind: "plugin",
+              pluginId: target.pluginId,
+              surfaceId: target.surfaceId,
+              ...(target.title !== undefined ? { title: target.title } : {}),
+              ...(target.params !== undefined ? { params: { ...target.params } } : {}),
+            };
+            const existing = current.surfaces.find((entry) => entry.id === surface.id);
+            if (!existing) return upsertSurface(current, surface);
+            return {
+              ...current,
+              isOpen: true,
+              activeSurfaceId: surface.id,
+              surfaces: current.surfaces.map((entry) =>
+                entry.id === surface.id && entry.kind === "plugin"
+                  ? {
+                      ...entry,
+                      ...(target.title !== undefined ? { title: target.title } : {}),
+                      ...(target.params !== undefined ? { params: { ...target.params } } : {}),
+                    }
+                  : entry,
+              ),
+            };
+          }),
+        ),
+      closePluginSurface: (threadKey, pluginId, surfaceId) =>
+        set((state) =>
+          closeAction(state, resolveThreadKey(threadKey), (current) => {
+            const targetId = pluginSurfaceId(pluginId, surfaceId);
+            const surfaces = current.surfaces.filter((surface) => surface.id !== targetId);
+            if (surfaces.length === current.surfaces.length) return current;
+            let activeSurfaceId = current.activeSurfaceId;
+            if (activeSurfaceId === targetId) {
+              const activeIndex = current.surfaces.findIndex((surface) => surface.id === targetId);
+              activeSurfaceId = surfaces[Math.min(activeIndex, surfaces.length - 1)]?.id ?? null;
+            }
+            return {
+              ...current,
+              isOpen: surfaces.length > 0 && current.isOpen,
+              surfaces,
+              activeSurfaceId,
             };
           }),
         ),
@@ -1717,6 +1834,7 @@ useRightPanelStore.subscribe((next, previous) => {
     for (const surface of closedInOrder.map(withoutReveal)) {
       if (
         surface.kind === "terminal" ||
+        surface.kind === "plugin" ||
         (surface.kind === "preview" && surface.resourceId !== null)
       )
         continue;

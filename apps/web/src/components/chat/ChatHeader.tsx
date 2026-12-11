@@ -51,6 +51,7 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { PluginChatHeaderWidgets } from "../../plugins/PluginSlots";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -278,6 +279,13 @@ export const ChatHeader = memo(function ChatHeader({
       )}
       onContextMenu={handleHeaderContextMenu}
     >
+      <PluginChatHeaderWidgets
+        align="left"
+        environmentId={activeThreadEnvironmentId}
+        projectId={activeProject?.id ?? null}
+        threadId={activeThreadId}
+        className="shrink-0 [-webkit-app-region:no-drag]"
+      />
       <WorkspaceBreadcrumb
         ariaLabel={gt`Thread breadcrumb`}
         className="flex-1 overflow-clip [overflow-clip-margin:2px]"
@@ -427,6 +435,13 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      <PluginChatHeaderWidgets
+        align="right"
+        environmentId={activeThreadEnvironmentId}
+        projectId={activeProject?.id ?? null}
+        threadId={activeThreadId}
+        className="shrink-0 [-webkit-app-region:no-drag]"
+      />
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

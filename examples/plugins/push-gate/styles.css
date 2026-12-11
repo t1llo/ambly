@@ -1,0 +1,439 @@
+/* Push Gate plugin styles. Adopted only while active for the current project. */
+
+.pg-panel,
+.pg-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.pg-panel-header,
+.pg-dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 92%, var(--primary) 8%);
+}
+
+.pg-dashboard-header {
+  padding: 16px 20px;
+}
+
+.pg-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-header-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.pg-dashboard-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.pg-header-subtitle {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.pg-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 16px;
+}
+
+.pg-dashboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+}
+
+.pg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius, 8px);
+  background: var(--card);
+  color: var(--card-foreground, var(--foreground));
+}
+
+.pg-card-blocked {
+  border-color: color-mix(in srgb, var(--destructive) 45%, var(--border));
+  background: color-mix(in srgb, var(--card) 94%, var(--destructive) 6%);
+}
+
+.pg-card-warned {
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
+  background: color-mix(in srgb, var(--card) 95%, var(--warning) 5%);
+}
+
+.pg-card-running {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  background: color-mix(in srgb, var(--card) 95%, var(--info) 5%);
+}
+
+.pg-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.pg-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+}
+
+.pg-diff-add {
+  color: var(--success-foreground, var(--success));
+  font-weight: 500;
+}
+
+.pg-diff-del {
+  color: var(--destructive-foreground, var(--destructive));
+  font-weight: 500;
+}
+
+.pg-summary-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.pg-muted-text {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* Status dots and tone accents (no continuous repaint animations) */
+.pg-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--muted-foreground);
+}
+
+.pg-dot-success {
+  background: var(--success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+.pg-dot-danger {
+  background: var(--destructive);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--destructive) 22%, transparent);
+}
+
+.pg-dot-warning {
+  background: var(--warning);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+.pg-dot-info {
+  background: var(--info);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--info) 22%, transparent);
+}
+
+/* Findings list */
+.pg-findings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-finding {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--muted) 70%, var(--card));
+}
+
+.pg-finding-critical {
+  border-left-color: var(--destructive);
+}
+
+.pg-finding-warning {
+  border-left-color: var(--warning);
+}
+
+.pg-finding-info {
+  border-left-color: var(--info);
+}
+
+.pg-finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-finding-file {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  word-break: break-all;
+}
+
+.pg-finding-msg {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.pg-finding-suggestion {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+
+/* Reviewer agent box inside a review run card */
+.pg-agent-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--info) 28%, var(--border));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--info) 6%, var(--card));
+}
+
+.pg-agent-excerpt {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Sidebar scoped card */
+.pg-sidebar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 8px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-top: 2px solid color-mix(in srgb, var(--primary) 72%, var(--border));
+  border-radius: var(--control-radius, 8px);
+  background: color-mix(in srgb, var(--card) 94%, var(--primary) 6%);
+}
+
+.pg-sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.pg-sidebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Chat header status pill */
+.pg-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.pg-header-pill:hover {
+  background: var(--accent);
+}
+
+.pg-header-pill-danger {
+  border-color: color-mix(in srgb, var(--destructive) 45%, var(--border));
+  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
+  color: var(--destructive-foreground, var(--destructive));
+}
+
+.pg-header-pill-warning {
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
+  background: color-mix(in srgb, var(--warning) 10%, var(--card));
+  color: var(--warning-foreground, var(--warning));
+}
+
+.pg-header-pill-info {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  background: color-mix(in srgb, var(--info) 10%, var(--card));
+  color: var(--info-foreground, var(--info));
+}
+
+.pg-header-pill-success {
+  border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+}
+
+/* Chat composer banner */
+.pg-composer-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--control-radius, 8px);
+  background: var(--card);
+}
+
+.pg-composer-banner-danger {
+  border-color: color-mix(in srgb, var(--destructive) 40%, var(--border));
+  border-left-color: var(--destructive);
+  background: color-mix(in srgb, var(--card) 92%, var(--destructive) 8%);
+}
+
+.pg-composer-banner-info {
+  border-color: color-mix(in srgb, var(--info) 40%, var(--border));
+  border-left-color: var(--info);
+  background: color-mix(in srgb, var(--card) 93%, var(--info) 7%);
+}
+
+/* Custom MCP tool verdict card in timeline */
+.pg-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius, 8px);
+  background: var(--card);
+}
+
+.pg-tool-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Dashboard KPI grid and filter bar */
+.pg-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.pg-kpi-label {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.pg-kpi-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.pg-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-hook-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius, 8px);
+  background: var(--card);
+}
+
+.pg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--control-radius, 8px);
+  color: var(--muted-foreground);
+}
+
+/* Scoped visual accent on chat header plugin slot when Push Gate is active */
+[data-slot="plugin-chat-header-widgets"] .pg-header-pill {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent);
+}

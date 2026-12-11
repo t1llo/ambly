@@ -51,6 +51,7 @@ import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
   AuthFilesystemReadScope,
+  isPluginActiveForProject,
   type DesktopWslState,
   type EnvironmentId,
   type FilesystemBrowseResult,
@@ -60,6 +61,7 @@ import {
   resolveEnvironmentMachineKind,
   type ScopedProjectRef,
 } from "@t3tools/contracts";
+import { parseKeybindingShortcut } from "@t3tools/shared/keybindings";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
@@ -83,6 +85,8 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
+  PuzzleIcon,
+  RefreshCwIcon,
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
@@ -93,6 +97,7 @@ import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload"
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
 import {
+  createElement,
   useDeferredValue,
   useEffect,
   useId,
@@ -287,8 +292,25 @@ import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
-import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "./ui/command";
+import { reloadPluginCommand, runPluginActionCommand } from "../state/plugins";
+import { getPluginIcon } from "../plugins/pluginHostBridge";
+import type { PluginUiContext } from "../plugins/pluginTypes";
+import {
+  isRegistrationActiveForContext,
+  pluginRecordKey,
+  usePluginUiRegistry,
+} from "../plugins/pluginUiRegistry";
+import {
+  formatShortcutLabel,
+  resolveShortcutCommand,
+  threadJumpIndexFromCommand,
+} from "../keybindings";
+import {
+  CommandDialog,
+  CommandDialogPopup,
+  CommandFooterAction,
+  CommandShortcut,
+} from "./ui/command";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { suggestAppAccessForRemote } from "./sourceControlAppAccessToast";
@@ -341,6 +363,24 @@ function openIntentView(
 }
 
 const NEW_THREAD_NO_PROJECT_VALUE = "new-thread-in:no-project";
+
+function safeEvaluatePluginWhen(
+  when: ((ctx: PluginUiContext) => boolean) | undefined,
+  ctx: PluginUiContext,
+): boolean {
+  if (!when) return true;
+  try {
+    return when(ctx);
+  } catch {
+    return false;
+  }
+}
+
+function formatPluginShortcutLabel(shortcut: string | undefined): string | null {
+  if (!shortcut) return null;
+  const parsed = parseKeybindingShortcut(shortcut);
+  return parsed ? formatShortcutLabel(parsed) : shortcut;
+}
 
 export function CommandPalette({ children }: { children: ReactNode }) {
   useCommandPaletteMount();
@@ -547,6 +587,14 @@ function OpenCommandPaletteDialog(props: {
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
+  const reloadPlugins = useAtomCommand(reloadPluginCommand, {
+    reportFailure: false,
+  });
+  const runPluginAction = useAtomCommand(runPluginActionCommand, {
+    reportFailure: false,
+  });
+  const pluginCommands = usePluginUiRegistry((state) => state.commands);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
@@ -878,6 +926,21 @@ function OpenCommandPaletteDialog(props: {
   const currentProjectEnvironmentId =
     activeThread?.environmentId ?? activeDraftThread?.environmentId ?? null;
   const currentProjectId = activeThread?.projectId ?? activeDraftThread?.projectId ?? null;
+  const activePluginEnvironmentId = currentProjectEnvironmentId ?? primaryEnvironmentId;
+  const activePluginProjectId = currentProjectId;
+  const activePluginThreadId = activeThread?.id ?? activeDraftThread?.threadId ?? null;
+  const activePluginEnvironment = environments.find(
+    (environment) => environment.environmentId === activePluginEnvironmentId,
+  );
+  const supportsPlugins =
+    activePluginEnvironment?.serverConfig?.environment.capabilities.plugins === true;
+  const canReloadPlugins =
+    useAtomValue(reloadPluginCommand.permissionAtom(activePluginEnvironmentId)) &&
+    activePluginEnvironmentId !== null &&
+    supportsPlugins;
+  const canRunPluginActions = useAtomValue(
+    runPluginActionCommand.permissionAtom(activePluginEnvironmentId),
+  );
   const scratchTargetEnvironmentId = scratchEnvironmentId(currentProjectEnvironmentId);
   const supportsTriage = (environmentId: EnvironmentId | null) =>
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
@@ -1974,6 +2037,126 @@ function OpenCommandPaletteDialog(props: {
       await navigate({ to: "/settings" });
     },
   });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:manage-plugins",
+    searchTerms: ["plugins", "plugin", "extensions", "addons", "manage", "settings", "install"],
+    title: gt`Manage plugins`,
+    icon: <PuzzleIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ href: "/settings/plugins" });
+    },
+  });
+
+  if (canReloadPlugins && activePluginEnvironmentId !== null) {
+    const targetEnvironmentId = activePluginEnvironmentId;
+    actionItems.push({
+      kind: "action",
+      value: "action:reload-plugins",
+      searchTerms: ["plugins", "plugin", "reload", "refresh", "extensions", "restart"],
+      title: gt`Reload plugins`,
+      icon: <RefreshCwIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        const result = await reloadPlugins({
+          environmentId: targetEnvironmentId,
+          input: {},
+        });
+        if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+        toastManager.add({
+          type: "success",
+          title: gt`Plugins reloaded`,
+        });
+      },
+    });
+  }
+
+  for (const command of pluginCommands) {
+    if (
+      !isRegistrationActiveForContext(
+        command,
+        pluginRecords,
+        activePluginEnvironmentId,
+        activePluginProjectId,
+      )
+    ) {
+      continue;
+    }
+    const ctx: PluginUiContext = {
+      environmentId: command.environmentId,
+      projectId: activePluginProjectId,
+      threadId: activePluginThreadId,
+    };
+    if (!safeEvaluatePluginWhen(command.when, ctx)) continue;
+    const record = pluginRecords[pluginRecordKey(command.environmentId, command.pluginId)];
+    const description = command.subtitle ?? command.category ?? record?.manifest.name;
+    const shortcutLabel = formatPluginShortcutLabel(command.shortcut);
+    actionItems.push({
+      kind: "action",
+      value: `plugin-command:${command.environmentId}:${command.pluginId}:${command.id}`,
+      searchTerms: [
+        ...(command.keywords ?? []),
+        ...(command.category ? [command.category] : []),
+        ...(command.subtitle ? [command.subtitle] : []),
+        ...(record ? [record.manifest.name, record.id] : [command.pluginId]),
+        "plugin",
+      ],
+      title: command.title,
+      ...(description ? { description } : {}),
+      icon: createElement(getPluginIcon(command.icon), { className: ITEM_ICON_CLASS }),
+      ...(shortcutLabel
+        ? { titleTrailingContent: <CommandShortcut>{shortcutLabel}</CommandShortcut> }
+        : {}),
+      run: async () => {
+        await command.run(ctx);
+      },
+    });
+  }
+
+  if (canRunPluginActions) {
+    for (const record of Object.values(pluginRecords)) {
+      if (
+        activePluginEnvironmentId !== null &&
+        record.environmentId !== activePluginEnvironmentId
+      ) {
+        continue;
+      }
+      if (!record.enabled || !isPluginActiveForProject(record, activePluginProjectId)) {
+        continue;
+      }
+      for (const action of record.declarativeActions) {
+        if (action.target === "project" && activePluginProjectId === null) continue;
+        if (action.target === "thread" && activePluginThreadId === null) continue;
+        actionItems.push({
+          kind: "action",
+          value: `plugin-action:${record.environmentId}:${record.id}:${action.id}`,
+          searchTerms: [
+            record.manifest.name,
+            record.id,
+            action.id,
+            ...(action.description ? [action.description] : []),
+            "plugin",
+            "action",
+          ],
+          title: action.label,
+          description: action.description ?? record.manifest.name,
+          icon: createElement(getPluginIcon(action.icon), { className: ITEM_ICON_CLASS }),
+          run: async () => {
+            const result = await runPluginAction({
+              environmentId: record.environmentId,
+              input: {
+                pluginId: record.id,
+                actionId: action.id,
+                ...(activePluginProjectId !== null ? { projectId: activePluginProjectId } : {}),
+                ...(activePluginThreadId !== null ? { threadId: activePluginThreadId } : {}),
+              },
+            });
+            if (result._tag === "Failure") throw squashAtomCommandFailure(result);
+          },
+        });
+      }
+    }
+  }
 
   // Every group, so an archived project's thread still opens its own settings.
   const currentProjectGroup =

@@ -1,9 +1,11 @@
+import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as LogLevel from "effect/LogLevel";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import type * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
@@ -45,6 +47,9 @@ export interface ServerDerivedPaths {
   readonly worktreesDir: string;
   /** Where workflow definition files live. In the home itself: they are the user's own code. */
   readonly workflowsDir: string;
+  /** Where installed plugin packages live. In the home itself: they are the user's own code. */
+  readonly pluginsDir: string;
+  readonly pluginsStateDir: string;
   readonly worktreeCheckoutCacheDir: string;
   readonly attachmentsDir: string;
   readonly browserArtifactsDir: string;
@@ -142,12 +147,14 @@ export const otlpResource = (
 
 export const layer = (config: ServerConfig["Service"]) => Layer.succeed(ServerConfig, make(config));
 
+const pluginsDirOverride = Config.String("T3CODE_PLUGINS").pipe(Config.option);
+
 export const deriveServerPaths = Effect.fn(function* (
   baseDir: ServerConfig["Service"]["baseDir"],
   devUrl: ServerConfig["Service"]["devUrl"],
   options: DeriveServerPathsOptions = {},
 ): Effect.fn.Return<ServerDerivedPaths, never, Path.Path> {
-  const { join } = yield* Path.Path;
+  const { join, resolve } = yield* Path.Path;
   const stateDir = join(
     baseDir,
     devUrl !== undefined && !options.baseDirIsExplicit ? "dev" : "userdata",
@@ -157,6 +164,14 @@ export const deriveServerPaths = Effect.fn(function* (
   const logsDir = join(stateDir, "logs");
   const providerLogsDir = join(logsDir, "provider");
   const providerStatusCacheDir = join(baseDir, "caches");
+  const pluginsOverride = yield* pluginsDirOverride.pipe(
+    Effect.orElseSucceed(() => Option.none<string>()),
+  );
+  const trimmedPluginsOverride = Option.getOrUndefined(pluginsOverride)?.trim();
+  const pluginsDir =
+    trimmedPluginsOverride !== undefined && trimmedPluginsOverride.length > 0
+      ? resolve(trimmedPluginsOverride)
+      : join(baseDir, "plugins");
   return {
     stateDir,
     dbPath,
@@ -166,6 +181,8 @@ export const deriveServerPaths = Effect.fn(function* (
     providerStatusCacheDir,
     worktreesDir: join(baseDir, "worktrees"),
     workflowsDir: join(baseDir, "workflows"),
+    pluginsDir,
+    pluginsStateDir: join(stateDir, "plugins"),
     worktreeCheckoutCacheDir: join(providerStatusCacheDir, "worktree-checkouts"),
     attachmentsDir,
     browserArtifactsDir: join(stateDir, "browser-artifacts"),

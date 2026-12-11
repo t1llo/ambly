@@ -101,6 +101,7 @@ import { isNonRepositoryGitStderr } from "../vcs/GitVcsDriverCore.ts";
 import * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
+import * as PluginPushGate from "../plugins/PluginPushGate.ts";
 import type { ChangeRequest } from "@t3tools/contracts";
 
 export interface GitActionProgressReporter {
@@ -931,6 +932,8 @@ export const make = Effect.gen(function* () {
   const pullRequests = yield* PullRequestService.PullRequestService;
   const threads = yield* ProjectionStore.ProjectionStoreV2;
   const projects = yield* ProjectStore.ProjectStoreV2;
+  const pluginPushGate = yield* Effect.serviceOption(PluginPushGate.PluginPushGate);
+  const runFork = Effect.runForkWith(yield* Effect.context<never>());
   const projectSettingsFor = Effect.fnUntraced(function* (input: {
     readonly cwd: string;
     readonly threadId?: ThreadId | undefined;
@@ -1037,7 +1040,56 @@ export const make = Effect.gen(function* () {
     cwd: string,
     branch: string | null,
     expectedBranch?: string,
+    gateOptions?: {
+      readonly projectId?: ProjectId | null | undefined;
+      readonly initiator?: PluginPushGate.PushGateContext["initiator"] | undefined;
+      readonly threadId?: ThreadId | undefined;
+      readonly emitProgress?: ((message: string) => void) | undefined;
+    },
   ) {
+    if (Option.isSome(pluginPushGate)) {
+      const outcome = yield* pluginPushGate.value.evaluate({
+        projectId: gateOptions?.projectId ?? null,
+        cwd,
+        branch,
+        remote: null,
+        refs: [],
+        initiator: gateOptions?.initiator ?? "ui",
+        ...(gateOptions?.threadId === undefined ? {} : { threadId: gateOptions.threadId }),
+        emitProgress: gateOptions?.emitProgress ?? (() => {}),
+      });
+      if (!outcome.allowed) {
+        const blockingEntries = outcome.results.filter(
+          (entry) => entry.result.decision === "block",
+        );
+        const primary = blockingEntries[0] ?? outcome.results[0];
+        const parts: Array<string> = [];
+        if (primary !== undefined) {
+          parts.push(
+            `Push blocked by plugin "${primary.pluginId}" (${primary.gateId}): ${primary.result.summary}`,
+          );
+          if (primary.result.details) {
+            parts.push(primary.result.details);
+          }
+          for (const finding of primary.result.findings ?? []) {
+            const location = finding.file
+              ? ` (${finding.file}${finding.line === undefined ? "" : `:${finding.line}`})`
+              : "";
+            parts.push(`[${finding.severity}]${location} ${finding.message}`);
+          }
+        } else {
+          parts.push(
+            `Push blocked by plugin${outcome.blockingPluginId ? ` "${outcome.blockingPluginId}"` : ""}.`,
+          );
+        }
+        return yield* new GitCommandError({
+          operation: "pushCurrentBranch",
+          command: "git push",
+          cwd,
+          detail: parts.join("\n"),
+        });
+      }
+    }
     const result = yield* gitCore.pushCurrentBranch(cwd, branch, { expectedBranch });
     if (result.status === "pushed" && result.branch) {
       yield* shareBranchBase(cwd, result.branch);
@@ -3397,7 +3449,10 @@ export const make = Effect.gen(function* () {
       yield* requireApprovedPushHooks(input.cwd, status.branch);
     }
     const push = needsPush
-      ? yield* pushCurrentBranch(input.cwd, status.branch, input.headBranch).pipe(
+      ? yield* pushCurrentBranch(input.cwd, status.branch, input.headBranch, {
+          projectId: input.projectId,
+          initiator: "mcp",
+        }).pipe(
           Effect.mapError(
             (cause) =>
               pushHooksUnapproved(status.branch ?? "HEAD", cause) ??
@@ -4810,6 +4865,23 @@ export const make = Effect.gen(function* () {
                     currentBranch,
                     // The request is opened for the pushed branch, so push it by name.
                     stepBranch ?? (wantsPr ? (currentBranch ?? undefined) : undefined),
+                    {
+                      projectId: textGenerationSettings.projectId,
+                      initiator: "ui",
+                      ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
+                      emitProgress: (message) => {
+                        const sanitized = sanitizeProgressText(message);
+                        if (!sanitized) return;
+                        void runFork(
+                          progress.emit({
+                            kind: "hook_output",
+                            hookName: "plugin-push-gate",
+                            stream: "stdout",
+                            text: sanitized,
+                          }),
+                        );
+                      },
+                    },
                   ),
                 ),
               )

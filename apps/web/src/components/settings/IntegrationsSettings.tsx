@@ -63,6 +63,7 @@ import {
   deviceHubReadiness,
 } from "~/components/device/DeviceSetup";
 import { isElectron } from "../../env";
+import { PluginBrowserSettingsSections } from "../../plugins/PluginSlots";
 import { HeliumExtensionSettings } from "./HeliumExtensionSettings";
 
 import { Badge } from "../ui/badge";
@@ -1676,6 +1677,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
 export function BrowserSettingsPanel() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
+  const { environment, target } = useSettingsScope();
   const desktopOnly = !isElectron;
   const desktopOnlyMessage = desktopOnly ? gt`Only available in the desktop app.` : undefined;
 
@@ -1713,6 +1715,10 @@ export function BrowserSettingsPanel() {
           <BrowserRecordingInputSettings disabled={desktopOnly} />
         </SettingsUnavailableGroup>
       </SettingsSection>
+      <PluginBrowserSettingsSections
+        environmentId={target?.environmentId ?? environment?.environmentId ?? null}
+        projectId={target?.projectId ?? null}
+      />
     </SettingsPageContainer>
   );
 }
