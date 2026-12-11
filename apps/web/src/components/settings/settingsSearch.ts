@@ -2,7 +2,9 @@ import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
 import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, PluginId } from "@t3tools/contracts";
+import type { PluginSettingsPageReg, ScopedPluginRecord } from "../../plugins/pluginTypes";
+import { pluginRecordKey } from "../../plugins/pluginUiRegistry";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
   sourceControlClients,
@@ -31,6 +33,7 @@ export type SettingsPath =
   | "/settings/tools"
   | "/settings/threads"
   | "/settings/browser"
+  | "/settings/plugins"
   | "/settings/devices"
   | "/settings/scheduled-tasks"
   | "/settings/source-control"
@@ -79,6 +82,8 @@ export interface SettingsSearchItem {
   readonly textGeneratorsOnly?: boolean;
   readonly secondary?: boolean;
   readonly requiresThreadAutoSettlement?: boolean;
+  readonly pluginId?: PluginId;
+  readonly pluginPageSlug?: string;
 }
 
 export interface SettingsSearchAvailability {
@@ -112,6 +117,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/providers": msg("Providers"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
+  "/settings/plugins": msg("Plugins"),
   "/settings/devices": msg("Devices"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
   "/settings/tools": msg("Tools"),
@@ -162,6 +168,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/tools",
       "/settings/threads",
       "/settings/browser",
+      "/settings/plugins",
       "/settings/devices",
       "/settings/scheduled-tasks",
     ],
@@ -1631,6 +1638,30 @@ const SETTINGS_SEARCH_ITEMS = [
     secretProvidersOnly: true,
   },
   {
+    id: "plugins",
+    title: msg("Plugins"),
+    to: "/settings/plugins",
+    searchTerms: [
+      msg("extensions addons install git local directory symlink push gate mcp custom ui hooks"),
+    ],
+  },
+  {
+    id: "plugins-install",
+    title: msg("Install plugin"),
+    to: "/settings/plugins",
+    targetId: "plugins-install",
+    searchTerms: [
+      msg("add extension local directory symlink dev git repository url branch subdirectory"),
+    ],
+  },
+  {
+    id: "plugins-builtins",
+    title: msg("Built-in example plugins"),
+    to: "/settings/plugins",
+    targetId: "plugins-builtins",
+    searchTerms: [msg("bundled starter examples push gate template install")],
+  },
+  {
     id: "archive",
     title: msg("Archived threads"),
     to: "/settings/archived",
@@ -1655,6 +1686,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/providers": null,
   "/settings/threads": null,
   "/settings/browser": null,
+  "/settings/plugins": null,
   "/settings/devices": null,
   "/settings/source-control": "environment-defaults",
   "/settings/worktrees": "project-defaults",
@@ -1893,4 +1925,35 @@ export function revealSettingsSearchTarget(targetId: string): void {
   if (isAdvancedTypographyTarget(targetId)) {
     writeLocalStorageValue(TYPOGRAPHY_ADVANCED_STORAGE_KEY, true, false, Schema.Boolean);
   }
+}
+
+export function buildPluginSettingsSearchItems(
+  settingsPages: ReadonlyArray<PluginSettingsPageReg>,
+  pluginRecords: Readonly<Record<string, ScopedPluginRecord>>,
+): ReadonlyArray<SettingsSearchItem> {
+  const seen = new Set<string>();
+  const items: Array<SettingsSearchItem> = [];
+  for (const page of settingsPages) {
+    const key = pluginRecordKey(page.environmentId, page.pluginId);
+    const record = Object.hasOwn(pluginRecords, key) ? pluginRecords[key] : undefined;
+    if (!record || !record.enabled) continue;
+    const dedupeKey = `${page.pluginId}:${page.slug}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    items.push({
+      id: `plugin-page:${page.pluginId}:${page.slug}`,
+      title: page.title,
+      to: "/settings/plugins",
+      pluginId: page.pluginId,
+      pluginPageSlug: page.slug,
+      searchTerms: [
+        record.manifest.name,
+        page.pluginId,
+        page.slug,
+        ...(page.description ? [page.description] : []),
+        ...(record.manifest.description ? [record.manifest.description] : []),
+      ],
+    });
+  }
+  return items;
 }

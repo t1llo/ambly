@@ -133,7 +133,14 @@ import { buildDraftThreadRouteParams, buildThreadRouteParams } from "../../threa
 import { ComposerStashBadge } from "./ComposerStashBadge";
 import { ComposerStashMenu } from "./ComposerStashMenu";
 import { useComposerTriggerState } from "./useComposerTriggerState";
-import { useComposerMenuItems } from "./useComposerMenuItems";
+import {
+  executePluginSlashCommand,
+  findActivePluginSlashCommandByInput,
+  findPluginSlashCommandForMenuItem,
+  useComposerMenuItems,
+} from "./useComposerMenuItems";
+import { PluginChatBanners, PluginComposerActions } from "../../plugins/PluginSlots";
+import type { PluginSlashCommandContext } from "../../plugins/pluginTypes";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
   type QueuedAttachmentContextBinding,
@@ -583,6 +590,49 @@ export interface ChatComposerProps {
 
 const NO_PROVIDER_SKILLS: ServerProvider["skills"] = [];
 const NO_PROVIDER_SLASH_COMMANDS: ServerProvider["slashCommands"] = [];
+
+function createPluginSlashCommandIo(
+  promptRef: React.RefObject<string>,
+  applyPromptReplacement: (
+    rangeStart: number,
+    rangeEnd: number,
+    replacement: string,
+    options?: {
+      expectedText?: string;
+      focusEditorAfterReplace?: boolean;
+    },
+  ) => boolean,
+  submitComposerRef: React.RefObject<
+    (
+      dispatchMode?: ComposerDispatchMode,
+      submissionIntent?: ComposerSubmissionIntent,
+      options?: { readonly afterDictation?: boolean; readonly bypassPluginSlashCommand?: boolean },
+    ) => void
+  >,
+): Pick<PluginSlashCommandContext, "insertText" | "sendMessage"> {
+  return {
+    insertText: (text: string) => {
+      if (text.length === 0) return;
+      const currentValue = promptRef.current;
+      const needsSpace =
+        currentValue.length > 0 && !currentValue.endsWith("\n") && !currentValue.endsWith(" ");
+      const nextValue = needsSpace ? `${currentValue} ${text}` : `${currentValue}${text}`;
+      applyPromptReplacement(0, currentValue.length, nextValue, {
+        expectedText: currentValue,
+      });
+    },
+    sendMessage: async (text: string) => {
+      const trimmed = text.trim();
+      if (trimmed.length === 0) return;
+      const currentValue = promptRef.current;
+      applyPromptReplacement(0, currentValue.length, trimmed, {
+        expectedText: currentValue,
+        focusEditorAfterReplace: false,
+      });
+      submitComposerRef.current(undefined, undefined, { bypassPluginSlashCommand: true });
+    },
+  };
+}
 
 // Component-local cursor clamp cache: avoids re-tokenizing unchanged prompts on caret moves
 // and reuses already-bounded selections emitted by the Tiptap editor on edits.
@@ -1333,6 +1383,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     linkedEnvironments,
     gitCwd,
     activeThreadId,
+    activeProjectId,
     pullRequestProjectId,
     pullRequestRepository,
     threadPullRequests,
@@ -2076,6 +2127,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return true;
   };
   const applyPromptReplacementStable = useStableCallback(applyPromptReplacement);
+  const submitComposerRef = useRef<
+    (
+      dispatchMode?: ComposerDispatchMode,
+      submissionIntent?: ComposerSubmissionIntent,
+      options?: { readonly afterDictation?: boolean; readonly bypassPluginSlashCommand?: boolean },
+    ) => void
+  >(() => {});
 
   const readComposerSnapshot = (): {
     value: string;
@@ -2270,6 +2328,31 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "provider-slash-command") {
+      const pluginSlashCommand = findPluginSlashCommandForMenuItem(item.id);
+      if (pluginSlashCommand !== null) {
+        const rawInput = snapshot.value;
+        const args = snapshot.value.slice(trigger.rangeEnd).trim();
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          const io = createPluginSlashCommandIo(
+            promptRef,
+            applyPromptReplacementStable,
+            submitComposerRef,
+          );
+          void executePluginSlashCommand(pluginSlashCommand, {
+            environmentId: pluginSlashCommand.environmentId,
+            projectId: activeProjectId,
+            threadId: activeThreadId,
+            args,
+            rawInput,
+            ...io,
+          });
+        }
+        return;
+      }
       if (item.command.name === USAGE_LIMITS_COMMAND.name && onUsageLimitsCommand) {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2444,19 +2527,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return hasMessageToSend;
   };
 
-  const submitComposerRef = useRef<
-    (
-      dispatchMode?: ComposerDispatchMode,
-      submissionIntent?: ComposerSubmissionIntent,
-      options?: { readonly afterDictation?: boolean },
-    ) => void
-  >(() => {});
   const submitComposer = (
     event?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
     submissionIntent?: ComposerSubmissionIntent,
     options?: {
       readonly afterDictation?: boolean;
+      readonly bypassPluginSlashCommand?: boolean;
       readonly fromShortcut?: boolean;
       readonly ctrlEnter?: boolean;
     },
@@ -2578,6 +2655,43 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (isSendBusy || environmentUnavailable !== null) return false;
       onResume();
       return true;
+    }
+    if (
+      !options?.bypassPluginSlashCommand &&
+      !activePendingProgress &&
+      !isEditingQueuedMessage &&
+      promptRef.current.trimStart().startsWith("/")
+    ) {
+      const matchedPluginCommand = findActivePluginSlashCommandByInput({
+        environmentId,
+        projectId: activeProjectId,
+        threadId: activeThreadId,
+        rawInput: promptRef.current,
+      });
+      if (matchedPluginCommand !== null) {
+        event?.preventDefault();
+        const rawInput = promptRef.current;
+        const applied = applyPromptReplacement(0, rawInput.length, "", {
+          expectedText: rawInput,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          const io = createPluginSlashCommandIo(
+            promptRef,
+            applyPromptReplacementStable,
+            submitComposerRef,
+          );
+          void executePluginSlashCommand(matchedPluginCommand.command, {
+            environmentId: matchedPluginCommand.command.environmentId,
+            projectId: activeProjectId,
+            threadId: activeThreadId,
+            args: matchedPluginCommand.args,
+            rawInput,
+            ...io,
+          });
+        }
+        return true;
+      }
     }
     const submission = submitComposerDraft({
       prompt: promptRef.current,
@@ -4237,6 +4351,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       data-chat-composer-form="true"
       {...threadContextDropTargetProps()}
     >
+      <PluginChatBanners
+        placement="composer"
+        environmentId={environmentId}
+        projectId={activeProjectId}
+        threadId={activeThreadId}
+        className="mb-2"
+      />
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
@@ -4615,6 +4736,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               >
                 {composerAttachButton && !dictationTakesFooter ? (
                   <div className="me-2">{composerAttachButton}</div>
+                ) : null}
+                {!dictationTakesFooter ? (
+                  <PluginComposerActions
+                    environmentId={environmentId}
+                    projectId={activeProjectId}
+                    threadId={activeThreadId}
+                    className="me-1 shrink-0"
+                  />
                 ) : null}
                 <div
                   data-chat-composer-actions="right"

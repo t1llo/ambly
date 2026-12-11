@@ -6,7 +6,7 @@ import {
   preloadThreadPullRequestsPanel,
 } from "./chat/rightPanelSurfacePreload";
 import { m, type MessageResolver } from "../i18n/messages";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { parseScopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   threadRuntimeIsActive,
   type EnvironmentThreadShell,
@@ -67,6 +67,7 @@ import {
   WorkflowIcon,
 } from "lucide-react";
 import {
+  createElement,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactElement,
@@ -81,10 +82,18 @@ import {
   useState,
 } from "react";
 
+import { useComposerDraftStore } from "~/composerDraftStore";
 import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
-import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
+import {
+  isPreviewFileSurface,
+  type RightPanelSurface,
+  useRightPanelStore,
+} from "~/rightPanelStore";
+import { getPluginIcon } from "~/plugins/pluginHostBridge";
+import type { PluginRightPanelSurfaceReg, PluginUiContext } from "~/plugins/pluginTypes";
+import { isRegistrationActiveForContext, usePluginUiRegistry } from "~/plugins/pluginUiRegistry";
 import { cn } from "~/lib/utils";
 import { trackUsage } from "~/lib/featureUsage";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
@@ -99,6 +108,7 @@ import {
   Menu,
   MenuItem,
   MenuPopup,
+  MenuSeparator,
   MenuShortcut,
   MenuSub,
   MenuSubPopup,
@@ -152,6 +162,8 @@ export interface RightPanelTabsProps {
   selectionScope?: string | null;
   surfaces: readonly RightPanelSurface[];
   environmentId: EnvironmentId | null;
+  projectId?: ProjectId | null;
+  threadId?: ThreadId | null;
   activeSurfaceId: string | null;
   pendingSurfaceIds: ReadonlySet<string>;
   previewSessions: Readonly<Record<string, PreviewSessionSnapshot>>;
@@ -185,6 +197,7 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  onAddPluginSurface?: ((surface: PluginRightPanelSurfaceReg) => void) | undefined;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -265,6 +278,30 @@ type TabContextMenuAction =
 
 const TAB_SCROLL_EDGE_TOLERANCE = 1;
 const TAB_DRAG_MODIFIERS = [restrictToHorizontalAxis, restrictToFirstScrollableAncestor];
+const EMPTY_PLUGIN_SURFACES: ReadonlyArray<PluginRightPanelSurfaceReg> = [];
+
+function safeEvaluatePluginWhen(
+  when: ((ctx: PluginUiContext) => boolean) | undefined,
+  ctx: PluginUiContext,
+): boolean {
+  if (!when) return true;
+  try {
+    return when(ctx);
+  } catch {
+    return false;
+  }
+}
+
+function PluginSurfaceGlyph({
+  name,
+  className,
+}: {
+  readonly name: string | undefined;
+  readonly className?: string;
+}) {
+  const Icon = getPluginIcon(name);
+  return createElement(Icon, { "aria-hidden": true, className });
+}
 
 function tabScrollViewport(root: HTMLDivElement | null): HTMLDivElement | null {
   return root?.querySelector<HTMLDivElement>('[data-slot="scroll-area-viewport"]') ?? null;
@@ -317,7 +354,10 @@ export function surfaceShortcutActionForKey<
   if (event.metaKey || event.ctrlKey || event.altKey) return null;
   const key = surfaceShortcutKey(event);
   return (
-    actions.find((action) => action.available && action.shortcut.toLowerCase() === key) ?? null
+    actions.find(
+      (action) =>
+        action.available && action.shortcut.length > 0 && action.shortcut.toLowerCase() === key,
+    ) ?? null
   );
 }
 
@@ -373,6 +413,8 @@ function RightPanelEmptyState(props: {
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  pluginSurfaces: ReadonlyArray<PluginRightPanelSurfaceReg>;
+  onAddPluginSurface: (surface: PluginRightPanelSurfaceReg) => void;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -471,8 +513,17 @@ function RightPanelEmptyState(props: {
   type SurfaceAction = (typeof actions)[number];
 
   const availableActions = actions.filter((action) => action.available);
+  const pluginLaunchers = props.pluginSurfaces.map((surface) => ({
+    key: `${surface.environmentId}:${surface.pluginId}:${surface.surfaceId}`,
+    surface,
+    onClick: () => {
+      trackUsage("ui:right-panel:plugin");
+      props.onAddPluginSurface(surface);
+    },
+  }));
+  const totalAvailableCount = availableActions.length + pluginLaunchers.length;
   const highlightIndex =
-    availableActions.length === 0 ? -1 : Math.min(highlight, availableActions.length - 1);
+    totalAvailableCount === 0 ? -1 : Math.min(highlight, totalAvailableCount - 1);
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (!props.open) return;
@@ -494,27 +545,35 @@ function RightPanelEmptyState(props: {
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (availableActions.length === 0) return;
+    if (totalAvailableCount === 0) return;
     if (event.key === "ArrowDown" || event.key === "ArrowRight") {
       event.preventDefault();
-      setHighlight((highlightIndex + 1) % availableActions.length);
+      setHighlight((highlightIndex + 1) % totalAvailableCount);
       return;
     }
     if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
       event.preventDefault();
       setHighlight(
         highlightIndex === -1
-          ? availableActions.length - 1
-          : (highlightIndex - 1 + availableActions.length) % availableActions.length,
+          ? totalAvailableCount - 1
+          : (highlightIndex - 1 + totalAvailableCount) % totalAvailableCount,
       );
       return;
     }
     if (event.key === "Enter") {
       if (event.target !== event.currentTarget) return;
+      if (highlightIndex < 0) return;
       const action = availableActions[highlightIndex];
-      if (!action) return;
-      event.preventDefault();
-      action.onClick();
+      if (action) {
+        event.preventDefault();
+        action.onClick();
+        return;
+      }
+      const pluginLauncher = pluginLaunchers[highlightIndex - availableActions.length];
+      if (pluginLauncher) {
+        event.preventDefault();
+        pluginLauncher.onClick();
+      }
     }
   };
 
@@ -630,6 +689,37 @@ function RightPanelEmptyState(props: {
               />
             ),
           )}
+          {pluginLaunchers.length > 0 ? (
+            <div className="mt-2 flex flex-col gap-0.5 border-t border-border/60 pt-2">
+              {pluginLaunchers.map((launcher, index) => {
+                const entryIndex = availableActions.length + index;
+                return (
+                  <div
+                    key={launcher.key}
+                    className="group relative"
+                    onMouseEnter={() => setHighlight(entryIndex)}
+                    onMouseLeave={() =>
+                      setHighlight((current) => (current === entryIndex ? -1 : current))
+                    }
+                  >
+                    <button
+                      type="button"
+                      onClick={launcher.onClick}
+                      className={cn(
+                        "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
+                        highlightIndex === entryIndex && "bg-accent/60",
+                      )}
+                    >
+                      <span className="relative inline-flex shrink-0">
+                        <PluginSurfaceGlyph name={launcher.surface.icon} className="size-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{launcher.surface.title}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
@@ -641,6 +731,8 @@ function surfaceTitle(
   sessions: Readonly<Record<string, PreviewSessionSnapshot>>,
   terminalLabelsById: ReadonlyMap<string, string>,
   resolve: MessageResolver = m,
+  pluginSurfaces: ReadonlyArray<PluginRightPanelSurfaceReg> = EMPTY_PLUGIN_SURFACES,
+  environmentId: EnvironmentId | null = null,
 ): string {
   switch (surface.kind) {
     case "diff":
@@ -670,6 +762,15 @@ function surfaceTitle(
       return resolve(msg("Thread"));
     case "workflow-run":
       return surface.title;
+    case "plugin": {
+      const registered = pluginSurfaces.find(
+        (candidate) =>
+          candidate.pluginId === surface.pluginId &&
+          candidate.surfaceId === surface.surfaceId &&
+          (environmentId === null || candidate.environmentId === environmentId),
+      );
+      return registered?.title ?? surface.title ?? surface.surfaceId;
+    }
     case "linked-thread":
       return linkedThreadTitle(surface, resolve(msg`Thread on ${{ label: surface.label }}`));
     case "preview": {
@@ -768,6 +869,8 @@ function SurfaceIcon({
       return <MessagesSquare className="size-3 shrink-0" />;
     case "workflow-run":
       return <WorkflowIcon className="size-3 shrink-0" />;
+    case "plugin":
+      return <PluginSurfaceIcon surface={surface} environmentId={environmentId} />;
     case "device":
       return surface.target?.platform === "ios" ? (
         <AppleIcon className="size-3 shrink-0" />
@@ -777,6 +880,23 @@ function SurfaceIcon({
         <Smartphone className="size-3 shrink-0" />
       );
   }
+}
+
+function PluginSurfaceIcon({
+  surface,
+  environmentId,
+}: {
+  readonly surface: Extract<RightPanelSurface, { kind: "plugin" }>;
+  readonly environmentId: EnvironmentId | null;
+}) {
+  const rightPanelSurfaces = usePluginUiRegistry((state) => state.rightPanelSurfaces);
+  const registered = rightPanelSurfaces.find(
+    (candidate) =>
+      candidate.pluginId === surface.pluginId &&
+      candidate.surfaceId === surface.surfaceId &&
+      (environmentId === null || candidate.environmentId === environmentId),
+  );
+  return <PluginSurfaceGlyph name={registered?.icon} className="size-3 shrink-0" />;
 }
 
 const SIDE_CHAT_STATE_LABELS = {
@@ -1239,6 +1359,52 @@ function RightPanelTab(
 export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const gt = useGT();
   const messages = useMessages();
+  const scopedThreadRef = props.selectionScope ? parseScopedThreadKey(props.selectionScope) : null;
+  const threadShell = useQuietThreadShell(scopedThreadRef);
+  const draftSession = useComposerDraftStore((store) =>
+    scopedThreadRef && threadShell === null ? store.getDraftThreadByRef(scopedThreadRef) : null,
+  );
+  const pluginEnvironmentId = props.environmentId ?? scopedThreadRef?.environmentId ?? null;
+  const pluginThreadId = props.threadId ?? scopedThreadRef?.threadId ?? null;
+  const pluginProjectId =
+    props.projectId !== undefined
+      ? props.projectId
+      : (threadShell?.projectId ?? draftSession?.projectId ?? null);
+  const registeredPluginSurfaces = usePluginUiRegistry((state) => state.rightPanelSurfaces);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const canOpenPluginSurface = props.onAddPluginSurface !== undefined || scopedThreadRef !== null;
+  const availablePluginSurfaces = canOpenPluginSurface
+    ? registeredPluginSurfaces.filter((candidate) => {
+        if (candidate.showInTabMenu === false) return false;
+        if (
+          !isRegistrationActiveForContext(
+            candidate,
+            pluginRecords,
+            pluginEnvironmentId,
+            pluginProjectId,
+          )
+        ) {
+          return false;
+        }
+        return safeEvaluatePluginWhen(candidate.when, {
+          environmentId: candidate.environmentId,
+          projectId: pluginProjectId,
+          threadId: pluginThreadId,
+        });
+      })
+    : EMPTY_PLUGIN_SURFACES;
+  const openPluginRightPanelSurface = (surface: PluginRightPanelSurfaceReg) => {
+    if (props.onAddPluginSurface) {
+      props.onAddPluginSurface(surface);
+      return;
+    }
+    if (!scopedThreadRef) return;
+    useRightPanelStore.getState().openPluginSurface(scopedThreadRef, {
+      pluginId: surface.pluginId,
+      surfaceId: surface.surfaceId,
+      title: surface.title,
+    });
+  };
   const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
   const ownsDesktopTitleBar = isElectron && props.mode === "inline";
   const browserProfiles = useBrowserDefaults().profiles;
@@ -1391,7 +1557,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ]
       : []),
   ] as const;
-  const canAddSurface = addSurfaceActions.some((action) => action.available);
+  const canAddSurface =
+    addSurfaceActions.some((action) => action.available) || availablePluginSurfaces.length > 0;
 
   if ((props.open === false || !canAddSurface) && addSurfaceMenuOpen) setAddSurfaceMenuOpen(false);
 
@@ -1654,6 +1821,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                 props.previewSessions,
                 props.terminalLabelsById,
                 messages,
+                registeredPluginSurfaces,
+                pluginEnvironmentId,
               ),
             }}`
           : gt`Workspace panel`
@@ -1731,6 +1900,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         props.previewSessions,
                         props.terminalLabelsById,
                         messages,
+                        registeredPluginSurfaces,
+                        pluginEnvironmentId,
                       )}
                       audio={tabAudioState(
                         previewTabId ? (props.desktopByTabId[previewTabId] ?? null) : null,
@@ -1832,6 +2003,23 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                         </SurfaceMenuItem>
                       );
                     })}
+                    {availablePluginSurfaces.length > 0 ? (
+                      <>
+                        <MenuSeparator />
+                        {availablePluginSurfaces.map((pluginSurface) => (
+                          <MenuItem
+                            key={`${pluginSurface.environmentId}:${pluginSurface.pluginId}:${pluginSurface.surfaceId}`}
+                            onClick={() => {
+                              trackUsage("ui:right-panel:plugin");
+                              openPluginRightPanelSurface(pluginSurface);
+                            }}
+                          >
+                            <PluginSurfaceGlyph name={pluginSurface.icon} />
+                            <span className="min-w-0 truncate">{pluginSurface.title}</span>
+                          </MenuItem>
+                        ))}
+                      </>
+                    ) : null}
                   </MenuPopup>
                 </Menu>
               ) : null}
@@ -1911,6 +2099,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}
             onAddSideChat={props.onAddSideChat}
+            pluginSurfaces={availablePluginSurfaces}
+            onAddPluginSurface={openPluginRightPanelSurface}
             browserAvailable={props.browserAvailable}
             terminalAvailable={props.terminalAvailable}
             diffAvailable={props.diffAvailable}

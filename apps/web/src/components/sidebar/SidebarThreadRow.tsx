@@ -161,6 +161,7 @@ import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
+import { PluginThreadBadges } from "../../plugins/PluginSlots";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
@@ -1417,6 +1418,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const hostPressureIcon = (
     <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />
   );
+  const pluginBadges = props.preview ? null : (
+    <PluginThreadBadges
+      environmentId={thread.environmentId}
+      projectId={thread.projectId}
+      threadId={thread.id}
+      className="shrink-0"
+    />
+  );
 
   const environmentIcon = (
     <EnvironmentMachineIcon
@@ -1807,6 +1816,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
+            {pluginBadges}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
                 <T>Regenerating title</T>
@@ -2052,6 +2062,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {pinIndicator}
               {hostPressureIcon}
               {renderLine("top", topTokens.slice(leadingTopTokens))}
+              {pluginBadges}
             </div>
             {sortable?.isDragging ? (
               dragDestination
@@ -2382,6 +2393,12 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
                 settled={props.isSettled}
               />
             </span>
+            <PluginThreadBadges
+              environmentId={thread.environmentId}
+              projectId={thread.projectId}
+              threadId={thread.id}
+              className="shrink-0"
+            />
             <span className="min-w-8 shrink-0 text-right text-xs text-muted-foreground/55 tabular-nums">
               <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
             </span>

@@ -4,8 +4,13 @@ import type {
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
+  PluginId,
+  ProjectId,
   ScopedThreadRef,
+  ThreadId,
 } from "@t3tools/contracts";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
   fileReadExcerpt,
   fileSearchFailureText,
@@ -19,7 +24,7 @@ import {
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import { ExternalLinkIcon } from "lucide-react";
-import { memo, type ReactNode, Suspense, use } from "react";
+import { createElement, memo, type ComponentType, type ReactNode, Suspense, use } from "react";
 
 import { canOpenLinksInApp, resolveLinkTarget } from "../../browser/browserLinkTarget";
 import { useOpenLink } from "../../browser/useOpenLink";
@@ -30,6 +35,16 @@ import { cn } from "../../lib/utils";
 import { useDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { useTurnItemDetail } from "../../state/queries";
+import { useThreadShell } from "../../state/entities";
+import { reloadPluginCommand, updatePluginConfigCommand } from "../../state/plugins";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { PluginErrorBoundary } from "../../plugins/PluginErrorBoundary";
+import type { PluginToolRendererProps } from "../../plugins/pluginTypes";
+import {
+  findMatchingPluginToolRenderer,
+  pluginRecordKey,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
 import { Button } from "../ui/button";
 import ChatMarkdown from "../ChatMarkdown";
 import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
@@ -50,11 +65,102 @@ import {
 interface V2ItemInspectorProps {
   readonly projectedItem: OrchestrationV2ProjectedTurnItem;
   readonly environmentId: EnvironmentId;
+  readonly projectId?: ProjectId | null | undefined;
   readonly cwd?: string | undefined;
   readonly workspaceRoot?: string | undefined;
   readonly onOpenToolDiff?: ((target: ToolCallDiffTarget) => void) | undefined;
   readonly onImageExpand?: ((preview: ExpandedImagePreview) => void) | undefined;
   readonly source?: TurnItemSource | undefined;
+  readonly skipPluginToolRenderer?: boolean | undefined;
+}
+
+function reloadPluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    reloadPluginCommand,
+    { environmentId, input: { pluginId } },
+    { reportFailure: false },
+  );
+}
+
+function disablePluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    updatePluginConfigCommand,
+    { environmentId, input: { pluginId, enabled: false } },
+    { reportFailure: false },
+  );
+}
+
+function PluginInspectorToolRendererElement({
+  component,
+  componentProps,
+}: {
+  readonly component: ComponentType<PluginToolRendererProps>;
+  readonly componentProps: PluginToolRendererProps;
+}) {
+  return createElement(component, componentProps);
+}
+
+function PluginV2ItemInspectorOverride({
+  environmentId,
+  projectId,
+  threadId,
+  item,
+  fallback,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly projectId?: ProjectId | null | undefined;
+  readonly threadId: ThreadId;
+  readonly item: OrchestrationV2TurnItem;
+  readonly fallback: ReactNode;
+}) {
+  const toolRenderers = usePluginUiRegistry((state) => state.toolRenderers);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const loadedRevisions = usePluginUiRegistry((state) => state.loadedRevisions);
+  const threadShell = useThreadShell(
+    projectId === undefined ? scopeThreadRef(environmentId, threadId) : null,
+  );
+  const resolvedProjectId = projectId !== undefined ? projectId : (threadShell?.projectId ?? null);
+  const toolName = item.type === "dynamic_tool" ? item.toolName : null;
+  const renderer = findMatchingPluginToolRenderer(
+    toolRenderers,
+    pluginRecords,
+    environmentId,
+    resolvedProjectId,
+    toolName,
+    item.type,
+  );
+  if (!renderer) {
+    return <>{fallback}</>;
+  }
+  const key = pluginRecordKey(renderer.environmentId, renderer.pluginId);
+  const record = Object.hasOwn(pluginRecords, key) ? pluginRecords[key] : undefined;
+  const resetKey = Object.hasOwn(loadedRevisions, key) ? loadedRevisions[key] : undefined;
+
+  return (
+    <PluginErrorBoundary
+      onDisable={() => disablePluginInEnvironment(renderer.environmentId, renderer.pluginId)}
+      onReload={() => reloadPluginInEnvironment(renderer.environmentId, renderer.pluginId)}
+      pluginId={renderer.pluginId}
+      pluginName={record?.manifest.name}
+      resetKey={resetKey}
+    >
+      <PluginInspectorToolRendererElement
+        component={renderer.render}
+        componentProps={{
+          environmentId: renderer.environmentId,
+          projectId: resolvedProjectId,
+          threadId,
+          pluginId: renderer.pluginId,
+          toolName,
+          itemType: item.type,
+          item,
+          fallback,
+        }}
+      />
+    </PluginErrorBoundary>
+  );
 }
 
 function jsonWithWrapPoints(text: string): ReactNode {
@@ -375,6 +481,7 @@ function ToolCallBody(
 
 export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspectorProps) {
   const gt = useGT();
+  const hasPluginToolRenderers = usePluginUiRegistry((state) => state.toolRenderers.length > 0);
   // Command rows stream their output, including the final output, from the server.
   const environmentStreamsOutput = useCommandOutputStreaming(props.environmentId);
   const streamsOutput =
@@ -395,7 +502,7 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
     item.type === "file_change" && (item.additions !== undefined || item.deletions !== undefined);
   const fileSearchFailure = item.type === "file_search" ? fileSearchFailureText(item) : null;
   const outputState = fetched.output;
-  return (
+  const defaultInspector = (
     <div className="space-y-2 text-xs" data-v2-item-inspector={item.type}>
       {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
         <div className="space-y-1.5">
@@ -575,4 +682,17 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       ) : null}
     </div>
   );
+
+  if (!props.skipPluginToolRenderer && hasPluginToolRenderers) {
+    return (
+      <PluginV2ItemInspectorOverride
+        environmentId={props.environmentId}
+        projectId={props.projectId}
+        threadId={props.projectedItem.sourceThreadId}
+        item={item}
+        fallback={defaultInspector}
+      />
+    );
+  }
+  return defaultInspector;
 });

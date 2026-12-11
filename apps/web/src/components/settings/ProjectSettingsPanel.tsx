@@ -55,6 +55,8 @@ import { ProjectActionsSettings } from "./ProjectActionsSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
 import { ProjectWorktreeLayoutSettings } from "./ProjectWorktreeLayoutSettings";
+import { ProjectPluginsSettings } from "./PluginsSettings";
+import { PluginProjectSettingsSections } from "../../plugins/PluginSlots";
 import {
   defaultProjectIcon,
   hasDefaultProjectIcon,
@@ -693,6 +695,14 @@ function ProjectDetail({
         <ProjectActionsSettings />
         <ProjectRepositoriesSettings members={group.memberProjects} />
         <ProjectWorktreeLayoutSettings members={group.memberProjects} />
+        <ProjectPluginsSettings members={group.memberProjects} />
+        {group.memberProjects.map((member) => (
+          <PluginProjectSettingsSections
+            key={`plugin-project-sections:${member.environmentId}:${member.id}`}
+            environmentId={member.environmentId}
+            projectId={member.id}
+          />
+        ))}
         {checkoutChoices}
         <SettingsSection title={gt`Danger`}>
           <SettingsRow

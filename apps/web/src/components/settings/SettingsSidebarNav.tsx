@@ -1,4 +1,5 @@
 import {
+  createElement,
   lazy,
   Suspense,
   useEffect,
@@ -12,6 +13,7 @@ import {
   FlaskConicalIcon,
   BotIcon,
   PlugIcon,
+  PuzzleIcon,
   createLucideIcon,
   CalendarClockIcon,
   FileDiffIcon,
@@ -34,11 +36,20 @@ import {
   WrenchIcon,
   XIcon,
 } from "lucide-react";
+import {
+  isPluginActiveForProject,
+  type EnvironmentId,
+  type PluginId,
+  type ProjectId,
+} from "@t3tools/contracts";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "../../lib/utils";
+import { getPluginIcon } from "../../plugins/pluginHostBridge";
+import type { PluginSettingsPageReg, ScopedPluginRecord } from "../../plugins/pluginTypes";
+import { pluginRecordKey, usePluginUiRegistry } from "../../plugins/pluginUiRegistry";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { PickerRowContent } from "../ui/picker-row-content";
@@ -49,11 +60,16 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarInput,
 } from "../ui/sidebar";
 import { scrollToSettingsTarget } from "./settingsLayout";
+import { useOptionalSettingsScope } from "./SettingsScopeContext";
 import { useSettingsSectionPrefetch } from "./useSettingsSectionPrefetch";
 import {
+  buildPluginSettingsSearchItems,
   searchSettings,
   revealSettingsSearchTarget,
   settingsNavGroups,
@@ -109,6 +125,7 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/tools": PlugIcon,
   "/settings/threads": MessagesSquareIcon,
   "/settings/browser": GlobeIcon,
+  "/settings/plugins": PuzzleIcon,
   "/settings/devices": SmartphoneIcon,
   "/settings/scheduled-tasks": CalendarClockIcon,
   "/settings/source-control": GitBranchIcon,
@@ -137,6 +154,33 @@ function SettingsSectionIcon({ to }: { to: SettingsPath }) {
   return <Icon className="size-4 shrink-0 text-(--sidebar-icon-color)" />;
 }
 
+function PluginPageNavIcon({ icon }: { readonly icon: string | undefined }) {
+  const Icon = getPluginIcon(icon);
+  return createElement(Icon, { "aria-hidden": true, className: "size-3.5 shrink-0" });
+}
+
+function filterActivePluginSettingsPages(
+  settingsPages: ReadonlyArray<PluginSettingsPageReg>,
+  pluginRecords: Readonly<Record<string, ScopedPluginRecord>>,
+  environmentId: EnvironmentId | null,
+  projectId: ProjectId | null,
+): ReadonlyArray<PluginSettingsPageReg> {
+  const seen = new Set<string>();
+  const active: Array<PluginSettingsPageReg> = [];
+  for (const page of settingsPages) {
+    if (environmentId !== null && page.environmentId !== environmentId) continue;
+    const key = pluginRecordKey(page.environmentId, page.pluginId);
+    const record = Object.hasOwn(pluginRecords, key) ? pluginRecords[key] : undefined;
+    if (!record || !record.enabled) continue;
+    if (projectId !== null && !isPluginActiveForProject(record, projectId)) continue;
+    const dedupeKey = `${page.pluginId}:${page.slug}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    active.push(page);
+  }
+  return active;
+}
+
 export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const gt = useGT();
   const m = useMessages();
@@ -151,7 +195,21 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const [compactSearchOpen, setCompactSearchOpen] = useState(false);
   const [activeResultIndex, setActiveResultIndex] = useState(0);
   const [scrollActiveResult, setScrollActiveResult] = useState(true);
-  const searchableItems = useAvailableSettingsSearchItems();
+  const settingsScope = useOptionalSettingsScope();
+  const settingsPages = usePluginUiRegistry((state) => state.settingsPages);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const visiblePluginPages = filterActivePluginSettingsPages(
+    settingsPages,
+    pluginRecords,
+    settingsScope?.environment?.environmentId ?? null,
+    settingsScope?.target?.projectId ?? null,
+  );
+  const baseSearchableItems = useAvailableSettingsSearchItems();
+  const pluginSearchItems = buildPluginSettingsSearchItems(visiblePluginPages, pluginRecords);
+  const searchableItems =
+    pluginSearchItems.length === 0
+      ? baseSearchableItems
+      : [...baseSearchableItems, ...pluginSearchItems];
   const navGroups = settingsNavGroups(
     useHasSecretProvidersEnvironment(),
     useHasMcpGatewayEnvironment(),
@@ -220,6 +278,16 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
     });
   };
 
+  const handlePluginPageClick = (pluginId: PluginId, slug?: string) => {
+    void navigate({
+      to: "/settings/plugins/$pluginId",
+      params: { pluginId },
+      hash: slug ?? "",
+      replace: true,
+      hashScrollIntoView: false,
+    });
+  };
+
   const clearSearch = () => {
     setQuery("");
     setScrollActiveResult(true);
@@ -228,6 +296,10 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const handleSearchResultClick = (item: SettingsSearchItem) => {
     clearSearch();
     setCompactSearchOpen(false);
+    if (item.pluginId !== undefined) {
+      handlePluginPageClick(item.pluginId, item.pluginPageSlug);
+      return;
+    }
     const targetId = item.targetId ?? item.id;
     revealSettingsSearchTarget(targetId);
     if (pathname === item.to && currentHash.replace(/^#/, "") === targetId) {
@@ -434,7 +506,19 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                         <SidebarMenu>
                           {group.paths.map((to) => {
                             const Icon = SETTINGS_SECTION_ICONS[to];
-                            const isActive = activePath === to || activePath.startsWith(`${to}/`);
+                            const hasPluginSubPages =
+                              to === "/settings/plugins" && visiblePluginPages.length > 0;
+                            const activePluginSubPage = hasPluginSubPages
+                              ? visiblePluginPages.some(
+                                  (page) =>
+                                    pathname ===
+                                    `/settings/plugins/${encodeURIComponent(page.pluginId)}`,
+                                )
+                              : false;
+                            const isActive = activePluginSubPage
+                              ? activePath === to
+                              : activePath === to || activePath.startsWith(`${to}/`);
+                            const normalizedHash = currentHash.replace(/^#/, "");
                             return (
                               <SidebarMenuItem key={to}>
                                 <SidebarMenuButton
@@ -455,6 +539,46 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                                     {m(SETTINGS_NAV_LABELS[to])}
                                   </span>
                                 </SidebarMenuButton>
+                                {hasPluginSubPages ? (
+                                  <div className={cn(!compactSearchOpen && "max-md:hidden")}>
+                                    <SidebarMenuSub>
+                                      {visiblePluginPages.map((page) => {
+                                        const siblingPages = visiblePluginPages.filter(
+                                          (candidate) => candidate.pluginId === page.pluginId,
+                                        );
+                                        const hasMultiple = siblingPages.length > 1;
+                                        const expectedPath = `/settings/plugins/${encodeURIComponent(page.pluginId)}`;
+                                        const subActive =
+                                          pathname === expectedPath &&
+                                          (!hasMultiple ||
+                                            normalizedHash === page.slug ||
+                                            (normalizedHash === "" &&
+                                              siblingPages[0]?.slug === page.slug));
+                                        return (
+                                          <SidebarMenuSubItem
+                                            key={`${page.environmentId}:${page.pluginId}:${page.slug}`}
+                                          >
+                                            <SidebarMenuSubButton
+                                              size="sm"
+                                              isActive={subActive}
+                                              aria-current={subActive ? "page" : undefined}
+                                              render={<button type="button" />}
+                                              onClick={() =>
+                                                handlePluginPageClick(
+                                                  page.pluginId,
+                                                  hasMultiple ? page.slug : undefined,
+                                                )
+                                              }
+                                            >
+                                              <PluginPageNavIcon icon={page.icon} />
+                                              <span className="truncate">{page.title}</span>
+                                            </SidebarMenuSubButton>
+                                          </SidebarMenuSubItem>
+                                        );
+                                      })}
+                                    </SidebarMenuSub>
+                                  </div>
+                                ) : null}
                               </SidebarMenuItem>
                             );
                           })}

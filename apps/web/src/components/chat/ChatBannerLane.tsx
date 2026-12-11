@@ -1,11 +1,13 @@
 import type {
   EnvironmentId,
   OrchestrationV2ProviderFailureClass,
+  ProjectId,
   ProviderInstanceId,
   ServerProvider,
   ThreadId,
 } from "@t3tools/contracts";
 import type { Dispatch, SetStateAction } from "react";
+import { PluginChatBanners } from "../../plugins/PluginSlots";
 import {
   dismissProviderStatusBannerForSession,
   ProviderStatusBanner,
@@ -18,6 +20,7 @@ import { dismissThreadErrorBannerForSession, ThreadErrorBanner } from "./ThreadE
  */
 export function ChatBannerLane(props: {
   environmentId: EnvironmentId;
+  projectId?: ProjectId | null;
   providerStatus: ServerProvider | null;
   providerStatusDismissalKey: string | null;
   onOpenProviderSetup: (instanceId: ProviderInstanceId) => void;
@@ -58,6 +61,13 @@ export function ChatBannerLane(props: {
           dismissThreadErrorBannerForSession(threadErrorBannerKey);
           setThreadErrorBannerDismissTick((tick) => tick + 1);
         }}
+      />
+      <PluginChatBanners
+        placement="timeline"
+        environmentId={props.environmentId}
+        projectId={props.projectId ?? null}
+        threadId={threadId}
+        className="pointer-events-auto mx-auto w-full max-w-[min(48rem,calc(100%-2rem))] pt-3"
       />
     </div>
   );

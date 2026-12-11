@@ -34,7 +34,17 @@ export type ThreadActionMenuId =
   | "copy-thread"
   | "copy-thread-id"
   | "archive"
-  | "delete";
+  | "delete"
+  | `plugin:${string}`;
+
+export interface ThreadActionMenuPluginItem {
+  readonly id: `plugin:${string}`;
+  readonly label: string;
+  readonly detail?: string;
+  readonly icon?: string;
+  readonly destructive?: boolean;
+  readonly disabled?: boolean;
+}
 
 export type DraftActionMenuId =
   | "copy"
@@ -135,10 +145,12 @@ export interface ThreadActionMenuState {
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  readonly pluginActions?: ReadonlyArray<ThreadActionMenuPluginItem>;
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
 export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean {
+  if (action.startsWith("plugin:")) return false;
   return ![
     "find",
     "new-thread-on-branch",
@@ -377,6 +389,17 @@ export function buildThreadActionMenuItems(
       destructive: true,
       icon: "trash",
     },
+    ...(state.pluginActions && state.pluginActions.length > 0
+      ? state.pluginActions.map((action, index) => ({
+          id: action.id,
+          label: action.label,
+          ...(action.detail !== undefined ? { detail: action.detail } : {}),
+          ...(action.icon !== undefined ? { icon: action.icon } : {}),
+          ...(action.destructive ? { destructive: true } : {}),
+          ...(action.disabled ? { disabled: true } : {}),
+          ...(index === 0 ? { separatorBefore: true } : {}),
+        }))
+      : []),
   ];
   return state.canOperate
     ? items

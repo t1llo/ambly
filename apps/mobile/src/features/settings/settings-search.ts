@@ -100,6 +100,15 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`recurring`,
     msg({ context: "settings search keyword" })`webhook`,
   ],
+  SettingsPlugins: [
+    msg({ context: "settings search keyword" })`plugins`,
+    msg({ context: "settings search keyword" })`extensions`,
+    "mcp",
+    msg({ context: "settings search keyword" })`tools`,
+    msg({ context: "settings search keyword" })`push gate`,
+    msg({ context: "settings search keyword" })`built-ins`,
+    msg({ context: "settings search keyword" })`reload`,
+  ],
   SettingsProjectOverview: [
     msg({ context: "settings search keyword" })`project`,
     msg({ context: "settings search keyword" })`overview`,

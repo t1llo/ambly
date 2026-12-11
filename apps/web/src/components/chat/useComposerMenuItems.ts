@@ -57,11 +57,118 @@ import {
   searchSlashCommandItems,
   slashCommandItemsForPromptPosition,
 } from "./composerSlashCommandSearch";
+import type {
+  PluginSlashCommandContext,
+  PluginSlashCommandReg,
+  PluginUiContext,
+  ScopedPluginRecord,
+} from "../../plugins/pluginTypes";
+import {
+  isRegistrationActiveForContext,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
 
 const COMPOSER_PULL_REQUEST_LIST_LIMIT = 99;
 const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 const EMPTY_PULL_REQUEST_LIST_TARGETS: ReadonlyArray<EnvironmentQueryTarget<PullRequestListInput>> =
   [];
+const EMPTY_PLUGIN_RECORDS: Readonly<Record<string, ScopedPluginRecord>> = Object.freeze({});
+const PLUGIN_SLASH_COMMAND_ID_PREFIX = "plugin-slash-command:";
+const BUILT_IN_SLASH_COMMAND_NAMES = new Set(["model", "clear", "side", "btw"]);
+
+function normalizePluginSlashCommandName(name: string): string {
+  return name.trim().replace(/^\/+/, "");
+}
+
+function pluginSlashCommandMenuItemId(
+  command: Pick<PluginSlashCommandReg, "environmentId" | "pluginId" | "id">,
+): string {
+  return `${PLUGIN_SLASH_COMMAND_ID_PREFIX}${command.environmentId}\u0000${command.pluginId}\u0000${command.id}`;
+}
+
+function safeEvaluatePluginWhen(
+  when: ((ctx: PluginUiContext) => boolean) | undefined,
+  ctx: PluginUiContext,
+): boolean {
+  if (!when) return true;
+  try {
+    return when(ctx);
+  } catch {
+    return false;
+  }
+}
+
+export function findPluginSlashCommandForMenuItem(itemId: string): PluginSlashCommandReg | null {
+  if (!itemId.startsWith(PLUGIN_SLASH_COMMAND_ID_PREFIX)) return null;
+  const parts = itemId.slice(PLUGIN_SLASH_COMMAND_ID_PREFIX.length).split("\u0000");
+  if (parts.length !== 3) return null;
+  const [environmentId, pluginId, id] = parts;
+  return (
+    usePluginUiRegistry
+      .getState()
+      .slashCommands.find(
+        (command) =>
+          command.environmentId === environmentId &&
+          command.pluginId === pluginId &&
+          command.id === id,
+      ) ?? null
+  );
+}
+
+export function findActivePluginSlashCommandByInput(input: {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId | null;
+  readonly threadId: ThreadId | null;
+  readonly rawInput: string;
+}): { readonly command: PluginSlashCommandReg; readonly args: string } | null {
+  const { slashCommands, pluginRecords } = usePluginUiRegistry.getState();
+  if (slashCommands.length === 0) return null;
+  const match = /^\/([^\s]+)(?:\s+([\s\S]*))?$/.exec(input.rawInput.trimStart());
+  if (!match) return null;
+  const commandName = (match[1] ?? "").toLowerCase();
+  if (commandName.length === 0 || BUILT_IN_SLASH_COMMAND_NAMES.has(commandName)) {
+    return null;
+  }
+  const args = (match[2] ?? "").trim();
+  for (const command of slashCommands) {
+    if (
+      !isRegistrationActiveForContext(command, pluginRecords, input.environmentId, input.projectId)
+    ) {
+      continue;
+    }
+    if (normalizePluginSlashCommandName(command.name).toLowerCase() !== commandName) {
+      continue;
+    }
+    if (
+      !safeEvaluatePluginWhen(command.when, {
+        environmentId: command.environmentId,
+        projectId: input.projectId,
+        threadId: input.threadId,
+      })
+    ) {
+      continue;
+    }
+    return { command, args };
+  }
+  return null;
+}
+
+export async function executePluginSlashCommand(
+  command: PluginSlashCommandReg,
+  ctx: PluginSlashCommandContext,
+): Promise<void> {
+  try {
+    const result = await command.execute(ctx);
+    if (typeof result === "string" && result.length > 0) {
+      ctx.insertText?.(result);
+    }
+  } catch (error) {
+    console.error(
+      `[plugins] slash command "/${command.name}" failed for ${command.pluginId}`,
+      error,
+    );
+  }
+}
 
 /** Builds the @, /, $ and # suggestion lists, running the searches each trigger needs. */
 export function useComposerMenuItems({
@@ -70,6 +177,7 @@ export function useComposerMenuItems({
   linkedEnvironments,
   gitCwd,
   activeThreadId,
+  activeProjectId,
   pullRequestProjectId,
   pullRequestRepository,
   threadPullRequests,
@@ -90,6 +198,7 @@ export function useComposerMenuItems({
   readonly linkedEnvironments: ReadonlyMap<EnvironmentId, string>;
   readonly gitCwd: string | null;
   readonly activeThreadId: ThreadId | null;
+  readonly activeProjectId?: ProjectId | null;
   readonly pullRequestProjectId: ProjectId | null;
   readonly pullRequestRepository: string | null;
   readonly threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
@@ -110,6 +219,10 @@ export function useComposerMenuItems({
 }) {
   const gt = useGT();
   const messages = useMessages();
+  const pluginSlashCommands = usePluginUiRegistry((state) => state.slashCommands);
+  const pluginRecords = usePluginUiRegistry((state) =>
+    state.slashCommands.length > 0 ? state.pluginRecords : EMPTY_PLUGIN_RECORDS,
+  );
   // Thread mentions rank by recency as of when the composer mounted.
   const [now] = useState(() => Date.now());
   const composerTriggerKind = composerTrigger?.kind ?? null;
@@ -336,8 +449,56 @@ export function useComposerMenuItems({
           (item.command.name !== "compact" || compactSlashCommandAvailable) &&
           (item.command.name !== "clear" || !freshSessionAvailable),
       );
+      const pluginProjectId = activeProjectId ?? pullRequestProjectId;
+      const pluginSlashCommandItems =
+        pluginSlashCommands.length === 0
+          ? []
+          : pluginSlashCommands.flatMap((command) => {
+              if (
+                !isRegistrationActiveForContext(
+                  command,
+                  pluginRecords,
+                  environmentId,
+                  pluginProjectId,
+                )
+              ) {
+                return [];
+              }
+              if (
+                !safeEvaluatePluginWhen(command.when, {
+                  environmentId: command.environmentId,
+                  projectId: pluginProjectId,
+                  threadId: activeThreadId,
+                })
+              ) {
+                return [];
+              }
+              const normalizedName = normalizePluginSlashCommandName(command.name);
+              if (normalizedName.length === 0) return [];
+              const trimmedDescription = command.description?.trim() ?? "";
+              const trimmedArgsHint = command.argsHint?.trim() ?? "";
+              return [
+                {
+                  id: pluginSlashCommandMenuItemId(command),
+                  type: "provider-slash-command" as const,
+                  provider: selectedProvider,
+                  command: {
+                    name: normalizedName,
+                    ...(trimmedDescription ? { description: trimmedDescription } : {}),
+                    ...(trimmedArgsHint ? { input: { hint: trimmedArgsHint } } : {}),
+                  },
+                  label: `/${normalizedName}`,
+                  description: trimmedDescription || trimmedArgsHint || gt`Run plugin command`,
+                },
+              ];
+            });
       const slashCommandItems = slashCommandItemsForPromptPosition(
-        [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],
+        [
+          ...builtInSlashCommandItems,
+          ...pluginSlashCommandItems,
+          ...visibleProviderSlashCommandItems,
+          ...skillItems,
+        ],
         composerTrigger.rangeStart === 0,
       );
       return searchSlashCommandItems(slashCommandItems, query);

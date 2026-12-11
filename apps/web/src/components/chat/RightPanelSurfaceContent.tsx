@@ -1,15 +1,16 @@
 import { useGT } from "gt-react";
-import type {
-  EditorId,
-  EnvironmentId,
-  IssueTrackerKind,
-  PreviewAnnotationPayload,
-  ProjectId,
-  ProjectScript,
-  ResolvedKeybindingsConfig,
-  ScopedThreadRef,
-  ThreadLinkedPullRequest,
-  ThreadPullRequestLink,
+import {
+  PluginId,
+  type EditorId,
+  type EnvironmentId,
+  type IssueTrackerKind,
+  type PreviewAnnotationPayload,
+  type ProjectId,
+  type ProjectScript,
+  type ResolvedKeybindingsConfig,
+  type ScopedThreadRef,
+  type ThreadLinkedPullRequest,
+  type ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { lazy, Suspense } from "react";
@@ -24,6 +25,7 @@ import {
   type RightPanelSurface,
   useRightPanelStore,
 } from "../../rightPanelStore";
+import { PluginRightPanelSurfaceView } from "../../plugins/PluginSlots";
 import {
   PersistentThreadTerminalPanel,
   type PersistentThreadTerminalPanelProps,
@@ -290,6 +292,19 @@ export function RightPanelSurfaceContent(props: {
             }}
           />
         </Suspense>
+      );
+    case "plugin":
+      return (
+        <PluginRightPanelSurfaceView
+          key={surface.id}
+          environmentId={props.environmentId}
+          projectId={props.pullRequest.projectId ?? props.files.projectId ?? null}
+          threadId={threadRef.threadId}
+          pluginId={PluginId.make(surface.pluginId)}
+          surfaceId={surface.surfaceId}
+          {...(surface.params === undefined ? {} : { params: surface.params })}
+          onClose={() => onCloseSurface(surface)}
+        />
       );
     case "files":
     case "file": {

@@ -109,6 +109,8 @@ function selectedSettingsRowId(detail: SelectedSplitDetail | null): string | nul
     case "ScheduledTasks":
     case "ScheduledTask":
       return "scheduled-tasks";
+    case "Plugins":
+      return "plugins";
     case "Projects":
     case "Project":
       return "projects";
@@ -389,6 +391,20 @@ function settingsSections(input: {
             msg({ context: "settings search keyword" })`webhook`,
           ],
           open: openPage("ScheduledTasks"),
+        },
+        {
+          id: "plugins",
+          icon: "square.grid.2x2",
+          title: m(msg("Plugins")),
+          disabled: noServer,
+          terms: [
+            msg({ context: "settings search keyword" })`extensions`,
+            msg({ context: "settings search keyword" })`add-ons`,
+            msg({ context: "settings search keyword" })`mcp`,
+            msg({ context: "settings search keyword" })`built-in`,
+            msg({ context: "settings search keyword" })`hooks`,
+          ],
+          open: openPage("Plugins"),
         },
       ],
     },

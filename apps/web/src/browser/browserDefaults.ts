@@ -3,9 +3,11 @@ import {
   resolveBrowserProfiles,
   type BrowserProfile,
   type DesktopPreviewTabDefaults,
+  type EnvironmentId,
   type PreviewAppearancePreference,
   type PreviewViewportSetting,
   type PreviewZoomFactor,
+  type ProjectId,
 } from "@t3tools/contracts";
 
 import {
@@ -13,6 +15,8 @@ import {
   getClientSettings,
   useClientSettings,
 } from "~/hooks/useSettings";
+import type { ScopedPluginRecord } from "~/plugins/pluginTypes";
+import { selectScopedBrowserDefaults, usePluginUiRegistry } from "~/plugins/pluginUiRegistry";
 
 import { resolveResponsiveBrowserViewportSize } from "./browserViewportLayout";
 
@@ -24,6 +28,13 @@ export interface BrowserDefaults {
   readonly profiles: ReadonlyArray<BrowserProfile>;
   readonly profileId: string;
 }
+
+export interface BrowserDefaultsScope {
+  readonly environmentId?: EnvironmentId | null | undefined;
+  readonly projectId?: ProjectId | null | undefined;
+}
+
+const EMPTY_PLUGIN_RECORDS: Readonly<Record<string, ScopedPluginRecord>> = Object.freeze({});
 
 const toBrowserDefaults = (settings: {
   readonly browserDefaultViewport: PreviewViewportSetting;
@@ -48,18 +59,57 @@ const toBrowserDefaults = (settings: {
   };
 };
 
-export function getBrowserDefaults(): BrowserDefaults {
-  return toBrowserDefaults(getClientSettings());
+function applyPluginBrowserDefaults(
+  baseDefaults: BrowserDefaults,
+  scope?: BrowserDefaultsScope,
+): BrowserDefaults {
+  const { browserDefaultsOverrides, pluginRecords } = usePluginUiRegistry.getState();
+  if (browserDefaultsOverrides.length === 0) return baseDefaults;
+  return selectScopedBrowserDefaults(
+    browserDefaultsOverrides,
+    pluginRecords,
+    scope?.environmentId ?? null,
+    scope?.projectId ?? null,
+    baseDefaults,
+  );
+}
+
+export function getBrowserDefaults(scope?: BrowserDefaultsScope): BrowserDefaults {
+  return applyPluginBrowserDefaults(toBrowserDefaults(getClientSettings()), scope);
 }
 
 /** New tabs retain their initial defaults, so wait for settings hydration. Read failures reject. */
-export async function resolveBrowserDefaults(): Promise<BrowserDefaults> {
+export async function resolveBrowserDefaults(
+  scope?: BrowserDefaultsScope,
+): Promise<BrowserDefaults> {
   await ensureClientSettingsHydrated();
-  return getBrowserDefaults();
+  return getBrowserDefaults(scope);
 }
 
-export function useBrowserDefaults(): BrowserDefaults {
-  return useClientSettings(toBrowserDefaults);
+export function useEffectiveBrowserDefaults(
+  environmentId: EnvironmentId | null | undefined,
+  projectId: ProjectId | null | undefined,
+): BrowserDefaults {
+  const baseDefaults = useClientSettings(toBrowserDefaults);
+  const overrides = usePluginUiRegistry((state) => state.browserDefaultsOverrides);
+  const pluginRecords = usePluginUiRegistry((state) =>
+    state.browserDefaultsOverrides.length > 0 ? state.pluginRecords : EMPTY_PLUGIN_RECORDS,
+  );
+  if (overrides.length === 0) return baseDefaults;
+  return selectScopedBrowserDefaults(
+    overrides,
+    pluginRecords,
+    environmentId ?? null,
+    projectId ?? null,
+    baseDefaults,
+  );
+}
+
+export function useBrowserDefaults(projectScope?: BrowserDefaultsScope): BrowserDefaults {
+  return useEffectiveBrowserDefaults(
+    projectScope?.environmentId ?? null,
+    projectScope?.projectId ?? null,
+  );
 }
 
 export function browserDefaultTabState(defaults: BrowserDefaults): DesktopPreviewTabDefaults {

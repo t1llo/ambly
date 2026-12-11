@@ -1,13 +1,23 @@
 import { WorkLogBlock } from "./WorkLog";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
+import type {
+  EnvironmentId,
+  OrchestrationV2TurnItem,
+  PluginId,
+  ScopedThreadRef,
+} from "@t3tools/contracts";
 import { environmentThreadDetails } from "../../state/threads";
+import { useThreadShell } from "../../state/entities";
+import { reloadPluginCommand, updatePluginConfigCommand } from "../../state/plugins";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import {
   subagentGroupSummary,
   summarizeSubagentStatuses,
 } from "@t3tools/client-runtime/state/subagent-display";
 import { useGT, useMessages, plural, part } from "gt-react";
-import { memo, use, useState } from "react";
+import { createElement, memo, use, useState, type ComponentType } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "../ui/collapsible";
@@ -18,6 +28,163 @@ import { LinkRequestCard } from "./LinkRequestCard";
 import { SecretRequestCard } from "./SecretRequestCard";
 import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
 import { subagentGroupTiming } from "./TimelineV2EventRow.logic";
+import { PluginErrorBoundary } from "../../plugins/PluginErrorBoundary";
+import type {
+  PluginSubagentContext,
+  PluginSubagentDecoratorProps,
+} from "../../plugins/pluginTypes";
+import {
+  isRegistrationActiveForContext,
+  pluginRecordKey,
+  usePluginUiRegistry,
+} from "../../plugins/pluginUiRegistry";
+
+type SubagentTurnItem = Extract<OrchestrationV2TurnItem, { type: "subagent" }>;
+
+function safeEvaluateSubagentWhen(
+  when: ((ctx: PluginSubagentContext) => boolean) | undefined,
+  ctx: PluginSubagentContext,
+): boolean {
+  if (!when) return true;
+  try {
+    return when(ctx);
+  } catch {
+    return false;
+  }
+}
+
+function reloadPluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    reloadPluginCommand,
+    { environmentId, input: { pluginId } },
+    { reportFailure: false },
+  );
+}
+
+function disablePluginInEnvironment(environmentId: EnvironmentId, pluginId: PluginId): void {
+  void runAtomCommand(
+    appAtomRegistry,
+    updatePluginConfigCommand,
+    { environmentId, input: { pluginId, enabled: false } },
+    { reportFailure: false },
+  );
+}
+
+function PluginSubagentDecoratorElement({
+  component,
+  componentProps,
+}: {
+  readonly component: ComponentType<PluginSubagentDecoratorProps>;
+  readonly componentProps: PluginSubagentDecoratorProps;
+}) {
+  return createElement(component, componentProps);
+}
+
+function PluginSubagentDecorators({
+  environmentId,
+  threadRef,
+  item,
+  liveStatus,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly threadRef: ScopedThreadRef | null;
+  readonly item: SubagentTurnItem;
+  readonly liveStatus?: string | undefined;
+}) {
+  const hasDecorators = usePluginUiRegistry((state) => state.subagentDecorators.length > 0);
+  if (!hasDecorators) return null;
+  return (
+    <PluginSubagentDecoratorsList
+      environmentId={environmentId}
+      threadRef={threadRef}
+      item={item}
+      liveStatus={liveStatus}
+    />
+  );
+}
+
+function PluginSubagentDecoratorsList({
+  environmentId,
+  threadRef,
+  item,
+  liveStatus,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly threadRef: ScopedThreadRef | null;
+  readonly item: SubagentTurnItem;
+  readonly liveStatus?: string | undefined;
+}) {
+  const decorators = usePluginUiRegistry((state) => state.subagentDecorators);
+  const pluginRecords = usePluginUiRegistry((state) => state.pluginRecords);
+  const loadedRevisions = usePluginUiRegistry((state) => state.loadedRevisions);
+  const parentRef = scopeThreadRef(environmentId, item.threadId);
+  const threadShell = useThreadShell(threadRef ?? parentRef);
+  const liveAgentStatus = useAtomValue(
+    environmentThreadDetails.threadAtom(parentRef),
+    (thread) => thread?.projection.subagents.find((agent) => agent.id === item.subagentId)?.status,
+  );
+  const projectId = threadShell?.projectId ?? null;
+  const threadId = threadRef?.threadId ?? item.threadId;
+  const resolvedStatus = liveStatus ?? liveAgentStatus ?? item.status;
+
+  const visible = decorators.filter((decorator) => {
+    if (!isRegistrationActiveForContext(decorator, pluginRecords, environmentId, projectId)) {
+      return false;
+    }
+    return safeEvaluateSubagentWhen(decorator.when, {
+      environmentId: decorator.environmentId,
+      projectId,
+      threadId,
+      subagentId: item.subagentId,
+      childThreadId: item.childThreadId ?? null,
+      role: item.title ?? null,
+      status: resolvedStatus,
+    });
+  });
+
+  if (visible.length === 0) return null;
+
+  return (
+    <div
+      className="flex min-w-0 flex-wrap items-center gap-1.5 px-2 pb-1"
+      data-slot="plugin-subagent-decorators"
+    >
+      {visible.map((decorator) => {
+        const key = pluginRecordKey(decorator.environmentId, decorator.pluginId);
+        const record = Object.hasOwn(pluginRecords, key) ? pluginRecords[key] : undefined;
+        const resetKey = Object.hasOwn(loadedRevisions, key) ? loadedRevisions[key] : undefined;
+        return (
+          <PluginErrorBoundary
+            compact
+            key={`${decorator.environmentId}:${decorator.pluginId}:${decorator.id}`}
+            onDisable={() =>
+              disablePluginInEnvironment(decorator.environmentId, decorator.pluginId)
+            }
+            onReload={() => reloadPluginInEnvironment(decorator.environmentId, decorator.pluginId)}
+            pluginId={decorator.pluginId}
+            pluginName={record?.manifest.name}
+            resetKey={resetKey}
+          >
+            <PluginSubagentDecoratorElement
+              component={decorator.render}
+              componentProps={{
+                environmentId: decorator.environmentId,
+                projectId,
+                threadId,
+                pluginId: decorator.pluginId,
+                subagentId: item.subagentId,
+                childThreadId: item.childThreadId ?? null,
+                role: item.title ?? null,
+                status: resolvedStatus,
+              }}
+            />
+          </PluginErrorBoundary>
+        );
+      })}
+    </div>
+  );
+}
 
 export function V2EventTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "event" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -66,6 +233,24 @@ export function V2EventTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
         item={item}
         visibility={visibility}
       />
+    );
+  }
+  if (item.type === "subagent") {
+    return (
+      <>
+        <V2LifecycleRow
+          environmentId={ctx.activeThreadEnvironmentId}
+          item={item}
+          resourceSummary={row.resourceSummary}
+          runs={ctx.runs}
+          onOpenThread={ctx.onOpenThread}
+        />
+        <PluginSubagentDecorators
+          environmentId={ctx.activeThreadEnvironmentId}
+          threadRef={ctx.threadRef}
+          item={item}
+        />
+      </>
     );
   }
   return (
@@ -187,14 +372,21 @@ const V2SubagentGroup = memo(function V2SubagentGroup({
         <CollapsiblePanel animate={false}>
           {expanded ? (
             <div className="mt-1 mb-1 rounded-lg border border-border/60 bg-card/30 p-1">
-              {members.map((item) => (
-                <V2LifecycleRow
-                  environmentId={ctx.activeThreadEnvironmentId}
-                  key={item.id}
-                  item={item}
-                  runs={ctx.runs}
-                  onOpenThread={ctx.onOpenThread}
-                />
+              {agents.map(({ item, status }) => (
+                <div key={item.id} className="min-w-0">
+                  <V2LifecycleRow
+                    environmentId={ctx.activeThreadEnvironmentId}
+                    item={item}
+                    runs={ctx.runs}
+                    onOpenThread={ctx.onOpenThread}
+                  />
+                  <PluginSubagentDecorators
+                    environmentId={ctx.activeThreadEnvironmentId}
+                    threadRef={ctx.threadRef}
+                    item={item}
+                    liveStatus={status}
+                  />
+                </div>
               ))}
             </div>
           ) : null}
