@@ -30,6 +30,7 @@ import {
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
   resolveMergedStageDependencies,
+  scrubSigningEnv,
   stageWslRuntimeArchive,
   validateLinuxPackagedPayload,
   validateMacPackagedPayload,
@@ -1008,7 +1009,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         T3CODE_CLERK_PUBLISHABLE_KEY: "pk_live_example",
       }),
     );
-    assert.isTrue(hasMacPasskeySigningConfiguration({ T3CODE_APPLE_TEAM_ID: "9TS78FTN37" }));
+    assert.isTrue(hasMacPasskeySigningConfiguration({ T3CODE_APPLE_TEAM_ID: "ABC1234567" }));
     assert.isTrue(
       hasMacPasskeySigningConfiguration({
         T3CODE_MACOS_PROVISIONING_PROFILE: "/tmp/ambly.provisionprofile",
@@ -1028,6 +1029,28 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     assert.notInclude(entitlements, "com.apple.application-identifier");
     assert.notInclude(entitlements, "com.apple.developer.associated-domains");
     assert.notInclude(entitlements, "keychain-access-groups");
+  });
+
+  it("scrubs signing, notarization, and GitHub token env vars from non-signing subprocesses", () => {
+    const cleaned = scrubSigningEnv({
+      PATH: "/usr/bin:/bin",
+      HOME: "/Users/example",
+      APPLE_API_KEY: "/tmp/AuthKey.p8",
+      APPLE_API_KEY_ID: "KEY123",
+      APPLE_API_ISSUER: "issuer-uuid",
+      CSC_LINK: "base64",
+      CSC_KEY_PASSWORD: "secret",
+      CSC_KEYCHAIN: "/tmp/signing.keychain-db",
+      AMBLY_SIGNING_DIR: "/tmp/signing",
+      AMBLY_SIGNING_KEYCHAIN: "/tmp/signing.keychain-db",
+      GH_TOKEN: "ghs_123",
+      GITHUB_TOKEN: "ghs_456",
+    });
+
+    assert.deepEqual(cleaned, {
+      PATH: "/usr/bin:/bin",
+      HOME: "/Users/example",
+    });
   });
 
   it.effect(

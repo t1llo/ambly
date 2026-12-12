@@ -2256,6 +2256,22 @@ export const copyDirectoryPreservingSymlinks = Effect.fn("copyDirectoryPreservin
   },
 );
 
+export function scrubSigningEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const cleaned: NodeJS.ProcessEnv = { ...env };
+  for (const name of Object.keys(cleaned)) {
+    if (
+      name.startsWith("APPLE_") ||
+      name.startsWith("CSC_") ||
+      name.startsWith("AMBLY_SIGNING_") ||
+      name === "GH_TOKEN" ||
+      name === "GITHUB_TOKEN"
+    ) {
+      delete cleaned[name];
+    }
+  }
+  return cleaned;
+}
+
 export const verifyPackagedBundleIsSelfContained = Effect.fn("verifyPackagedBundleIsSelfContained")(
   function* (input: { readonly asarPath: string; readonly verbose: boolean }) {
     // A PR preview's bundle is untrusted and this job may hold signing secrets, so never run it.
@@ -2310,7 +2326,7 @@ export const verifyPackagedBundleIsSelfContained = Effect.fn("verifyPackagedBund
           cwd: probeApp,
           stdout: "pipe",
           stderr: "pipe",
-          env: { ...process.env, NODE_PATH: "" },
+          env: { ...scrubSigningEnv(process.env), NODE_PATH: "" },
         },
       ),
       {
@@ -3260,10 +3276,14 @@ export const stageWindowsServerSidecar = Effect.fn("stageWindowsServerSidecar")(
   }
 
   yield* Effect.log("[desktop-artifact] Installing server sidecar runtime externals...");
-  const installCommand = yield* resolveSpawnCommand("vp", [...STAGE_INSTALL_ARGS]);
+  const sidecarInstallEnv = scrubSigningEnv(process.env);
+  const installCommand = yield* resolveSpawnCommand("vp", [...STAGE_INSTALL_ARGS], {
+    env: sidecarInstallEnv,
+  });
   yield* runCommand(
     ChildProcess.make(installCommand.command, installCommand.args, {
       cwd: serverStageDir,
+      env: sidecarInstallEnv,
       shell: installCommand.shell,
     }),
     { label: "vp install --prod (server sidecar)", verbose: input.verbose },
@@ -4198,10 +4218,14 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   }
 
   yield* Effect.log("[desktop-artifact] Installing staged production dependencies...");
-  const installCommand = yield* resolveSpawnCommand("vp", [...STAGE_INSTALL_ARGS]);
+  const stageInstallEnv = scrubSigningEnv(process.env);
+  const installCommand = yield* resolveSpawnCommand("vp", [...STAGE_INSTALL_ARGS], {
+    env: stageInstallEnv,
+  });
   yield* runCommand(
     ChildProcess.make(installCommand.command, installCommand.args, {
       cwd: stageAppDir,
+      env: stageInstallEnv,
       shell: installCommand.shell,
     }),
     { label: "vp install --prod", verbose: options.verbose },

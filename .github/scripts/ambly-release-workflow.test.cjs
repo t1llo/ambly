@@ -4,6 +4,10 @@ const { join } = require("node:path");
 const { test } = require("node:test");
 
 const workflow = readFileSync(join(__dirname, "..", "workflows", "ambly-release.yml"), "utf8");
+const compileCacheHook = readFileSync(
+  join(__dirname, "..", "..", "scripts", "prepare-server-compile-cache.cjs"),
+  "utf8",
+);
 
 function parseJobs(source) {
   const body = source.split(/^jobs:\n/m)[1];
@@ -110,24 +114,28 @@ test("every job enforces immutable owner, branch, repository, and workflow_dispa
   }
 });
 
-test("preflight verifies ambly-release environment protection and rejects repo-level signing secrets", () => {
+test("preflight verifies ambly-release environment protection, active workflow exclusivity, and rejects repo-level signing secrets", () => {
   const { preflight } = parseJobs(workflow);
   assert.doesNotMatch(preflight.split(/^    steps:\n/m)[0], /^    environment:/m);
   assert.match(preflight, /REPO_CSC_LINK: \$\{\{ secrets\.CSC_LINK \}\}/);
   assert.match(preflight, /environments\/ambly-release/);
   assert.match(preflight, /required_reviewers/);
+  assert.match(preflight, /\.can_admins_bypass == false/);
   assert.match(preflight, /deployment-branch-policies/);
   assert.match(preflight, /\.branch_policies\[0\]\.name == "main"/);
+  assert.match(preflight, /\/actions\/workflows\?per_page=100/);
+  assert.match(preflight, /ambly-release\.yml/);
 });
 
-test("build_macos restores zero caches, isolates non-extractable signing keys, and cleans up", () => {
+test("no job in ambly-release.yml restores or saves GitHub Actions caches", () => {
+  assert.doesNotMatch(workflow, /actions\/cache/);
+  assert.doesNotMatch(workflow, /setup-ci-deps/);
+});
+
+test("build_macos imports non-extractable signing key before any third-party code and cleans up", () => {
   const { build_macos, publish_release } = parseJobs(workflow);
   assert.match(build_macos, /^    environment: ambly-release$/m);
   assert.match(publish_release, /^    environment: ambly-release$/m);
-
-  // Signing runner must never restore GitHub Actions caches or call setup-ci-deps.
-  assert.doesNotMatch(build_macos, /actions\/cache/);
-  assert.doesNotMatch(build_macos, /setup-ci-deps/);
 
   // Signing secrets must never be defined at job-level env on build_macos.
   assert.doesNotMatch(build_macos.split(/^    steps:\n/m)[0], /secrets\./);
@@ -143,6 +151,26 @@ test("build_macos restores zero caches, isolates non-extractable signing keys, a
   assert.match(cscSteps[0], /shell: \/bin\/bash --noprofile --norc -p -euo pipefail \{0\}/);
   assert.match(cscSteps[0], /export PATH="\/usr\/bin:\/bin:\/usr\/sbin:\/sbin"/);
   assert.match(cscSteps[0], /-x \\/);
+  assert.doesNotMatch(cscSteps[0], /root_certs\.keychain/);
+
+  // Keychain import must happen before checkout, setup-vp, vp install, and Rust build.
+  const keychainIdx = macSteps.findIndex((step) =>
+    step.includes("name: Create ephemeral signing keychain"),
+  );
+  const checkoutIdx = macSteps.findIndex((step) => step.includes("actions/checkout@"));
+  const setupVpIdx = macSteps.findIndex((step) => step.includes("voidzero-dev/setup-vp@"));
+  const rustIdx = macSteps.findIndex((step) => step.includes("dtolnay/rust-toolchain@"));
+  assert.ok(keychainIdx > 0 && checkoutIdx > keychainIdx, "keychain import must precede checkout");
+  assert.ok(
+    setupVpIdx > keychainIdx && rustIdx > keychainIdx,
+    "keychain import must precede toolchains",
+  );
+
+  const signStep = macSteps.find((step) =>
+    step.includes("name: Build, sign, and notarize Ambly Desktop"),
+  );
+  assert.ok(signStep, "expected macOS build/sign step");
+  assert.match(signStep, /unset NODE_OPTIONS .*DYLD_INSERT_LIBRARIES/);
 
   const cleanupSteps = macSteps.filter((step) => /name: Cleanup ephemeral keychain/.test(step));
   assert.equal(cleanupSteps.length, 1);
@@ -151,6 +179,23 @@ test("build_macos restores zero caches, isolates non-extractable signing keys, a
 
   // Verify step must not call codesign on the unsigned DMG wrapper itself.
   assert.doesNotMatch(build_macos, /codesign --verify[^"\n]*"\$dmg"/);
+});
+
+test("publish_release fails closed on dry_run and keeps git auth tokens out of CLI argv", () => {
+  const { publish_release } = parseJobs(workflow);
+  assert.match(publish_release, /needs\.preflight\.outputs\.dry_run == 'false'/);
+  assert.doesNotMatch(publish_release, /needs\.preflight\.outputs\.dry_run != 'true'/);
+  assert.match(publish_release, /GIT_CONFIG_VALUE_0="\$git_auth_header"/);
+  assert.doesNotMatch(publish_release, /-c "http\.\$\{GITHUB_SERVER_URL\}\/\.extraheader=/);
+});
+
+test("afterPack server compile-cache hook strips Apple, signing, and GitHub secrets from env", () => {
+  for (const prefix of ["APPLE_", "CSC_", "AMBLY_SIGNING_", "GH_", "GITHUB_"]) {
+    assert.ok(
+      compileCacheHook.includes(`name.startsWith("${prefix}")`),
+      `prepare-server-compile-cache.cjs must scrub ${prefix}*`,
+    );
+  }
 });
 
 test("prepare_release checks out before downloading explicit per-arch artifacts", () => {
