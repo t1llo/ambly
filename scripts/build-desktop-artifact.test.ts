@@ -22,7 +22,9 @@ import {
   readWorkspaceConfig,
   createBuildConfig,
   DESKTOP_FILE_EXCLUSIONS,
+  hasMacPasskeySigningConfiguration,
   packWindowsServerAsar,
+  renderMacHardenedRuntimeEntitlements,
   renderMacPasskeyEntitlements,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
@@ -998,6 +1000,50 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       /<key>com\.apple\.developer\.web-browser\.public-key-credential<\/key>\s*<true\/>/u,
     );
   });
+
+  it("renders non-restricted Hardened Runtime entitlements when macOS passkey signing is not configured", () => {
+    assert.isFalse(hasMacPasskeySigningConfiguration({}));
+    assert.isFalse(
+      hasMacPasskeySigningConfiguration({
+        T3CODE_CLERK_PUBLISHABLE_KEY: "pk_live_example",
+      }),
+    );
+    assert.isTrue(hasMacPasskeySigningConfiguration({ T3CODE_APPLE_TEAM_ID: "9TS78FTN37" }));
+    assert.isTrue(
+      hasMacPasskeySigningConfiguration({
+        T3CODE_MACOS_PROVISIONING_PROFILE: "/tmp/ambly.provisionprofile",
+      }),
+    );
+
+    const entitlements = renderMacHardenedRuntimeEntitlements();
+    assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");
+    assert.include(
+      entitlements,
+      "<key>com.apple.security.cs.allow-unsigned-executable-memory</key>",
+    );
+    assert.include(entitlements, "<key>com.apple.security.cs.disable-library-validation</key>");
+    assert.include(entitlements, "<key>com.apple.security.automation.apple-events</key>");
+    assert.include(entitlements, "<key>com.apple.security.device.camera</key>");
+    assert.include(entitlements, "<key>com.apple.security.device.audio-input</key>");
+    assert.notInclude(entitlements, "com.apple.application-identifier");
+    assert.notInclude(entitlements, "com.apple.developer.associated-domains");
+    assert.notInclude(entitlements, "keychain-access-groups");
+  });
+
+  it.effect(
+    "configures signed macOS builds with forceCodeSigning and optional provisioning profile",
+    () =>
+      Effect.gen(function* () {
+        const config = yield* createBuildConfig("mac", "dmg", "0.1.17", true, false, undefined, {
+          entitlementsPath: "/tmp/entitlements.mac.plist",
+        });
+        const mac = config.mac as Record<string, unknown>;
+        assert.strictEqual(config.forceCodeSigning, true);
+        assert.strictEqual(mac.entitlements, "/tmp/entitlements.mac.plist");
+        assert.notProperty(mac, "provisioningProfile");
+        assert.match(mac.sign as string, /scripts[\\/]sign-macos\.ts$/);
+      }),
+  );
 
   it.effect("signs Windows builds with signtool on Windows and the jsign hook elsewhere", () =>
     Effect.gen(function* () {
