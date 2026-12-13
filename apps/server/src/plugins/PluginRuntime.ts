@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- CommonJS cache invalidation needs synchronous realpath in the import tick.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- CommonJS cache invalidation needs synchronous realpath in the import tick.
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
 import * as NodeURL from "node:url";
@@ -136,7 +136,7 @@ const forgetCommonJsCache = (filePath: string): void => {
 const withinTimeout = <A>(work: Promise<A>, ms: number, label: string): Promise<A> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
-    // @effect-diagnostics-next-line globalTimers:off -- external module import timeout uses wall clock.
+    // oxlint-disable-next-line effecttsgo/global-timers -- external module import timeout uses wall clock.
     timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms.`)), ms);
   });
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));

@@ -5,14 +5,14 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
-  AuthSessionId,
-  EnvironmentId,
+  EventId,
   PluginId,
   ProjectId,
   ProviderInstanceId,
   ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
@@ -24,11 +24,15 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as PluginDiscovery from "./PluginDiscovery.ts";
 import * as PluginHttp from "./PluginHttp.ts";
 import * as PluginMcpHttp from "./PluginMcpHttp.ts";
@@ -574,27 +578,27 @@ describe("PluginRuntime", () => {
         yield* fs.writeFileString(path.join(baseDir, "outside.txt"), "top-secret");
 
         const pluginLayer = makePluginLayer(baseDir, baseDir);
-        const authLayer = Layer.mock(EnvironmentAuth.EnvironmentAuth)({
-          authenticateHttpRequest: (request) =>
-            request.headers.authorization === "Bearer valid-session"
-              ? Effect.succeed({
-                  sessionId: AuthSessionId.make("session-1"),
-                  subject: "test-user",
-                  method: "bearer-access-token" as const,
-                  scopes: [AuthOrchestrationReadScope, AuthOrchestrationOperateScope],
-                })
-              : Effect.fail(new EnvironmentAuth.ServerAuthMissingCredentialError({})),
-        });
+        const authLayer = EnvironmentAuth.layer.pipe(
+          Layer.provide(ManagedPolicy.layerTest()),
+          Layer.provide(ServerSecretStore.layer),
+          Layer.provide(ServerEnvironment.layerIdentity),
+          Layer.provide(pluginLayer),
+        );
         const services = yield* Layer.build(
           HttpRouter.serve(PluginHttp.layer, { disableListenLog: true }).pipe(
             Layer.provideMerge(NodeHttpServer.layerTest),
+            Layer.provideMerge(authLayer),
             Layer.provideMerge(pluginLayer),
-            Layer.provide(authLayer),
           ),
         );
+        const auth = Context.get(services, EnvironmentAuth.EnvironmentAuth);
         const runtime = Context.get(services, PluginRuntime.PluginRuntime);
         const pushGate = Context.get(services, PluginPushGate.PluginPushGate);
         const client = Context.get(services, HttpClient.HttpClient);
+        const session = yield* auth.issueSession({
+          subject: "test-user",
+          scopes: [AuthOrchestrationReadScope, AuthOrchestrationOperateScope],
+        });
 
         yield* runtime.install({
           kind: "local-copy",
@@ -610,7 +614,7 @@ describe("PluginRuntime", () => {
 
         const assetRes = yield* client.execute(
           HttpClientRequest.get("/api/plugins/http-plugin/assets/client.mjs").pipe(
-            HttpClientRequest.setHeader("authorization", "Bearer valid-session"),
+            HttpClientRequest.setHeader("authorization", `Bearer ${session.token}`),
           ),
         );
         assert.strictEqual(assetRes.status, 200);
@@ -621,7 +625,7 @@ describe("PluginRuntime", () => {
 
         const notModifiedRes = yield* client.execute(
           HttpClientRequest.get("/api/plugins/http-plugin/assets/client.mjs").pipe(
-            HttpClientRequest.setHeader("authorization", "Bearer valid-session"),
+            HttpClientRequest.setHeader("authorization", `Bearer ${session.token}`),
             HttpClientRequest.setHeader("if-none-match", etag),
           ),
         );
@@ -630,7 +634,7 @@ describe("PluginRuntime", () => {
         // Percent-encoded path traversal is blocked.
         const traversalRes = yield* client.execute(
           HttpClientRequest.get("/api/plugins/http-plugin/assets/..%2F..%2Foutside.txt").pipe(
-            HttpClientRequest.setHeader("authorization", "Bearer valid-session"),
+            HttpClientRequest.setHeader("authorization", `Bearer ${session.token}`),
           ),
         );
         assert.strictEqual(traversalRes.status, 404);
@@ -750,68 +754,82 @@ describe("PluginRuntime", () => {
       });
 
       const pluginLayer = makePluginLayer(baseDir, baseDir);
-      const envId = EnvironmentId.make("env-test");
       const providerId = ProviderInstanceId.make("codex");
-      const mcpRegistryLayer = Layer.mock(McpSessionRegistry.McpSessionRegistry)({
-        resolve: (token) => {
-          if (token === "token-a") {
-            return Effect.succeed({
-              environmentId: envId,
-              requestNamespace: "session-a",
-              thread: {
-                threadId: THREAD_A,
-                providerSessionId: "session-a",
-                providerInstanceId: providerId,
-              },
-              client: undefined,
-              capabilities: new Set(["orchestration"]),
-              issuedAt: 1,
-            });
-          }
-          if (token === "token-b") {
-            return Effect.succeed({
-              environmentId: envId,
-              requestNamespace: "session-b",
-              thread: {
-                threadId: THREAD_B,
-                providerSessionId: "session-b",
-                providerInstanceId: providerId,
-              },
-              client: undefined,
-              capabilities: new Set(["orchestration"]),
-              issuedAt: 1,
-            });
-          }
-          return Effect.undefined;
-        },
-      });
-      const projectionLayer = Layer.mock(ProjectionStore.ProjectionStoreV2)({
-        findThread: (threadId) =>
-          threadId === THREAD_A
-            ? Effect.succeed({
-                id: THREAD_A,
-                projectId: PROJECT_A,
-                worktreePath: baseDir,
-              } as never)
-            : threadId === THREAD_B
-              ? Effect.succeed({
-                  id: THREAD_B,
-                  projectId: PROJECT_B,
-                  worktreePath: baseDir,
-                } as never)
-              : Effect.succeed(null),
-      });
+      const serverEnvLayer = ServerEnvironment.layer.pipe(
+        Layer.provide(ServerSecretStore.layer),
+        Layer.provide(ServerSettings.layerTest()),
+        Layer.provide(pluginLayer),
+      );
+      const projectionLayer = ProjectionStore.layer.pipe(Layer.provide(pluginLayer));
+      const mcpRegistryLayer = McpSessionRegistry.layer.pipe(
+        Layer.provide(serverEnvLayer),
+        Layer.provide(pluginLayer),
+      );
 
       const services = yield* Layer.build(
         HttpRouter.serve(PluginMcpHttp.layer, { disableListenLog: true }).pipe(
+          Layer.provideMerge(mcpRegistryLayer),
+          Layer.provideMerge(projectionLayer),
           Layer.provideMerge(NodeHttpServer.layerTest),
           Layer.provideMerge(pluginLayer),
-          Layer.provide(mcpRegistryLayer),
-          Layer.provide(projectionLayer),
         ),
       );
       const runtime = Context.get(services, PluginRuntime.PluginRuntime);
+      const registry = Context.get(services, McpSessionRegistry.McpSessionRegistry);
+      const projectionStore = Context.get(services, ProjectionStore.ProjectionStoreV2);
       const client = Context.get(services, HttpClient.HttpClient);
+
+      const now = yield* DateTime.now;
+      for (const [threadId, projectId] of [
+        [THREAD_A, PROJECT_A],
+        [THREAD_B, PROJECT_B],
+      ] as const) {
+        yield* projectionStore.apply({
+          id: EventId.make(`event:create:${threadId}`),
+          type: "thread.created",
+          threadId,
+          occurredAt: now,
+          payload: {
+            createdBy: "user",
+            creationSource: "web",
+            id: threadId,
+            projectId,
+            title: `Thread ${threadId}`,
+            providerInstanceId: providerId,
+            modelSelection: {
+              instanceId: providerId,
+              model: "gpt-5.4",
+            },
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            branch: null,
+            worktreePath: baseDir,
+            activeProviderThreadId: null,
+            lineage: {
+              parentThreadId: null,
+              relationshipToParent: null,
+              rootThreadId: threadId,
+            },
+            forkedFrom: null,
+            createdAt: now,
+            updatedAt: now,
+            archivedAt: null,
+            settledOverride: null,
+            settledAt: null,
+            lastVisitedAt: null,
+            deletedAt: null,
+          },
+        });
+      }
+
+      const tokenA = (yield* registry.issue({
+        threadId: THREAD_A,
+        providerInstanceId: providerId,
+      })).config.authorizationHeader.slice("Bearer ".length);
+      const tokenB = (yield* registry.issue({
+        threadId: THREAD_B,
+        providerInstanceId: providerId,
+      })).config.authorizationHeader.slice("Bearer ".length);
 
       yield* runtime.install({
         kind: "local-copy",
@@ -843,7 +861,7 @@ describe("PluginRuntime", () => {
       );
       assert.strictEqual(
         (yield* postMcp(
-          "token-a",
+          tokenA,
           { jsonrpc: "2.0", id: 0, method: "initialize" },
           { origin: "https://evil.example" },
         )).status,
@@ -851,7 +869,7 @@ describe("PluginRuntime", () => {
       );
 
       // initialize returns plugin serverInfo and tool capability.
-      const initRes = yield* postMcp("token-a", {
+      const initRes = yield* postMcp(tokenA, {
         jsonrpc: "2.0",
         id: 1,
         method: "initialize",
@@ -869,7 +887,7 @@ describe("PluginRuntime", () => {
       assert.strictEqual(initJson.result.capabilities.tools.listChanged, true);
 
       // tools/list returns greet for in-scope project A and empty list for out-of-scope project B.
-      const listARes = yield* postMcp("token-a", {
+      const listARes = yield* postMcp(tokenA, {
         jsonrpc: "2.0",
         id: 2,
         method: "tools/list",
@@ -882,7 +900,7 @@ describe("PluginRuntime", () => {
         ["greet"],
       );
 
-      const listBRes = yield* postMcp("token-b", {
+      const listBRes = yield* postMcp(tokenB, {
         jsonrpc: "2.0",
         id: 3,
         method: "tools/list",
@@ -893,7 +911,7 @@ describe("PluginRuntime", () => {
       assert.deepStrictEqual(listBJson.result.tools, []);
 
       // tools/call succeeds for project A and returns isError=true for out-of-scope project B.
-      const callARes = yield* postMcp("token-a", {
+      const callARes = yield* postMcp(tokenA, {
         jsonrpc: "2.0",
         id: 4,
         method: "tools/call",
@@ -912,7 +930,7 @@ describe("PluginRuntime", () => {
         threadId: THREAD_A,
       });
 
-      const callBRes = yield* postMcp("token-b", {
+      const callBRes = yield* postMcp(tokenB, {
         jsonrpc: "2.0",
         id: 5,
         method: "tools/call",

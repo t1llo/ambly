@@ -236,7 +236,10 @@ const executeEnvironmentRequestCore = Effect.fnUntraced(function* <A, E, R>(
           authorization?._tag === "Dpop" &&
           rejectedAccessToken === undefined &&
           result.failure._tag === "EnvironmentAuthInvalidError" &&
-          result.failure.reason === "invalid_credential"
+          result.failure.reason === "invalid_credential" &&
+          (authorization.directConnection === undefined ||
+            (result.failure.credentialFailureReason !== "session_revoked" &&
+              result.failure.dpopFailureReason === undefined))
         ) {
           rejectedAccessToken = authorization.accessToken;
           continue;

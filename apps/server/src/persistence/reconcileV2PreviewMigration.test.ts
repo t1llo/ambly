@@ -8,6 +8,7 @@ import { migrationManifest, runMigrations } from "./Migrations.ts";
 import PullRequestFilesViewed from "./Migrations/053_PullRequestFilesViewed.ts";
 import RemoveRedundantProjectionIndexes from "./Migrations/056_RemoveRedundantProjectionIndexes.ts";
 import OrchestrationV2 from "./Migrations/055_OrchestrationV2.ts";
+import PluginKv from "./Migrations/136_PluginKv.ts";
 
 const seedPreview = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -112,7 +113,9 @@ describe("V2 preview upgrade", () => {
         [131, "WorkflowRunResultPreviews"],
         [132, "DropCommandReceiptSequenceIndex"],
         [133, "StripStoredToolOutputImageBytes"],
-        [134, "PluginKv"],
+        [134, "RefreshLinkLabelSearchText"],
+        [135, "ScheduledTaskGateScript"],
+        [136, "PluginKv"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);
@@ -164,5 +167,38 @@ describe("V2 preview upgrade", () => {
       }>`PRAGMA table_info(projection_threads)`;
       assert.ok(columns.some((column) => column.name === "auto_settle_disabled_at"));
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
+  it.effect(
+    "upgrades pre-merge Ambly databases that recorded 134_PluginKv without losing KV data",
+    () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* runMigrations({ toMigrationInclusive: 133 });
+        yield* Migrator.make({})({
+          loader: Migrator.fromRecord({ "134_PluginKv": PluginKv }),
+        });
+        yield* sql`
+        INSERT INTO plugin_kv (plugin_id, scope_key, key, value_json, updated_at)
+        VALUES ('push-gate', 'global', 'mode', '"strict"', '2026-12-13T00:00:00Z')
+      `;
+        assert.deepStrictEqual(yield* runMigrations(), [
+          [134, "RefreshLinkLabelSearchText"],
+          [135, "ScheduledTaskGateScript"],
+          [136, "PluginKv"],
+        ]);
+        assert.deepStrictEqual(yield* runMigrations(), []);
+        const history = yield* sql<{ readonly migration_id: number; readonly name: string }>`
+        SELECT migration_id, name FROM effect_sql_migrations ORDER BY migration_id
+      `;
+        assert.deepStrictEqual(
+          history.map((row) => [row.migration_id, row.name] as const),
+          migrationManifest,
+        );
+        const kvRows = yield* sql<{ readonly value_json: string }>`
+        SELECT value_json FROM plugin_kv WHERE plugin_id = 'push-gate' AND key = 'mode'
+      `;
+        assert.deepStrictEqual(kvRows, [{ value_json: '"strict"' }]);
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 });

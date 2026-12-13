@@ -43,6 +43,19 @@ function normalizeSecureUrl(value: string): string | null {
   }
 }
 
+function resolveConnectConfig() {
+  const clerkPublishableKey = trimNonEmpty(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+  const clerkJwtTemplate = trimNonEmpty(import.meta.env.VITE_CLERK_JWT_TEMPLATE);
+  const relayUrl = trimNonEmpty(import.meta.env.VITE_T3CODE_RELAY_URL);
+
+  // Keep each deployment's Clerk identity and relay together, even with a partial override.
+  if (!clerkPublishableKey && !clerkJwtTemplate && !relayUrl && typeof window !== "undefined") {
+    const bundled = window.desktopBridge?.connectConfig;
+    if (bundled) return bundled;
+  }
+  return { clerkPublishableKey, clerkJwtTemplate, relayUrl };
+}
+
 export function resolveCloudPublicConfig(
   options: { readonly allowConnect?: boolean } = {},
 ): CloudPublicConfig {
@@ -59,14 +72,11 @@ export function resolveCloudPublicConfig(
       },
     };
   }
+  const { clerkPublishableKey, clerkJwtTemplate, relayUrl } = resolveConnectConfig();
   return {
-    clerkPublishableKey: trimNonEmpty(
-      import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined,
-    ),
-    clerkJwtTemplate: trimNonEmpty(import.meta.env.VITE_CLERK_JWT_TEMPLATE as string | undefined),
-    relayUrl: normalizeSecureRelayUrl(
-      (import.meta.env.VITE_T3CODE_RELAY_URL as string | undefined) ?? "",
-    ),
+    clerkPublishableKey,
+    clerkJwtTemplate,
+    relayUrl: normalizeSecureRelayUrl(relayUrl ?? ""),
     relayTracing: {
       tracesUrl: normalizeSecureUrl(
         (import.meta.env.VITE_RELAY_OTLP_TRACES_URL as string | undefined) ?? "",
@@ -110,11 +120,24 @@ export function resolveRelayTracingConfig() {
     : null;
 }
 
-export function hasCloudPublicConfig(options: { readonly allowConnect?: boolean } = {}): boolean {
-  if (!(options.allowConnect ?? T3_CONNECT_ENABLED)) {
-    return false;
+function isCloudPublicConfig(
+  value: CloudPublicConfig | { readonly allowConnect?: boolean },
+): value is CloudPublicConfig {
+  return "clerkPublishableKey" in value;
+}
+
+export function hasCloudPublicConfig(
+  configOrOptions: CloudPublicConfig | { readonly allowConnect?: boolean } = {},
+): boolean {
+  let config: CloudPublicConfig;
+  if (isCloudPublicConfig(configOrOptions)) {
+    config = configOrOptions;
+  } else {
+    if (!(configOrOptions.allowConnect ?? T3_CONNECT_ENABLED)) {
+      return false;
+    }
+    config = resolveCloudPublicConfig(configOrOptions);
   }
-  const config = resolveCloudPublicConfig(options);
   if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
     return false;
   }

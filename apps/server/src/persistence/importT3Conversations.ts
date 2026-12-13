@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Uses node:sqlite read-only snapshots, O_NOFOLLOW file reads, and atomic hard-link publishing.
+// oxlint-disable effecttsgo/node-builtin-import -- Uses node:sqlite read-only snapshots, O_NOFOLLOW file reads, and atomic hard-link publishing.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";

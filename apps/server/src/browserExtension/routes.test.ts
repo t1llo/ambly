@@ -22,10 +22,14 @@ const serve = Effect.gen(function* () {
       Layer.provideMerge(NodeHttpServer.layerTest),
       Layer.provideMerge(hubLayer),
       Layer.provide(
-        Layer.mock(BrowserExtensionPairing, {
-          secret: Effect.succeedSome(SECRET),
-          cdpToken: Effect.succeed(CDP_TOKEN),
-        }),
+        Layer.succeed(
+          BrowserExtensionPairing,
+          BrowserExtensionPairing.of({
+            secret: Effect.succeedSome(SECRET),
+            pairingCode: () => Effect.succeed("unused"),
+            cdpToken: Effect.succeed(CDP_TOKEN),
+          }),
+        ),
       ),
       Layer.provide(NodeCrypto.layer),
     ),

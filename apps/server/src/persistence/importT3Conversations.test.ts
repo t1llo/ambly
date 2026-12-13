@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Reads fixture bytes directly to verify the source database is byte-identical after import.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads fixture bytes directly to verify the source database is byte-identical after import.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
