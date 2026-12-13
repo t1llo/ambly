@@ -76,7 +76,8 @@ function makeMockTailscaleLayer(input: {
       );
     }),
   );
-  const net = Layer.mock(NetService.NetService, {
+  const net = Layer.succeed(NetService.NetService, {
+    ...NetService.make(),
     hasListenerOnHost: (port) => Effect.succeed(input.livePorts.has(port)),
   });
   return Layer.mergeAll(NodeServices.layer, spawner, net);

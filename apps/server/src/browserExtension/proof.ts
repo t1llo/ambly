@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - HMAC and constant-time compare have no Effect equivalent.
+// oxlint-disable effecttsgo/node-builtin-import -- HMAC and constant-time compare have no Effect equivalent.
 import * as NodeCrypto from "node:crypto";
 
 export type ProofLabel = "extension" | "server";
