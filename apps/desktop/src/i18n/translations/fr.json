@@ -20,6 +20,11 @@
   "124158efd50f261b": "macOS a empêché T3 Code d’utiliser votre micro",
   "1314a9133a4e95ce": "Démarrer la lecture",
   "13f27d376c8c4090": "Une nouvelle version de Ambly est prête à être installée.",
+  "1539ed4f5d49e794": [
+    "Saisissez l’URL racine d’un serveur de développement ",
+    ["appName"],
+    " actif sur cet appareil, votre réseau local ou votre tailnet."
+  ],
   "15966797423d9820": "Faire confiance à ce serveur d’interface ?",
   "1c8e973bb25992de": ["Ambly ", ["version"], " est disponible."],
   "1c99bdb4ea717497": [["host"], " a un certificat non fiable"],
@@ -73,7 +78,10 @@
   "5fc83e63e028cfed": "Aperçu du navigateur",
   "60372d4553a730fd": "Obtenez une autre version depuis la page des versions.",
   "6069b77385e41eb0": "Copier vos conversations et pièces jointes depuis T3 Code ? Les données de T3 Code ne sont pas modifiées.",
-  "64e0499bb84f2dbc": "Saisissez l’URL racine d’un serveur de développement T3 Code actif sur cet appareil, votre réseau local ou votre tailnet.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " chargera cette interface au démarrage. Revenez à l’originale via Affichage."
+  ],
   "65b878f79a7dbd5a": "Rétablir l’interface par défaut",
   "65f3b974446a77d7": "Copier le lien",
   "683ee862a8f20cb3": "Tout afficher",
@@ -108,7 +116,6 @@
   "9729883c44cfa502": "Fenêtre",
   "986a47a9a75b3176": "Utiliser le frontend intégré",
   "9a977b37cce7d9ea": "Clé d’accès sans nom",
-  "a2177e063575e325": "T3 Code chargera cette interface au démarrage. Revenez à l’originale via Affichage.",
   "a99041bf11de0677": "Configuration du bureau",
   "adb80c5e0028772a": "Faites-lui confiance uniquement si vous savez que ce certificat appartient au site. Effacer les cookies de ce profil de navigateur l’oublie.",
   "b1ae3d5ae4066f18": [["origin"], " veut utiliser votre micro"],

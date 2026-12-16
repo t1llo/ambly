@@ -12440,6 +12440,13 @@
   "851047236f2ca6d3": "Für dieses Modell gibt es bereits eine Zeile. Bearbeite seine Preise dort.",
   "851cfdd5c0526192": "Pull-Request-Vorlagen auf Standard zurücksetzen",
   "851e344cd1d660bb": "Zeilenumbruch deaktivieren",
+  "851f15eec2ea8e4e": [
+    "Willkommen bei ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "852caba091be79ab": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
   "853f8ef3cf7eddc8": "Eingabe",
   "85474a0da7454f91": "Verwende die Tastenkürzel-Einstellungsdatei deines Desktops. Ein eigenes --config oder NIRI_CONFIG kann ihren Ort ändern.",
@@ -22228,7 +22235,6 @@
   "edde0b7e8a04b15b": "Commits werden geladen...",
   "ede60430012b40b4": ["CPU-Spitze ", ["percent"], " %"],
   "edf15df3ca3a5494": ["Instanz ", ["instanceId"], " löschen"],
-  "edf393ff951b533a": "Willkommen bei T3 Code",
   "edf6969e56e3b571": "Trennen fehlgeschlagen.",
   "edfb4e1dda239c75": [
     "Diese Sitzung kann die Anbieter von ",

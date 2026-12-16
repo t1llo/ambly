@@ -1,3 +1,4 @@
+import { AMBLY_APP_NAME } from "@t3tools/shared/amblyBrand";
 import { getLocale, msg } from "gt-i18n";
 
 import type { CustomFrontendSource } from "../app/DesktopCustomFrontend.ts";
@@ -77,7 +78,7 @@ footer a:hover { color: var(--text); text-decoration: underline; }
 <form action="${PICKER_ORIGIN}/use">
 <header>
 <h1>${escapeHtml(m(msg("Custom frontend")))}</h1>
-<p>${escapeHtml(m(msg("T3 Code will load this frontend at startup. Switch back anytime from View.")))}</p>
+<p>${escapeHtml(m(msg`${{ appName: AMBLY_APP_NAME }} will load this frontend at startup. Switch back anytime from View.`))}</p>
 </header>
 <div>
 <div class="field">

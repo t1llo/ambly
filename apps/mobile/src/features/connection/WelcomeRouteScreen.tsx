@@ -1,5 +1,6 @@
 import { useAuth } from "@clerk/expo";
 import { useAtomValue } from "@effect/atom-react";
+import { AMBLY_APP_NAME } from "@t3tools/shared/amblyBrand";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import { useEffect } from "react";
@@ -69,7 +70,7 @@ export function WelcomeRouteScreen() {
             className="text-center font-t3-bold text-white"
             style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25 }}
           >
-            {gt`Welcome to ${{ product: "T3 Code" }}`}
+            {gt`Welcome to ${{ product: AMBLY_APP_NAME }}`}
           </Text>
           <Text
             className="mt-3 max-w-[246px] text-center"

@@ -12343,6 +12343,13 @@
   "851047236f2ca6d3": "Modellen har redan en rad. Redigera dess priser där.",
   "851cfdd5c0526192": "Återställ mallar för pull requests till standard",
   "851e344cd1d660bb": "Inaktivera radbrytning",
+  "851f15eec2ea8e4e": [
+    "Välkommen till ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
   "853f8ef3cf7eddc8": "Indata",
   "85474a0da7454f91": "Använd skrivbordsmiljöns inställningsfil för kortkommandon. En anpassad --config eller NIRI_CONFIG kan ändra dess plats.",
@@ -22020,7 +22027,6 @@
   "edde0b7e8a04b15b": "Läser in commits...",
   "ede60430012b40b4": ["CPU topp ", ["percent"], " %"],
   "edf15df3ca3a5494": ["Ta bort instansen ", ["instanceId"]],
-  "edf393ff951b533a": "Välkommen till T3 Code",
   "edf6969e56e3b571": "Det gick inte att koppla från.",
   "edfb4e1dda239c75": [
     "Den här sessionen kan visa leverantörerna för ",

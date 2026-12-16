@@ -20,6 +20,11 @@
   "124158efd50f261b": "macOS har blockerat T3 Code från att använda din mikrofon",
   "1314a9133a4e95ce": "Börja tala",
   "13f27d376c8c4090": "En ny version av Ambly är redo att installeras.",
+  "1539ed4f5d49e794": [
+    "Ange rotadressen till en aktiv ",
+    ["appName"],
+    "-utvecklingsserver på den här enheten, i ditt lokala nätverk eller i ditt tailnet."
+  ],
   "15966797423d9820": "Litar du på den här gränssnittsservern?",
   "1c8e973bb25992de": ["Ambly ", ["version"], " är tillgänglig."],
   "1c99bdb4ea717497": [["host"], " har ett certifikat som inte är betrott"],
@@ -73,7 +78,10 @@
   "5fc83e63e028cfed": "Förhandsvisning i webbläsaren",
   "60372d4553a730fd": "Hämta en annan version från versionssidan.",
   "6069b77385e41eb0": "Kopiera dina konversationer och bilagor från T3 Code? T3 Codes data ändras inte.",
-  "64e0499bb84f2dbc": "Ange rotadressen till en aktiv T3 Code-utvecklingsserver på den här enheten, i ditt lokala nätverk eller i ditt tailnet.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " läser in gränssnittet vid start. Du kan byta tillbaka när som helst via Visa."
+  ],
   "65b878f79a7dbd5a": "Återställ standardgränssnittet",
   "65f3b974446a77d7": "Kopiera länk",
   "683ee862a8f20cb3": "Visa alla",
@@ -108,7 +116,6 @@
   "9729883c44cfa502": "Fönster",
   "986a47a9a75b3176": "Använd det medföljande gränssnittet",
   "9a977b37cce7d9ea": "Namnlös lösenordsnyckel",
-  "a2177e063575e325": "T3 Code läser in gränssnittet vid start. Du kan byta tillbaka när som helst via Visa.",
   "a99041bf11de0677": "Skrivbordskonfiguration",
   "adb80c5e0028772a": "Lita bara på det om du vet att certifikatet tillhör webbplatsen. Om du rensar cookies i den här webbläsarprofilen glöms det.",
   "b1ae3d5ae4066f18": [["origin"], " vill använda din mikrofon"],

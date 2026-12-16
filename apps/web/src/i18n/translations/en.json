@@ -12270,6 +12270,13 @@
   "851047236f2ca6d3": "This model already has a row. Edit its prices there.",
   "851cfdd5c0526192": "Reset pull request templates to default",
   "851e344cd1d660bb": "Disable line wrap",
+  "851f15eec2ea8e4e": [
+    "Welcome to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "853f8ef3cf7eddc8": "Input",
   "85474a0da7454f91": "Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.",
@@ -21894,7 +21901,6 @@
   "edde0b7e8a04b15b": "Loading commits...",
   "ede60430012b40b4": ["CPU peak ", ["percent"], "%"],
   "edf15df3ca3a5494": ["Delete instance ", ["instanceId"]],
-  "edf393ff951b533a": "Welcome to T3 Code",
   "edf6969e56e3b571": "Failed to disconnect.",
   "edfb4e1dda239c75": [
     "This session can view ",

@@ -20,6 +20,11 @@
   "124158efd50f261b": "macOS ha impedido que T3 Code use tu micrófono",
   "1314a9133a4e95ce": "Iniciar lectura",
   "13f27d376c8c4090": "Una nueva versión de Ambly está lista para instalarse.",
+  "1539ed4f5d49e794": [
+    "Introduce la URL raíz de un servidor de desarrollo de ",
+    ["appName"],
+    " activo en este dispositivo, en tu LAN o en tu tailnet."
+  ],
   "15966797423d9820": "¿Confías en este servidor de interfaz?",
   "1c8e973bb25992de": ["Ambly ", ["version"], " está disponible."],
   "1c99bdb4ea717497": [["host"], " tiene un certificado que no es de confianza"],
@@ -73,7 +78,10 @@
   "5fc83e63e028cfed": "Vista previa del navegador",
   "60372d4553a730fd": "Consigue otra versión en la página de versiones.",
   "6069b77385e41eb0": "¿Copiar tus conversaciones y archivos adjuntos desde T3 Code? Los datos de T3 Code no se modifican.",
-  "64e0499bb84f2dbc": "Introduce la URL raíz de un servidor de desarrollo de T3 Code activo en este dispositivo, en tu LAN o en tu tailnet.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " cargará esta interfaz al iniciarse. Puedes volver a la anterior desde Ver."
+  ],
   "65b878f79a7dbd5a": "Restaurar interfaz predeterminada",
   "65f3b974446a77d7": "Copiar enlace",
   "683ee862a8f20cb3": "Mostrar todo",
@@ -108,7 +116,6 @@
   "9729883c44cfa502": "Ventana",
   "986a47a9a75b3176": "Usar el frontend incluido",
   "9a977b37cce7d9ea": "Llave de acceso sin nombre",
-  "a2177e063575e325": "T3 Code cargará esta interfaz al iniciarse. Puedes volver a la anterior desde Ver.",
   "a99041bf11de0677": "Configuración de escritorio",
   "adb80c5e0028772a": "Confía en él solo si sabes que este certificado pertenece al sitio. Al borrar las cookies de este perfil del navegador se olvida.",
   "b1ae3d5ae4066f18": [["origin"], " quiere usar tu micrófono"],

@@ -20,6 +20,11 @@
   "124158efd50f261b": "macOS blocked T3 Code from using your microphone",
   "1314a9133a4e95ce": "Start Speaking",
   "13f27d376c8c4090": "A new version of Ambly is ready to install.",
+  "1539ed4f5d49e794": [
+    "Enter the root URL of a running ",
+    ["appName"],
+    " development server on this device, your LAN or your tailnet."
+  ],
   "15966797423d9820": "Trust this frontend server?",
   "1c8e973bb25992de": ["Ambly ", ["version"], " is available."],
   "1c99bdb4ea717497": [["host"], " has an untrusted certificate"],
@@ -73,7 +78,10 @@
   "5fc83e63e028cfed": "Browser preview",
   "60372d4553a730fd": "Get a different version from the releases page.",
   "6069b77385e41eb0": "Copy your conversations and attachments from T3 Code? T3 Code's data is not changed.",
-  "64e0499bb84f2dbc": "Enter the root URL of a running T3 Code development server on this device, your LAN or your tailnet.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " will load this frontend at startup. Switch back anytime from View."
+  ],
   "65b878f79a7dbd5a": "Restore Default Frontend",
   "65f3b974446a77d7": "Copy Link",
   "683ee862a8f20cb3": "Show All",
@@ -108,7 +116,6 @@
   "9729883c44cfa502": "Window",
   "986a47a9a75b3176": "Use bundled frontend",
   "9a977b37cce7d9ea": "Unnamed passkey",
-  "a2177e063575e325": "T3 Code will load this frontend at startup. Switch back anytime from View.",
   "a99041bf11de0677": "Desktop config",
   "adb80c5e0028772a": "Trust it only if you know this certificate belongs to the site. Clearing this browser profile's cookies forgets it.",
   "b1ae3d5ae4066f18": [["origin"], " wants to use your microphone"],

@@ -12482,6 +12482,13 @@
   "851047236f2ca6d3": "Ce modèle a déjà une ligne. Modifiez ses prix à cet endroit.",
   "851cfdd5c0526192": "Réinitialiser les modèles de pull request à la valeur par défaut",
   "851e344cd1d660bb": "Désactiver le retour à la ligne",
+  "851f15eec2ea8e4e": [
+    "Bienvenue dans ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "852caba091be79ab": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier T3 home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
   "853f8ef3cf7eddc8": "Réponse",
   "85474a0da7454f91": "Utilisez le fichier de paramètres des raccourcis de votre bureau. Un --config personnalisé ou NIRI_CONFIG peut changer son emplacement.",
@@ -22260,7 +22267,6 @@
   "edde0b7e8a04b15b": "Chargement des commits...",
   "ede60430012b40b4": ["Pic CPU ", ["percent"], " %"],
   "edf15df3ca3a5494": ["Supprimer l’instance ", ["instanceId"]],
-  "edf393ff951b533a": "Bienvenue dans T3 Code",
   "edf6969e56e3b571": "Échec de la déconnexion.",
   "edfb4e1dda239c75": [
     "Cette session peut afficher les fournisseurs de ",

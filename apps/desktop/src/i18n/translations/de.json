@@ -19,6 +19,11 @@
   "124158efd50f261b": "macOS hat T3 Code den Zugriff auf dein Mikrofon verweigert",
   "1314a9133a4e95ce": "Sprachausgabe starten",
   "13f27d376c8c4090": "Eine neue Version von Ambly ist bereit zur Installation.",
+  "1539ed4f5d49e794": [
+    "Gib die Basis-URL eines laufenden ",
+    ["appName"],
+    "-Entwicklungsservers auf diesem Gerät, im LAN oder im Tailnet ein."
+  ],
   "15966797423d9820": "Diesem Frontend-Server vertrauen?",
   "1c8e973bb25992de": ["Ambly ", ["version"], " ist verfügbar."],
   "1c99bdb4ea717497": [["host"], " hat ein nicht vertrauenswürdiges Zertifikat"],
@@ -72,7 +77,10 @@
   "5fc83e63e028cfed": "Browservorschau",
   "60372d4553a730fd": "Hol dir eine andere Version von der Release-Seite.",
   "6069b77385e41eb0": "Unterhaltungen und Anhänge aus T3 Code kopieren? Die Daten von T3 Code werden nicht verändert.",
-  "64e0499bb84f2dbc": "Gib die Basis-URL eines laufenden T3 Code-Entwicklungsservers auf diesem Gerät, im LAN oder im Tailnet ein.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " lädt dieses Frontend beim Start. Über „Ansicht“ kannst du jederzeit zurückwechseln."
+  ],
   "65b878f79a7dbd5a": "Standard-Frontend wiederherstellen",
   "65f3b974446a77d7": "Link kopieren",
   "683ee862a8f20cb3": "Alle einblenden",
@@ -107,7 +115,6 @@
   "9729883c44cfa502": "Fenster",
   "986a47a9a75b3176": "Mitgeliefertes Frontend verwenden",
   "9a977b37cce7d9ea": "Unbenannter Passkey",
-  "a2177e063575e325": "T3 Code lädt dieses Frontend beim Start. Über „Ansicht“ kannst du jederzeit zurückwechseln.",
   "a99041bf11de0677": "Desktop-Konfiguration",
   "adb80c5e0028772a": "Vertraue ihm nur, wenn du weißt, dass dieses Zertifikat zur Website gehört. Beim Löschen der Cookies dieses Browserprofils wird es vergessen.",
   "b1ae3d5ae4066f18": [["origin"], " möchte dein Mikrofon verwenden"],

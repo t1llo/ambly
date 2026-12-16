@@ -1,3 +1,4 @@
+import { AMBLY_APP_NAME } from "@t3tools/shared/amblyBrand";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FiberHandle from "effect/FiberHandle";
@@ -169,9 +170,7 @@ const make = Effect.gen(function* () {
       if (!next) {
         return "server" in input
           ? m(
-              msg(
-                "Enter the root URL of a running T3 Code development server on this device, your LAN or your tailnet.",
-              ),
+              msg`Enter the root URL of a running ${{ appName: AMBLY_APP_NAME }} development server on this device, your LAN or your tailnet.`,
             )
           : m(msg("Enter the full path to a build folder containing index.html."));
       }

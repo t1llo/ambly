@@ -20,6 +20,11 @@
   "124158efd50f261b": "O macOS impediu o T3 Code de usar seu microfone",
   "1314a9133a4e95ce": "Iniciar fala",
   "13f27d376c8c4090": "Uma nova versão do Ambly está pronta para instalar.",
+  "1539ed4f5d49e794": [
+    "Digite a URL raiz de um servidor de desenvolvimento do ",
+    ["appName"],
+    " ativo neste dispositivo, na sua rede local ou na sua tailnet."
+  ],
   "15966797423d9820": "Confiar neste servidor de interface?",
   "1c8e973bb25992de": ["O Ambly ", ["version"], " está disponível."],
   "1c99bdb4ea717497": [["host"], " tem um certificado não confiável"],
@@ -73,7 +78,11 @@
   "5fc83e63e028cfed": "Pré-visualização do navegador",
   "60372d4553a730fd": "Obtenha outra versão na página de versões.",
   "6069b77385e41eb0": "Copiar suas conversas e anexos do T3 Code? Os dados do T3 Code não são alterados.",
-  "64e0499bb84f2dbc": "Digite a URL raiz de um servidor de desenvolvimento do T3 Code ativo neste dispositivo, na sua rede local ou na sua tailnet.",
+  "64080aa390f14a0e": [
+    "O ",
+    ["appName"],
+    " carregará esta interface ao iniciar. Você pode voltar à anterior em Exibir."
+  ],
   "65b878f79a7dbd5a": "Restaurar interface padrão",
   "65f3b974446a77d7": "Copiar link",
   "683ee862a8f20cb3": "Mostrar tudo",
@@ -108,7 +117,6 @@
   "9729883c44cfa502": "Janela",
   "986a47a9a75b3176": "Usar o frontend incluído",
   "9a977b37cce7d9ea": "Chave de acesso sem nome",
-  "a2177e063575e325": "O T3 Code carregará esta interface ao iniciar. Você pode voltar à anterior em Exibir.",
   "a99041bf11de0677": "Configuração do desktop",
   "adb80c5e0028772a": "Confie nele só se você souber que este certificado pertence ao site. Limpar os cookies deste perfil do navegador faz com que ele seja esquecido.",
   "b1ae3d5ae4066f18": [["origin"], " quer usar seu microfone"],

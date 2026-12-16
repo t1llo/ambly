@@ -20,6 +20,11 @@
   "124158efd50f261b": "macOS zablokował T3 Code możliwość korzystania z mikrofonu",
   "1314a9133a4e95ce": "Rozpocznij czytanie",
   "13f27d376c8c4090": "Nowa wersja Ambly jest gotowa do instalacji.",
+  "1539ed4f5d49e794": [
+    "Podaj główny adres URL działającego serwera deweloperskiego ",
+    ["appName"],
+    " na tym urządzeniu, w sieci LAN lub w sieci Tailscale."
+  ],
   "15966797423d9820": "Ufać temu serwerowi interfejsu?",
   "1c8e973bb25992de": ["Dostępny jest Ambly ", ["version"], "."],
   "1c99bdb4ea717497": [["host"], " używa niezaufanego certyfikatu"],
@@ -73,7 +78,10 @@
   "5fc83e63e028cfed": "Podgląd w przeglądarce",
   "60372d4553a730fd": "Inną wersję znajdziesz na stronie wydań.",
   "6069b77385e41eb0": "Skopiować rozmowy i załączniki z T3 Code? Dane T3 Code nie zostaną zmienione.",
-  "64e0499bb84f2dbc": "Podaj główny adres URL działającego serwera deweloperskiego T3 Code na tym urządzeniu, w sieci LAN lub w sieci Tailscale.",
+  "64080aa390f14a0e": [
+    ["appName"],
+    " wczyta ten interfejs przy uruchomieniu. W każdej chwili możesz wrócić do wbudowanego interfejsu w menu Widok."
+  ],
   "65b878f79a7dbd5a": "Przywróć domyślny interfejs",
   "65f3b974446a77d7": "Kopiuj link",
   "683ee862a8f20cb3": "Pokaż wszystkie",
@@ -108,7 +116,6 @@
   "9729883c44cfa502": "Okno",
   "986a47a9a75b3176": "Użyj wbudowanego frontendu",
   "9a977b37cce7d9ea": "Klucz dostępu bez nazwy",
-  "a2177e063575e325": "T3 Code wczyta ten interfejs przy uruchomieniu. W każdej chwili możesz wrócić do wbudowanego interfejsu w menu Widok.",
   "a99041bf11de0677": "Konfiguracja pulpitu",
   "adb80c5e0028772a": "Zaufaj, tylko jeśli wiesz, że ten certyfikat należy do tej witryny. Wyczyszczenie plików cookie tego profilu przeglądarki spowoduje utratę zaufania.",
   "b1ae3d5ae4066f18": [["origin"], " chce korzystać z Twojego mikrofonu"],
