@@ -101,6 +101,7 @@ import {
   workEntryRawCommand,
   buildToolCallExpandedBody,
   sliceThoughtPreviewSource,
+  thoughtPreviewDirection,
   thoughtPreviewMarkdown,
 } from "./TimelineWorkEntryRow.logic";
 import { inspectorHasDetail, inspectorRepeatsLabel } from "./V2ItemInspector.logic";
@@ -602,6 +603,8 @@ function WorkEntryLogRowBody(props: WorkEntryRowProps) {
         ? gt`Thinking`
         : gt`Thought`
       : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
+  const thoughtPreview =
+    isReasoning && !expanded ? sliceThoughtPreviewSource(workEntry.detail ?? previewText) : null;
   const item = workEntry.projectedItem?.item;
   const labelOnly = item !== undefined && inspectorRepeatsLabel(item, previewText);
   // An opened edit row wraps a cut-off file name, since its panel no longer repeats the path.
@@ -919,11 +922,12 @@ function WorkEntryLogRowBody(props: WorkEntryRowProps) {
                 selectableLabel && "select-text!",
                 headingClass,
               )}
+              dir={thoughtPreview === null ? undefined : thoughtPreviewDirection(thoughtPreview)}
             >
-              {isReasoning && !expanded ? (
+              {thoughtPreview !== null ? (
                 <ChatMarkdown
                   inline
-                  text={sliceThoughtPreviewSource(workEntry.detail ?? previewText)}
+                  text={thoughtPreview}
                   cwd={ctx.markdownCwd}
                   parseRawHtml={false}
                   extensions={

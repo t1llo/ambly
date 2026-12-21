@@ -376,7 +376,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
 
               <div
                 data-thread-details-unit
-                className="not-has-[[data-thread-details-block]:not(:empty)]:hidden border-border/65 [[data-thread-details-builtin]:has([data-thread-details-block]:not(:empty))~&]:border-t"
+                className="not-has-[[data-thread-details-block]>*]:hidden border-border/65 [[data-thread-details-builtin]:has([data-thread-details-block]>*)~&]:border-t"
               >
                 <div data-thread-details-block>
                   <PluginThreadDetailsBlocks
@@ -389,8 +389,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 </div>
               </div>
 
-              {/* Shown only when no section above has content, so an emptied card can be refilled. */}
-              <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">
+              {/* Shown only when no section above has content, so an emptied card can be refilled.
+                  `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
+              <div className="p-2 group-has-[[data-thread-details-block]>*]/details-items:hidden">
                 <ThreadDetailsControl
                   size="xs"
                   variant="ghost"

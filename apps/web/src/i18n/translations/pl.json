@@ -2125,18 +2125,6 @@
   "16aa88bba52da633": "Przygotowywanie...",
   "16c02d4e869171fd": "Kontekst skompaktowany",
   "16c4d5f3c37666d0": "Zresetuj początek nowych worktree od zdalnego repo do domyślnego",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "few": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
-        "many": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
-        "one": ["Błąd dostawcy po ", ["progress"], " ponownej próbie"],
-        "other": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Sprawdź, czy reverse proxy przed ",
     ["host"],
@@ -3390,6 +3378,7 @@
     ", z otwartym na niej wątkiem."
   ],
   "24d6ed67b6dcbe09": "Pliki",
+  "24d9cbd49d4a3685": "Połączenie zerwało się, zanim to się zakończyło.",
   "24e2372c24823798": "Wybierz datę uśpienia",
   "24ea0f1c7bd46287": "Automatyczne scalanie (scalanie fast-forward)",
   "24eea689f67a94a3": "Uruchomiono przepływ pracy",
@@ -3535,6 +3524,18 @@
   "2628614d596fcd69": "Uruchom ponownie i wyłącz",
   "262b629fedc268a3": "Morski",
   "26385d745de3bcb3": "Przewiń przeglądarkę podglądu",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Dostawca odzyskany (", ["progress"], " ponowne próby)"],
+        "many": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"],
+        "one": ["Dostawca odzyskany (", ["progress"], " ponowna próba)"],
+        "other": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Instalowanie · ", ["downloaded"], " z ", ["total"], " MB"],
   "264293d91243f251": [
     "Otwórz w ",
@@ -3600,6 +3601,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code obsługuje logowanie do serwerów MCP przez HTTP. Jeśli logujesz się gdzie indziej, zaloguj się ponownie tutaj. Gdy T3 Code pozna narzędzia, Claude uruchomi serwery poleceń przy pierwszym użyciu. Aby uruchamiać serwer w każdej sesji, wybierz Ustawienia → Narzędzia. Zmiany zaczną obowiązywać po ponownym uruchomieniu agenta.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6972,7 +6974,6 @@
   "465f0a0a3fb6f95c": "Wyślij załączniki",
   "465febf92b6bed6c": "Odświeżanie diff…",
   "466fedece1f482ae": "Model",
-  "4674823505f89562": "Agenci łączą się z serwerami HTTP MCP przez T3 Code, który się na nich loguje i trzyma logowanie poza konfiguracją agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączają się po ponownym uruchomieniu agenta.",
   "467875da50db85b7": "nowy wątek projekt dostawca wnioskowanie wysiłek",
   "467c8192b9726ba6": "Cofnij dokończenie wątku",
   "4680723b6d1db669": [
@@ -7582,6 +7583,7 @@
   "4c02201b4a55b4e9": "Plik do odczytania",
   "4c036a30f07c7caf": ["Ostatnio połączono ", ["time"]],
   "4c0ada2e443d6ec8": "Zrób commit lub stash lokalnych zmian przed pushem.",
+  "4c0c891c91aca1dd": "Nie udało się oznaczyć wątku jako nieprzeczytanego",
   "4c20bbeb65e064d1": "Piątek",
   "4c322a734555389a": "Najmniejszy",
   "4c34950054e6bfaf": "Skala szarości",
@@ -7795,18 +7797,6 @@
   "4e8cd5d0917d4178": "to urządzenie",
   "4e9261fd5a8a796f": ["Przechwycenie ", ["id"], ": ", ["error"]],
   "4ea34a7a4ea1a5fe": "Próbowano sprawdzić powiązane pull requesty",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "few": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
-        "many": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
-        "one": ["Osiągnięto limit użycia po ", ["progress"], " ponownej próbie"],
-        "other": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Zresetuj potwierdzenie odpięcia do domyślnego",
   "4eb7f15cce666cb4": "Usunięto gałąź",
   "4ec0de91eee41e29": ["Użycie tokenu agent-urządzenia tego komputera (", ["signedInAs"], ")."],
@@ -7994,6 +7984,7 @@
   "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
   "4ffd62e969e2e7f8": "To repozytorium nie ma etykiet.",
   "500858aa642a94f8": "Konfigurowanie, instalowanie, logowanie się i aktualizowanie dostawców oraz źródeł użycia.",
+  "500ee9f256ddaf2f": "Niezaufany certyfikat",
   "5012753505e77a68": "Wejście",
   "5013d99244264f02": [["environment"], ": tylko ręcznie"],
   "501f7cad16bb6365": "Uruchomiono",
@@ -8283,6 +8274,18 @@
   "52c1065afd9755da": "Napisz",
   "52cc0414cbdbfbcf": "onboarding konfiguracja pierwsze uruchomienie zaczynamy agenci import projekty",
   "52cc62b0f93983f8": "Host odmówił. Sprawdź, czy masz dostęp do zapisu w tym repozytorium i czy te osoby wciąż mają do niego dostęp.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
+        "many": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
+        "one": ["Osiągnięto limit użycia po ", ["progress"], " ponownej próbie"],
+        "other": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Ta sama wysokość",
   "52d8d9d6e2c07f51": "Nie udało się połączyć z hostem SSH.",
   "52e0f2acd8eefc92": "Załączony obraz",
@@ -11879,6 +11882,7 @@
   ],
   "75a44bdd14d5f8f2": "Komentarz",
   "75aebd806f505fd2": "Nie udało się pobrać modelu",
+  "75bda118b81be0be": "Podczas sprawdzania opcji logowania T3 Code nie mógł zweryfikować certyfikatu TLS serwera MCP. Jeśli korzystasz z prywatnego urzędu certyfikacji, ustaw NODE_EXTRA_CA_CERTS na ścieżkę do jego pliku PEM i uruchom ponownie serwer T3 Code.",
   "75c450c2fa57ab13": "Ten motyw Open VSX nie ma czytelnej sumy kontrolnej.",
   "75c9bfc379dc7215": "Wejście bez cache",
   "75cdbffdefbbae3a": "Tryb ultraszybki włączony",
@@ -15831,6 +15835,7 @@
   ],
   "9e0bfb0117e752dd": "Adres URL środowiska jest nieprawidłowy.",
   "9e0cde6ba449c59f": "Gotowe",
+  "9e0d01a5e08c6f0a": "Ten wiersz jest zbyt długi dla czytników ekranu. Wyłącz zawijanie wierszy, aby go przeczytać.",
   "9e144716c09c86f4": "Zamknąć przeglądarkę, gdy agent z niej korzysta?",
   "9e1ce5b0b20181ef": "wyłączone",
   "9e1e1979787e6e67": "Webhooki wstrzymywane w trybie offline",
@@ -16121,6 +16126,18 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
+        "many": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
+        "one": ["Błąd dostawcy po ", ["progress"], " ponownej próbie"],
+        "other": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Przekierowane",
   "a0b6b4d806b5ec1a": "Uruchom ponownie T3 Code, aby dokończyć podłączanie skrótu.",
   "a0badd802045c16c": "Indeksowanie plików obszaru roboczego…",
@@ -17513,6 +17530,7 @@
   "ad42a5a54e037bcd": "Nie udało się sprawdzić konfiguracji przechwytywania",
   "ad44ecf88755e999": "Rzeczywisty rozmiar obrazu",
   "ad45a833487361a1": ["Pyta: ", ["question"], " i jeszcze ", ["more"]],
+  "ad480c858a398334": "Działa na tym komputerze.",
   "ad4c0dc7cb149010": "Uruchom ponownie i wyłącz",
   "ad503706e1739f5f": "Resetuj usuwanie wkładu agentów do wartości domyślnej",
   "ad54b42fb39e5444": "przechodź między kontrolkami",
@@ -19035,18 +19053,6 @@
         "many": [["host"], ": niepowodzenie w ", ["count"], " z ", ["total"], " środowisk"],
         "one": [["host"], ": niepowodzenie w ", ["count"], " z ", ["total"], " środowisk"],
         "other": [["host"], ": niepowodzenie w ", ["count"], " z ", ["total"], " środowisk"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "few": ["Dostawca odzyskany (", ["progress"], " ponowne próby)"],
-        "many": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"],
-        "one": ["Dostawca odzyskany (", ["progress"], " ponowna próba)"],
-        "other": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"]
       }
     ]
   ],
@@ -22794,7 +22800,6 @@
   "df3222fe79bb95d2": "Domyślna wysokość viewportu",
   "df39fd80b3b9e7e7": "Wyniki wyszukiwania ustawień",
   "df402692553d8fd4": "Pozostałe wyjście",
-  "df44fd2648fe2216": "Działa na tym komputerze; agenci uruchamiają go sami.",
   "df473787d3255703": "Zwalnia pamięć modelu na środowisku po okresie bezczynności.",
   "df4cf566c6d08a4b": "Zaimportuj skrypty",
   "df4fdf30955a7955": "Kompaktowanie przed wygaśnięciem cache…",
@@ -23240,6 +23245,7 @@
   "e3c934558953f8ae": "Udostępnianie i dostęp",
   "e3c9ceb7fbf1f7e7": "Punkt końcowy metryk",
   "e3da1d6d6694b748": "Grupuj według repozytorium",
+  "e3dc3aec2178d44a": "Uruchamiaj z każdą sesją Claude",
   "e3f32bcf2e8f7f4e": "Bajty logiczne według operacji",
   "e3f82d69d5f4af68": "Jeśli nadal się nie udaje, skopiuj diagnostykę i zgłoś to.",
   "e3f8e8aa11137a18": "Wyłączyć dostęp do sieci?",

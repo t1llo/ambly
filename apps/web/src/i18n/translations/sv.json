@@ -1988,16 +1988,6 @@
   "16aa88bba52da633": "Förbereder...",
   "16c02d4e869171fd": "Kontexten komprimerades",
   "16c4d5f3c37666d0": "Återställ nya worktrees startar från fjärr till standard",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Leverantörsfel efter ", ["progress"], " försök"],
-        "other": ["Leverantörsfel efter ", ["progress"], " försök"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Kontrollera om en omvänd proxy framför ",
     ["host"],
@@ -3181,6 +3171,7 @@
     ", med en tråd öppen på den."
   ],
   "24d6ed67b6dcbe09": "Filer",
+  "24d9cbd49d4a3685": "Anslutningen bröts innan det här blev klart.",
   "24e2372c24823798": "Välj snooze-datum",
   "24ea0f1c7bd46287": "Automatisk merge (fast-forward)",
   "24eea689f67a94a3": "Arbetsflödet startades",
@@ -3312,6 +3303,16 @@
   "2628614d596fcd69": "Starta om och inaktivera",
   "262b629fedc268a3": "Blågrön",
   "26385d745de3bcb3": "Scrolla i förhandsvisningswebbläsaren",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Leverantören återhämtade sig (", ["progress"], " försök)"],
+        "other": ["Leverantören återhämtade sig (", ["progress"], " försök)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Installerar · ", ["downloaded"], " av ", ["total"], " MB"],
   "264293d91243f251": [
     "Öppna i ",
@@ -3375,6 +3376,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code hanterar inloggning på MCP-servrar via HTTP. Om du loggade in någon annanstans loggar du in igen här. När T3 Code känner till verktygen startar Claude kommandoservrar vid första användningen. Om en server ska starta vid varje session väljer du Inställningar → Verktyg. Ändringarna gäller när agenten startas om.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6524,7 +6526,6 @@
   "465f0a0a3fb6f95c": "Skicka bilagor",
   "465febf92b6bed6c": "Uppdaterar diff…",
   "466fedece1f482ae": "Modell",
-  "4674823505f89562": "Agenter når HTTP MCP-servrar via T3 Code, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
   "467875da50db85b7": "ny tråd projekt leverantör resonemang ansträngning reasoning effort",
   "467c8192b9726ba6": "Markera tråden som ej klar",
   "4680723b6d1db669": [
@@ -7094,6 +7095,7 @@
   "4c02201b4a55b4e9": "Fil att läsa",
   "4c036a30f07c7caf": ["Senast ansluten ", ["time"]],
   "4c0ada2e443d6ec8": "Committa eller stasha lokala ändringar innan du pushar.",
+  "4c0c891c91aca1dd": "Kunde inte markera tråden som oläst",
   "4c20bbeb65e064d1": "Fredag",
   "4c322a734555389a": "Minsta",
   "4c34950054e6bfaf": "Gråskala",
@@ -7299,16 +7301,6 @@
   "4e8cd5d0917d4178": "den här enheten",
   "4e9261fd5a8a796f": ["Inspelning ", ["id"], ": ", ["error"]],
   "4ea34a7a4ea1a5fe": "Försökte kontrollera länkade pull requests",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Användningsgränsen nåddes efter ", ["progress"], " försök"],
-        "other": ["Användningsgränsen nåddes efter ", ["progress"], " försök"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Återställ bekräftelse vid lossning till standard",
   "4eb7f15cce666cb4": "Grenen togs bort",
   "4ec0de91eee41e29": ["Använder den här datorns agent-device-token (", ["signedInAs"], ")."],
@@ -7460,6 +7452,7 @@
   "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
   "4ffd62e969e2e7f8": "Det här repot har inga etiketter.",
   "500858aa642a94f8": "Konfigurera, installera, logga in på och uppdatera leverantörer och användningskällor.",
+  "500ee9f256ddaf2f": "Certifikatet är inte betrott",
   "5012753505e77a68": "Indata",
   "5013d99244264f02": [["environment"], " endast manuellt"],
   "501f7cad16bb6365": "Kördes",
@@ -7733,6 +7726,16 @@
   "52c1065afd9755da": "Skriv",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
   "52cc62b0f93983f8": "Värden nekade. Kontrollera att du har skrivåtkomst till det här repot och att de fortfarande har åtkomst till det.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Användningsgränsen nåddes efter ", ["progress"], " försök"],
+        "other": ["Användningsgränsen nåddes efter ", ["progress"], " försök"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Samma höjd",
   "52d8d9d6e2c07f51": "Det gick inte att ansluta SSH-värden.",
   "52e0f2acd8eefc92": "Bifogad bild",
@@ -11081,6 +11084,7 @@
   ],
   "75a44bdd14d5f8f2": "Kommentera",
   "75aebd806f505fd2": "Kunde inte ladda ned modellen",
+  "75bda118b81be0be": "T3 Code kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om T3 Code-servern.",
   "75c450c2fa57ab13": "Open VSX-temat har ingen läsbar kontrollsumma.",
   "75c9bfc379dc7215": "Ej cachad indata",
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
@@ -14794,6 +14798,7 @@
   ],
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "9e0cde6ba449c59f": "Klar",
+  "9e0d01a5e08c6f0a": "Den här raden är för lång för skärmläsare. Inaktivera radbrytning för att läsa den.",
   "9e144716c09c86f4": "Stänga webbläsaren medan agenten använder den?",
   "9e1ce5b0b20181ef": "avstängd",
   "9e1e1979787e6e67": "Webhooks hålls kvar i offlineläge",
@@ -15064,6 +15069,16 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Leverantörsfel efter ", ["progress"], " försök"],
+        "other": ["Leverantörsfel efter ", ["progress"], " försök"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Vidarebefordrade",
   "a0b6b4d806b5ec1a": "Starta om T3 Code för att slutföra anslutningen av ditt kortkommando.",
   "a0badd802045c16c": "Indexerar filer i arbetsytan…",
@@ -16317,6 +16332,7 @@
   "ad42a5a54e037bcd": "Kunde inte kontrollera inspelningskonfigurationen",
   "ad44ecf88755e999": "Faktisk bildstorlek",
   "ad45a833487361a1": ["Frågar: ", ["question"], " och ", ["more"], " till"],
+  "ad480c858a398334": "Körs på den här datorn.",
   "ad4c0dc7cb149010": "Starta om och stäng av",
   "ad503706e1739f5f": "Återställ borttagning av agentkrediter till standard",
   "ad54b42fb39e5444": "flytta mellan kontroller",
@@ -17715,16 +17731,6 @@
       {
         "one": [["host"], ": ", ["count"], " av ", ["total"], " miljöer misslyckades"],
         "other": [["host"], ": ", ["count"], " av ", ["total"], " miljöer misslyckades"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Leverantören återhämtade sig (", ["progress"], " försök)"],
-        "other": ["Leverantören återhämtade sig (", ["progress"], " försök)"]
       }
     ]
   ],
@@ -21120,7 +21126,6 @@
   "df3222fe79bb95d2": "Standardhöjd för visningsytan",
   "df39fd80b3b9e7e7": "Sökresultat i inställningar",
   "df402692553d8fd4": "Övriga utdata",
-  "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
   "df473787d3255703": "Frigör modellens minne i miljön när den har varit inaktiv.",
   "df4cf566c6d08a4b": "Importera skript",
   "df4fdf30955a7955": "Komprimerar innan cachen går ut…",
@@ -21554,6 +21559,7 @@
   "e3c934558953f8ae": "Delning och åtkomst",
   "e3c9ceb7fbf1f7e7": "Slutpunkt för mätvärden",
   "e3da1d6d6694b748": "Gruppera efter repo",
+  "e3dc3aec2178d44a": "Starta med varje Claude-session",
   "e3f32bcf2e8f7f4e": "Logiska byte per åtgärd",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
   "e3f8e8aa11137a18": "Inaktivera nätverksåtkomst?",

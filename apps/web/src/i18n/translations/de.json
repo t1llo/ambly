@@ -1997,16 +1997,6 @@
   "16aa88bba52da633": "Wird vorbereitet...",
   "16c02d4e869171fd": "Kontext komprimiert",
   "16c4d5f3c37666d0": "Neue Worktrees starten vom Remote auf Standard zurücksetzen",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Anbieterfehler nach ", ["progress"], " Versuchen"],
-        "other": ["Anbieterfehler nach ", ["progress"], " Versuchen"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Prüfe, ob ein Reverse-Proxy vor ",
     ["host"],
@@ -3191,6 +3181,7 @@
     ]
   ],
   "24d6ed67b6dcbe09": "Dateien",
+  "24d9cbd49d4a3685": "Die Verbindung brach ab, bevor dies fertig war.",
   "24e2372c24823798": "Datum zum Zurückstellen wählen",
   "24ea0f1c7bd46287": "Auto-Merge (Fast-Forward-Merge)",
   "24eea689f67a94a3": "Workflow gestartet",
@@ -3322,6 +3313,16 @@
   "2628614d596fcd69": "Neu starten und deaktivieren",
   "262b629fedc268a3": "Blaugrün",
   "26385d745de3bcb3": "Im Vorschaubrowser scrollen",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Anbieter wiederhergestellt (", ["progress"], " Versuch)"],
+        "other": ["Anbieter wiederhergestellt (", ["progress"], " Versuche)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Wird installiert · ", ["downloaded"], " von ", ["total"], " MB"],
   "264293d91243f251": [
     "In ",
@@ -3386,6 +3387,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code übernimmt die Anmeldung bei HTTP-MCP-Servern. Wenn du dich anderswo angemeldet hast, melde dich hier erneut an. Sobald T3 Code die Tools kennt, startet Claude Befehlsserver bei der ersten Nutzung. Soll ein Server bei jeder Sitzung starten, wähle ihn unter Einstellungen → Tools aus. Änderungen gelten nach dem Neustart des Agenten.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6584,7 +6586,6 @@
   "465f0a0a3fb6f95c": "Anhänge senden",
   "465febf92b6bed6c": "Diff wird aktualisiert…",
   "466fedece1f482ae": "Modell",
-  "4674823505f89562": "Agenten erreichen HTTP-MCP-Server über T3 Code, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
   "467875da50db85b7": "neuer thread projekt anbieter reasoning aufwand",
   "467c8192b9726ba6": "Erledigt aufheben",
   "4680723b6d1db669": [
@@ -7160,6 +7161,7 @@
   "4c02201b4a55b4e9": "Zu lesende Datei",
   "4c036a30f07c7caf": ["Zuletzt verbunden um ", ["time"]],
   "4c0ada2e443d6ec8": "Committe oder stashe lokale Änderungen vor dem Pushen.",
+  "4c0c891c91aca1dd": "Thread konnte nicht als ungelesen markiert werden",
   "4c20bbeb65e064d1": "Freitag",
   "4c322a734555389a": "Kleinste",
   "4c34950054e6bfaf": "Graustufen",
@@ -7362,16 +7364,6 @@
   "4e8cd5d0917d4178": "dieses Gerät",
   "4e9261fd5a8a796f": ["Aufnahme ", ["id"], ": ", ["error"]],
   "4ea34a7a4ea1a5fe": "Versucht, verknüpfte Pull Requests zu prüfen",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Nutzungslimit nach ", ["progress"], " Versuchen erreicht"],
-        "other": ["Nutzungslimit nach ", ["progress"], " Versuchen erreicht"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Bestätigung beim Loslösen auf Standard zurücksetzen",
   "4eb7f15cce666cb4": "Branch gelöscht",
   "4ec0de91eee41e29": [
@@ -7531,6 +7523,7 @@
   "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
   "4ffd62e969e2e7f8": "Dieses Repository hat keine Labels.",
   "500858aa642a94f8": "Anbieter und Nutzungsquellen konfigurieren, installieren, anmelden und aktualisieren.",
+  "500ee9f256ddaf2f": "Nicht vertrauenswürdiges Zertifikat",
   "5012753505e77a68": "Eingabe",
   "5013d99244264f02": [["environment"], " nur manuell"],
   "501f7cad16bb6365": "Ausgeführt",
@@ -7805,6 +7798,16 @@
   "52c1065afd9755da": "Schreiben",
   "52cc0414cbdbfbcf": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "52cc62b0f93983f8": "Der Host hat es abgelehnt. Prüfe, ob du Schreibzugriff auf dieses Repository hast und diese Personen noch Zugriff darauf haben.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Nutzungslimit nach ", ["progress"], " Versuch erreicht"],
+        "other": ["Nutzungslimit nach ", ["progress"], " Versuchen erreicht"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Gleiche Höhe",
   "52d8d9d6e2c07f51": "Verbindung mit dem SSH-Host fehlgeschlagen.",
   "52e0f2acd8eefc92": "Angehängtes Bild",
@@ -11178,6 +11181,7 @@
   ],
   "75a44bdd14d5f8f2": "Kommentieren",
   "75aebd806f505fd2": "Das Modell konnte nicht heruntergeladen werden",
+  "75bda118b81be0be": "T3 Code konnte das TLS-Zertifikat des MCP-Servers beim Prüfen der Anmeldeoptionen nicht verifizieren. Wenn du eine private Zertifizierungsstelle verwendest, setze NODE_EXTRA_CA_CERTS auf den Pfad zu ihrer PEM-Datei und starte den T3 Code-Server neu.",
   "75c450c2fa57ab13": "Dieses Open-VSX-Design hat keine lesbare Prüfsumme.",
   "75c9bfc379dc7215": "Nicht gecachte Eingabe",
   "75cdbffdefbbae3a": "Ultrafast-Modus an",
@@ -14912,6 +14916,7 @@
   ],
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
   "9e0cde6ba449c59f": "Bereit",
+  "9e0d01a5e08c6f0a": "Diese Zeile ist zu lang für Screenreader. Deaktiviere den Zeilenumbruch, um sie zu lesen.",
   "9e144716c09c86f4": "Browser schließen, während der Agent ihn verwendet?",
   "9e1ce5b0b20181ef": "ausgeschaltet",
   "9e1e1979787e6e67": "Webhooks werden offline zurückgehalten",
@@ -15179,6 +15184,16 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Anbieterfehler nach ", ["progress"], " Versuch"],
+        "other": ["Anbieterfehler nach ", ["progress"], " Versuchen"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Weitergeleitet",
   "a0b6b4d806b5ec1a": "Starte T3 Code neu, um die Einrichtung des Tastenkürzels abzuschließen.",
   "a0badd802045c16c": "Dateien im Arbeitsbereich werden indiziert…",
@@ -16467,6 +16482,7 @@
   "ad42a5a54e037bcd": "Aufnahme-Einrichtung konnte nicht geprüft werden",
   "ad44ecf88755e999": "Tatsächliche Bildgröße",
   "ad45a833487361a1": ["Fragt: ", ["question"], " und ", ["more"], " weitere"],
+  "ad480c858a398334": "Läuft auf diesem Computer.",
   "ad4c0dc7cb149010": "Neu starten und ausschalten",
   "ad503706e1739f5f": "Entfernen der Agenten-Credits auf Standard zurücksetzen",
   "ad54b42fb39e5444": "zwischen Elementen wechseln",
@@ -17877,16 +17893,6 @@
       {
         "one": [["host"], ": ", ["count"], " von ", ["total"], " Umgebungen fehlgeschlagen"],
         "other": [["host"], ": ", ["count"], " von ", ["total"], " Umgebungen fehlgeschlagen"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Anbieter wiederhergestellt (", ["progress"], " Versuche)"],
-        "other": ["Anbieter wiederhergestellt (", ["progress"], " Versuche)"]
       }
     ]
   ],
@@ -21323,7 +21329,6 @@
   "df3222fe79bb95d2": "Standardhöhe des Viewports",
   "df39fd80b3b9e7e7": "Suchergebnisse in den Einstellungen",
   "df402692553d8fd4": "Sonstige Ausgabe",
-  "df44fd2648fe2216": "Läuft auf diesem Rechner; Agenten starten ihn selbst.",
   "df473787d3255703": "Den Speicher des Modells in der Umgebung freigeben, nachdem es inaktiv war.",
   "df4cf566c6d08a4b": "Skripte importieren",
   "df4fdf30955a7955": "Wird komprimiert, bevor der Cache abläuft…",
@@ -21762,6 +21767,7 @@
   "e3c934558953f8ae": "Freigabe & Zugriff",
   "e3c9ceb7fbf1f7e7": "Metriken-Endpunkt",
   "e3da1d6d6694b748": "Nach Repository gruppieren",
+  "e3dc3aec2178d44a": "Mit jeder Claude-Sitzung starten",
   "e3f32bcf2e8f7f4e": "Logische Bytes nach Vorgang",
   "e3f82d69d5f4af68": "Wenn es weiter fehlschlägt, kopiere die Diagnosedaten und melde den Fehler.",
   "e3f8e8aa11137a18": "Netzwerkzugriff deaktivieren?",

@@ -1987,16 +1987,6 @@
   "16aa88bba52da633": "Preparing...",
   "16c02d4e869171fd": "Context compacted",
   "16c4d5f3c37666d0": "Reset new worktrees start from remote to default",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Provider error after ", ["progress"], " retries"],
-        "other": ["Provider error after ", ["progress"], " retries"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Check whether a reverse proxy in front of ",
     ["host"],
@@ -3169,6 +3159,7 @@
     "'s branch, with a thread open on it."
   ],
   "24d6ed67b6dcbe09": "Files",
+  "24d9cbd49d4a3685": "The connection dropped before this finished.",
   "24e2372c24823798": "Choose snooze date",
   "24ea0f1c7bd46287": "Auto-merge (fast-forward merge)",
   "24eea689f67a94a3": "Workflow started",
@@ -3300,6 +3291,16 @@
   "2628614d596fcd69": "Restart and disable",
   "262b629fedc268a3": "Teal",
   "26385d745de3bcb3": "Scroll the preview browser",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider recovered (", ["progress"], " retry)"],
+        "other": ["Provider recovered (", ["progress"], " retries)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Installing · ", ["downloaded"], " of ", ["total"], " MB"],
   "264293d91243f251": [
     "Open in ",
@@ -3359,6 +3360,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6500,7 +6502,6 @@
   "465f0a0a3fb6f95c": "Send attachments",
   "465febf92b6bed6c": "Refreshing diff…",
   "466fedece1f482ae": "Model",
-  "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "467875da50db85b7": "new thread project provider reasoning effort",
   "467c8192b9726ba6": "Un-settle thread",
   "4680723b6d1db669": [
@@ -7070,6 +7071,7 @@
   "4c02201b4a55b4e9": "File to read",
   "4c036a30f07c7caf": ["Last connected at ", ["time"]],
   "4c0ada2e443d6ec8": "Commit or stash local changes before pushing.",
+  "4c0c891c91aca1dd": "Could not mark thread unread",
   "4c20bbeb65e064d1": "Friday",
   "4c322a734555389a": "Smallest",
   "4c34950054e6bfaf": "Grayscale",
@@ -7275,16 +7277,6 @@
   "4e8cd5d0917d4178": "this device",
   "4e9261fd5a8a796f": ["Capture ", ["id"], ": ", ["error"]],
   "4ea34a7a4ea1a5fe": "Tried to check linked pull requests",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Usage limit reached after ", ["progress"], " retries"],
-        "other": ["Usage limit reached after ", ["progress"], " retries"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Reset unpin confirmation to default",
   "4eb7f15cce666cb4": "Branch deleted",
   "4ec0de91eee41e29": ["Using this machine's agent-device token (", ["signedInAs"], ")."],
@@ -7436,6 +7428,7 @@
   "4ffc7bec32e0b867": ["Navigation entries: ", ["enabled"], " of ", ["total"], " on"],
   "4ffd62e969e2e7f8": "This repository has no labels.",
   "500858aa642a94f8": "Configure, install, sign in to, and update providers and usage sources.",
+  "500ee9f256ddaf2f": "Untrusted certificate",
   "5012753505e77a68": "Input",
   "5013d99244264f02": [["environment"], " manual only"],
   "501f7cad16bb6365": "Ran",
@@ -7713,6 +7706,16 @@
   "52c1065afd9755da": "Write",
   "52cc0414cbdbfbcf": "onboarding setup first run getting started agents import projects",
   "52cc62b0f93983f8": "The host refused it. Check that you have write access on this repository, and that they still have access to it.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Usage limit reached after ", ["progress"], " retry"],
+        "other": ["Usage limit reached after ", ["progress"], " retries"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52d8d9d6e2c07f51": "Failed to connect SSH host.",
   "52e0f2acd8eefc92": "Attached image",
@@ -11025,6 +11028,7 @@
   ],
   "75a44bdd14d5f8f2": "Comment",
   "75aebd806f505fd2": "Could not download the model",
+  "75bda118b81be0be": "T3 Code couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the T3 Code server.",
   "75c450c2fa57ab13": "That Open VSX theme has no readable checksum.",
   "75c9bfc379dc7215": "Uncached input",
   "75cdbffdefbbae3a": "Ultrafast mode on",
@@ -14724,6 +14728,7 @@
   ],
   "9e0bfb0117e752dd": "The environment URL is invalid.",
   "9e0cde6ba449c59f": "Ready",
+  "9e0d01a5e08c6f0a": "This line is too long for screen readers. Disable line wrapping to read it.",
   "9e144716c09c86f4": "Close browser while the agent is using it?",
   "9e1ce5b0b20181ef": "turned off",
   "9e1e1979787e6e67": "Webhooks held while offline",
@@ -14982,6 +14987,16 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider error after ", ["progress"], " retry"],
+        "other": ["Provider error after ", ["progress"], " retries"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Forwarded",
   "a0b6b4d806b5ec1a": "Restart T3 Code to finish connecting your shortcut.",
   "a0badd802045c16c": "Indexing workspace files…",
@@ -16252,6 +16267,7 @@
   "ad42a5a54e037bcd": "Couldn't check capture setup",
   "ad44ecf88755e999": "Actual image size",
   "ad45a833487361a1": ["Asks: ", ["question"], " and ", ["more"], " more"],
+  "ad480c858a398334": "Runs on this machine.",
   "ad4c0dc7cb149010": "Restart and turn off",
   "ad503706e1739f5f": "Reset agent credit removal to default",
   "ad54b42fb39e5444": "move between controls",
@@ -17617,16 +17633,6 @@
       {
         "one": [["host"], ": ", ["count"], " of ", ["total"], " environments failed"],
         "other": [["host"], ": ", ["count"], " of ", ["total"], " environments failed"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Provider recovered (", ["progress"], " retries)"],
-        "other": ["Provider recovered (", ["progress"], " retries)"]
       }
     ]
   ],
@@ -20993,7 +20999,6 @@
   "df3222fe79bb95d2": "Default viewport height",
   "df39fd80b3b9e7e7": "Settings search results",
   "df402692553d8fd4": "Other output",
-  "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
   "df473787d3255703": "Release the model’s memory on the environment after it sits idle.",
   "df4cf566c6d08a4b": "Import scripts",
   "df4fdf30955a7955": "Compacting before the cache expires…",
@@ -21424,6 +21429,7 @@
   "e3c934558953f8ae": "Sharing & access",
   "e3c9ceb7fbf1f7e7": "Metrics endpoint",
   "e3da1d6d6694b748": "Group by repository",
+  "e3dc3aec2178d44a": "Start with every Claude session",
   "e3f32bcf2e8f7f4e": "Logical bytes by operation",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
   "e3f8e8aa11137a18": "Disable network access?",

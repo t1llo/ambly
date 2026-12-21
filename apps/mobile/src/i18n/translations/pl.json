@@ -128,6 +128,7 @@
   "01b45ad6a6f25940": "Nieprawidłowy kod QR",
   "01b498bc46bc79d1": ["Podejrzyj ", ["name"]],
   "01b8416f538d6481": ["Opcje ", ["account"]],
+  "01bec54f937f8e44": "Szukanie użytkowników...",
   "01c880e6e1bf6e64": "Pokaż sterowanie urządzeniem",
   "01d3bf21b276a7dc": "Nie udało się sprawdzić serwerów MCP",
   "01d4c303ea0528cd": "Wątek odpięty",
@@ -2146,6 +2147,18 @@
     ["number"]
   ],
   "26385d745de3bcb3": "Przewiń przeglądarkę podglądu",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Dostawca odzyskany (", ["progress"], " ponowne próby)"],
+        "many": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"],
+        "one": ["Dostawca odzyskany (", ["progress"], " ponowna próba)"],
+        "other": ["Dostawca odzyskany (", ["progress"], " ponownych prób)"]
+      }
+    ]
+  ],
   "263ba5964fbd81ec": ["Włącz ", ["label"], " dla wybranych środowisk"],
   "263bd7018f7790f3": "Dodaj środowisko w Ustawieniach, aby przeglądać jego pull requesty.",
   "263da94148db8693": [
@@ -2202,6 +2215,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code obsługuje logowanie do serwerów MCP przez HTTP. Jeśli logujesz się gdzie indziej, zaloguj się ponownie tutaj. Gdy T3 Code pozna narzędzia, Claude uruchomi serwery poleceń przy pierwszym użyciu. Aby uruchamiać serwer w każdej sesji, wybierz Ustawienia → Narzędzia. Zmiany zaczną obowiązywać po ponownym uruchomieniu agenta.",
   "26d505c29e2ee659": "Termin następnego uruchomienia",
   "26e3b5867302b070": "Wiadomości nie są zapisane w pamięci podręcznej",
   "26eefc67379c4b39": "Dokończone",
@@ -4031,7 +4045,6 @@
   "465f0a0a3fb6f95c": "Wyślij załączniki",
   "46662d828180d1bc": "Oznacz jako gotowy do przeglądu",
   "4669773d3fc591ca": "Zbadaj zmiany, niezacommitowane edycje i diffy wymian",
-  "4674823505f89562": "Agenci łączą się z serwerami HTTP MCP przez T3 Code, który się na nich loguje i trzyma logowanie poza konfiguracją agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączają się po ponownym uruchomieniu agenta.",
   "4679260d9418bfce": ["Karta ", ["position"]],
   "4680723b6d1db669": [
     [
@@ -4616,6 +4629,7 @@
   "4feb18d51be76d7b": "Wyświetl listę podłączonych środowisk",
   "4ff099da295322ea": "Worktree jest czysty. Wprowadź zmiany przed commitem.",
   "500858aa642a94f8": "Konfigurowanie, instalowanie, logowanie się do i aktualizowanie dostawców oraz źródeł użycia.",
+  "500ee9f256ddaf2f": "Niezaufany certyfikat",
   "5012753505e77a68": "Wejście",
   "50202720d8a9c7b6": "Klonuj ze zdalnego adresu URL",
   "5022f68899d7f68b": "Szukaj modeli mowy",
@@ -4765,6 +4779,18 @@
   "52b4d993806cfd39": ["Ta przeglądarka nie potrafi dekodować ", ["codec"], "."],
   "52b7ac343f4aa5c7": "Nie udało się zamknąć terminala",
   "52bae2226f9ab016": "Usuń",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
+        "many": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"],
+        "one": ["Osiągnięto limit użycia po ", ["progress"], " ponownej próbie"],
+        "other": ["Osiągnięto limit użycia po ", ["progress"], " ponownych próbach"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52dc93a40982a2a0": "Nie udało się zaktualizować wątku",
   "52df2c66071357de": "Filtruj wątki według projektu",
@@ -6003,6 +6029,7 @@
       }
     ]
   ],
+  "6a566abbb26c0730": ["Ponawianie za ", ["delay"], "s."],
   "6a66deb361123960": "Wysyłanie komentarza",
   "6a76da9d92da023f": ["Wiersz ", ["number"], ": ", ["line"]],
   "6a7eefcdebd51956": "Poświadczenie środowiska jest nieprawidłowe.",
@@ -6733,6 +6760,7 @@
   "73672a131f583005": "informacje prawne",
   "73697a9ce78c8797": "Środowisko źródłowe nie jest połączone.",
   "736e4e2ee18a6b47": ["Commit, push i utwórz ", ["shortLabel"]],
+  "737cf82c622fa96f": "Uruchamiaj z każdą sesją Claude",
   "737d3906ffff5cc6": "Nie udało się wymienić tokena dostępu DPoP relaya:",
   "7396d44bd1e6a2d7": "Wyczyść wyszukiwanie",
   "73a35da5294f54d2": "Scalone",
@@ -6857,6 +6885,7 @@
   "75ade74292559f5e": "Góra",
   "75ae5b22718a4133": "zarządzaj środowiskami",
   "75aebd806f505fd2": "Nie udało się pobrać modelu",
+  "75bda118b81be0be": "Podczas sprawdzania opcji logowania T3 Code nie mógł zweryfikować certyfikatu TLS serwera MCP. Jeśli korzystasz z prywatnego urzędu certyfikacji, ustaw NODE_EXTRA_CA_CERTS na ścieżkę do jego pliku PEM i uruchom ponownie serwer T3 Code.",
   "75c450c2fa57ab13": "Ten motyw Open VSX nie ma czytelnej sumy kontrolnej.",
   "75c9bfc379dc7215": "Wejście bez cache",
   "75e52cedfdbdcedd": "Nie udało się przeanalizować łatki. Wyświetlanie surowej łatki.",
@@ -8478,6 +8507,7 @@
   "8d57196a7854d2e7": "Przekroczono limit czasu rejestracji urządzenia mobilnego w relayu.",
   "8d6121f852cb7856": "Wyświetl listę wiadomości w kolejce",
   "8d666f2c01cecc2c": ["Projekt może obejmować do ", ["max"], " folderów."],
+  "8d7d4c2cb1e435e6": ["Ponawianie dostawcy (", ["progress"], ")"],
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -9892,6 +9922,8 @@
     ]
   ],
   "9e0bfb0117e752dd": "URL środowiska jest nieprawidłowy.",
+  "9e0d01a5e08c6f0a": "Ten wiersz jest zbyt długi dla czytników ekranu. Wyłącz zawijanie wierszy, aby go przeczytać.",
+  "9e2624f11f648c4c": "To urządzenie przechowuje listę wątków każdego środowiska, otwarte wątki, ich obrazy i konfigurację serwera w katalogu pamięci podręcznej aplikacji, aby wątki pojawiały się, zanim się wczytają. Wyczyszczenie pamięci podręcznej nie usuwa Twoich środowisk, logowań ani ustawień; zapełnia się ona ponownie podczas korzystania z aplikacji. Android też może ją wyczyścić, gdy zaczyna brakować miejsca.",
   "9e3d155e5b7ce987": [
     [
       "count",
@@ -10051,6 +10083,18 @@
   ],
   "a0ad371da6de2f3a": "Agent",
   "a0b1a4886f7327ff": "Istniejące gałęzie",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "few": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
+        "many": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"],
+        "one": ["Błąd dostawcy po ", ["progress"], " ponownej próbie"],
+        "other": ["Błąd dostawcy po ", ["progress"], " ponownych próbach"]
+      }
+    ]
+  ],
   "a0ba2f1b544a4004": "Dane wejściowe strony przeglądarki",
   "a0d101eb315155fe": "Podpowiedź: spróbuj ponownie. Jeśli nadal się nie uda, przyczyną może być rozjechany zegar; sprawdź, że na obu urządzeniach włączono automatyczną datę i godzinę.",
   "a0da7e68aa8cfc79": [
@@ -10652,6 +10696,7 @@
   "a9fea5530c531a91": "Dołączenia motywu zawierają cykl.",
   "aa068f21963581f9": ["Nie udało się usunąć lokalnego katalogu połączeń: ", ["cause"]],
   "aa0df4eab06f5182": "Litery",
+  "aa136a6a72e0aa8b": ["Zatrzymano ponawianie dostawcy (", ["progress"], ")"],
   "aa1e4aeb8bc13a5c": ["Dodaj do ulubionych: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -10803,6 +10848,7 @@
   "ad38faa02e661207": "Wymiana zatrzymana; agent jeszcze się wyłącza",
   "ad3fe30b154b130f": "Wątki",
   "ad45a833487361a1": ["Pyta: ", ["question"], " i jeszcze ", ["more"]],
+  "ad480c858a398334": "Działa na tym komputerze.",
   "ad4b2266be8e33a7": ["Postęp pobierania ", ["model"]],
   "ad68fc61081a248e": "VM w chmurze",
   "ad6fe1d968fa5d25": [
@@ -11620,7 +11666,6 @@
   "bb79a7ca8beeecaf": "Dodaj sekret",
   "bb85590a7cccb3ff": "To nie jest repozytorium git",
   "bb92b468263bf828": "Nie udało się wczytać klucza autoryzacji środowiska.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "Krok nie powiódł się.",
   "bbb056dfb2f5537f": "Artefakty",
   "bbb06b41a032f146": "Działające podagenty",
@@ -13844,7 +13889,6 @@
   "df24e9b98e68ec95": ["Punkt ", ["position"], " z ", ["total"]],
   "df402692553d8fd4": "Pozostałe wyjście",
   "df4264a13829e7f0": "Ładowanie wiadomości…",
-  "df44fd2648fe2216": "Działa na tym komputerze; agenci uruchamiają go sami.",
   "df46d80683a60ebe": ["Enter code ", ["code"], " on the sign-in page."],
   "df4fdf30955a7955": "Kompaktowanie przed wygaśnięciem cache…",
   "df5bf028621064e9": "URL Relay nie jest skonfigurowany.",
@@ -14261,6 +14305,7 @@
   "e2fb20ffcf133b45": "Zmienione pliki",
   "e302302d2510a1fc": "Oczekiwanie na połączenie komputera",
   "e302d19ce54a659b": "Otwórz urządzenie w panelu Device",
+  "e30ed48a0b98a0ca": ["Ponawianie za ", ["delay"], "ms."],
   "e312df138d5ee316": [
     [
       "term",
@@ -14536,6 +14581,11 @@
   "e821adbeb7085e2f": "Później",
   "e8235ebb43ad7228": "Utwórz połączenie na maszynie: Ustawienia → Udostępnianie i dostęp → Autoryzowani klienci → Utwórz połączenie, a następnie wklej tutaj jego kod.",
   "e829707b333ba513": ["Pokaż ", ["item"], " jako"],
+  "e82d9cb4f8739fb0": [
+    "To urządzenie przechowuje w pamięci podręcznej listę wątków każdego środowiska, otwarte wątki, ich obrazy i konfigurację serwera w ",
+    ["path"],
+    ", aby wątki pojawiały się, zanim się wczytają. Wyczyszczenie pamięci podręcznej nie usuwa Twoich środowisk, logowań ani ustawień; zapełnia się ona ponownie podczas korzystania z aplikacji. iOS też może ją wyczyścić, gdy zaczyna brakować miejsca."
+  ],
   "e83195b8efce45d6": "Czat boczny nie jest już dostępny.",
   "e8390228d598643b": "Czytaj na głos",
   "e86433b0366d0b28": "Szczegóły",
@@ -15731,11 +15781,6 @@
     ["environmentLabel"],
     ": ",
     ["connectionError"]
-  ],
-  "fc4c03fcf791c13d": [
-    "This device caches each environment's thread list, opened threads and server config under ",
-    ["path"],
-    " so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low."
   ],
   "fc4d22d805be5987": "Konto",
   "fc504215ae399b8d": "Pobierz status przeglądarki podglądu",

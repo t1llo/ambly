@@ -124,6 +124,7 @@
   "01b45ad6a6f25940": "Ungültiger QR-Code",
   "01b498bc46bc79d1": ["Vorschau von ", ["name"]],
   "01b8416f538d6481": ["Optionen für ", ["account"]],
+  "01bec54f937f8e44": "Personen werden gesucht...",
   "01c880e6e1bf6e64": "Gerätesteuerung anzeigen",
   "01d3bf21b276a7dc": "MCP-Server konnten nicht geprüft werden",
   "01d4c303ea0528cd": "Losgelöster Thread",
@@ -2086,6 +2087,16 @@
     ]
   ],
   "26385d745de3bcb3": "Im Vorschaubrowser scrollen",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Anbieter wiederhergestellt (", ["progress"], " Versuch)"],
+        "other": ["Anbieter wiederhergestellt (", ["progress"], " Versuche)"]
+      }
+    ]
+  ],
   "263ba5964fbd81ec": [["label"], " für ausgewählte Umgebungen einschalten"],
   "263bd7018f7790f3": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Pull Requests zu durchsuchen.",
   "263da94148db8693": [
@@ -2136,6 +2147,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code übernimmt die Anmeldung bei HTTP-MCP-Servern. Wenn du dich anderswo angemeldet hast, melde dich hier erneut an. Sobald T3 Code die Tools kennt, startet Claude Befehlsserver bei der ersten Nutzung. Soll ein Server bei jeder Sitzung starten, wähle ihn unter Einstellungen → Tools aus. Änderungen gelten nach dem Neustart des Agenten.",
   "26d505c29e2ee659": "Nächste Ausführung fällig",
   "26e3b5867302b070": "Nachrichten nicht zwischengespeichert",
   "26eefc67379c4b39": "Erledigt",
@@ -3891,7 +3903,6 @@
   "465f0a0a3fb6f95c": "Anhänge senden",
   "46662d828180d1bc": "Als bereit für Review markieren",
   "4669773d3fc591ca": "Änderungen, nicht committete Bearbeitungen und Diffs der Runden untersuchen",
-  "4674823505f89562": "Agenten erreichen HTTP-MCP-Server über T3 Code, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
   "4679260d9418bfce": ["Tab ", ["position"]],
   "4680723b6d1db669": [
     [
@@ -4438,6 +4449,7 @@
   "4feb18d51be76d7b": "Verknüpfte Umgebungen auflisten",
   "4ff099da295322ea": "Der Worktree ist sauber. Nimm Änderungen vor, bevor du committest.",
   "500858aa642a94f8": "Anbieter und Nutzungsquellen konfigurieren, installieren, anmelden und aktualisieren.",
+  "500ee9f256ddaf2f": "Nicht vertrauenswürdiges Zertifikat",
   "5012753505e77a68": "Eingabe",
   "50202720d8a9c7b6": "Von einer Remote-URL klonen",
   "5022f68899d7f68b": "Sprachmodelle suchen",
@@ -4583,6 +4595,16 @@
   "52b4d993806cfd39": ["Dieser Browser kann ", ["codec"], " nicht decodieren."],
   "52b7ac343f4aa5c7": "Terminal konnte nicht geschlossen werden",
   "52bae2226f9ab016": "Löschen",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Nutzungslimit nach ", ["progress"], " Versuch erreicht"],
+        "other": ["Nutzungslimit nach ", ["progress"], " Versuchen erreicht"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52dc93a40982a2a0": "Thread konnte nicht aktualisiert werden",
   "52df2c66071357de": "Threads nach Projekt filtern",
@@ -5761,6 +5783,7 @@
       }
     ]
   ],
+  "6a566abbb26c0730": ["Neuer Versuch in ", ["delay"], " s."],
   "6a66deb361123960": "Kommentar wird gepostet",
   "6a76da9d92da023f": ["Zeile ", ["number"], ": ", ["line"]],
   "6a7eefcdebd51956": "Die Zugangsdaten der Umgebung sind ungültig.",
@@ -6404,6 +6427,7 @@
   "73672a131f583005": "rechtliches",
   "73697a9ce78c8797": "Die Quellumgebung ist nicht verbunden.",
   "736e4e2ee18a6b47": ["Committen, pushen & ", ["shortLabel"], " erstellen"],
+  "737cf82c622fa96f": "Mit jeder Claude-Sitzung starten",
   "737d3906ffff5cc6": "Das DPoP-Zugriffstoken des Relays konnte nicht ausgetauscht werden:",
   "7396d44bd1e6a2d7": "Suche leeren",
   "73a35da5294f54d2": "Gemergt",
@@ -6524,6 +6548,7 @@
   "75ade74292559f5e": "Oben",
   "75ae5b22718a4133": "umgebungen verwalten",
   "75aebd806f505fd2": "Das Modell konnte nicht heruntergeladen werden",
+  "75bda118b81be0be": "T3 Code konnte das TLS-Zertifikat des MCP-Servers beim Prüfen der Anmeldeoptionen nicht verifizieren. Wenn du eine private Zertifizierungsstelle verwendest, setze NODE_EXTRA_CA_CERTS auf den Pfad zu ihrer PEM-Datei und starte den T3 Code-Server neu.",
   "75c450c2fa57ab13": "Dieses Open-VSX-Design hat keine lesbare Prüfsumme.",
   "75c9bfc379dc7215": "Nicht gecachte Eingabe",
   "75e52cedfdbdcedd": "Patch konnte nicht geparst werden. Roher Patch wird angezeigt.",
@@ -8013,6 +8038,7 @@
   "8d57196a7854d2e7": "Zeitüberschreitung bei der Registrierung des Mobilgeräts beim Relay.",
   "8d6121f852cb7856": "Eingereihte Nachrichten auflisten",
   "8d666f2c01cecc2c": ["Ein Projekt kann bis zu ", ["max"], " Ordner umfassen."],
+  "8d7d4c2cb1e435e6": ["Anbieter wird erneut versucht (", ["progress"], ")"],
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -9257,6 +9283,8 @@
     ]
   ],
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
+  "9e0d01a5e08c6f0a": "Diese Zeile ist zu lang für Screenreader. Deaktiviere den Zeilenumbruch, um sie zu lesen.",
+  "9e2624f11f648c4c": "Dieses Gerät speichert die Thread-Liste jeder Umgebung, geöffnete Threads, deren Bilder und die Server-Konfiguration im Cache-Verzeichnis der App, damit Threads angezeigt werden, bevor sie geladen sind. Beim Leeren bleiben deine Umgebungen, Anmeldungen und Einstellungen erhalten; der Cache füllt sich wieder, während du die App nutzt. Android kann ihn auch leeren, wenn der Speicher knapp wird.",
   "9e3d155e5b7ce987": [
     [
       "count",
@@ -9408,6 +9436,16 @@
   ],
   "a0ad371da6de2f3a": "Agent",
   "a0b1a4886f7327ff": "Bestehende Branches",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Anbieterfehler nach ", ["progress"], " Versuch"],
+        "other": ["Anbieterfehler nach ", ["progress"], " Versuchen"]
+      }
+    ]
+  ],
   "a0ba2f1b544a4004": "Eingabe der Browserseite",
   "a0d101eb315155fe": "Tipp: Versuche es erneut. Wenn es weiter fehlschlägt, kann eine abweichende Uhrzeit die Ursache sein. Prüfe, ob auf beiden Geräten automatisches Datum und Uhrzeit aktiviert ist.",
   "a0da7e68aa8cfc79": [
@@ -9969,6 +10007,7 @@
   "a9fea5530c531a91": "Design-Includes enthalten einen Zyklus.",
   "aa068f21963581f9": ["Der lokale Verbindungskatalog konnte nicht gelöscht werden: ", ["cause"]],
   "aa0df4eab06f5182": "Buchstaben",
+  "aa136a6a72e0aa8b": ["Wiederholung beim Anbieter gestoppt (", ["progress"], ")"],
   "aa1e4aeb8bc13a5c": ["Zu Favoriten hinzufügen: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -10110,6 +10149,7 @@
   "ad38faa02e661207": "Runde gestoppt; der Agent wird noch beendet",
   "ad3fe30b154b130f": "Threads",
   "ad45a833487361a1": ["Fragt: ", ["question"], " und ", ["more"], " weitere"],
+  "ad480c858a398334": "Läuft auf diesem Computer.",
   "ad4b2266be8e33a7": ["Downloadfortschritt von ", ["model"]],
   "ad68fc61081a248e": "Cloud-VM",
   "ad6fe1d968fa5d25": [
@@ -10878,7 +10918,6 @@
   "bb79a7ca8beeecaf": "Secret hinzufügen",
   "bb85590a7cccb3ff": "Kein Git-Repository",
   "bb92b468263bf828": "Der Autorisierungsschlüssel der Umgebung konnte nicht geladen werden.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "Ein Schritt ist fehlgeschlagen.",
   "bbb056dfb2f5537f": "Artefakte",
   "bbb06b41a032f146": "Laufende Subagenten",
@@ -12922,7 +12961,6 @@
   "df24e9b98e68ec95": ["Halt ", ["position"], " von ", ["total"]],
   "df402692553d8fd4": "Sonstige Ausgabe",
   "df4264a13829e7f0": "Nachrichten werden geladen…",
-  "df44fd2648fe2216": "Läuft auf diesem Rechner; Agenten starten ihn selbst.",
   "df46d80683a60ebe": ["Gib auf der Anmeldeseite den Code ", ["code"], " ein."],
   "df4fdf30955a7955": "Wird komprimiert, bevor der Cache abläuft…",
   "df5bf028621064e9": "Relay-URL ist nicht konfiguriert.",
@@ -13240,6 +13278,7 @@
   "e2fb20ffcf133b45": "Geänderte Dateien",
   "e302302d2510a1fc": "Warten auf die Verbindung des Rechners",
   "e302d19ce54a659b": "Gerät im Gerätebereich öffnen",
+  "e30ed48a0b98a0ca": ["Neuer Versuch in ", ["delay"], " ms."],
   "e312df138d5ee316": [
     [
       "term",
@@ -13508,6 +13547,11 @@
   "e821adbeb7085e2f": "Später",
   "e8235ebb43ad7228": "Erstelle auf einem Rechner einen Link: Einstellungen → Freigabe & Zugriff → Autorisierte Clients → Link erstellen, und füge dann seinen Code hier ein.",
   "e829707b333ba513": [["item"], " anzeigen als"],
+  "e82d9cb4f8739fb0": [
+    "Dieses Gerät speichert die Thread-Liste jeder Umgebung, geöffnete Threads, deren Bilder und die Server-Konfiguration unter ",
+    ["path"],
+    " im Cache, damit Threads angezeigt werden, bevor sie geladen sind. Beim Leeren bleiben deine Umgebungen, Anmeldungen und Einstellungen erhalten; der Cache füllt sich wieder, während du die App nutzt. iOS kann ihn auch leeren, wenn der Speicher knapp wird."
+  ],
   "e83195b8efce45d6": "Der Nebenchat ist nicht mehr verfügbar.",
   "e8390228d598643b": "Vorlesen",
   "e86433b0366d0b28": "Details",
@@ -14665,11 +14709,6 @@
     ["environmentLabel"],
     " fehlgeschlagen: ",
     ["connectionError"]
-  ],
-  "fc4c03fcf791c13d": [
-    "Dieses Gerät speichert die Thread-Liste jeder Umgebung, geöffnete Threads und die Server-Konfiguration unter ",
-    ["path"],
-    " im Cache, damit Threads angezeigt werden, bevor sie geladen sind. Beim Leeren bleiben deine Umgebungen, Anmeldungen und Einstellungen erhalten; der Cache füllt sich wieder, während du die App nutzt. iOS kann ihn auch leeren, wenn der Speicher knapp wird."
   ],
   "fc4d22d805be5987": "Konto",
   "fc504215ae399b8d": "Status des Vorschaubrowsers abrufen",

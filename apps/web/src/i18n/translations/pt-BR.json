@@ -2000,16 +2000,6 @@
   "16aa88bba52da633": "Preparando...",
   "16c02d4e869171fd": "Contexto compactado",
   "16c4d5f3c37666d0": "Redefinir \"Novos worktrees começam a partir do remoto\" para o padrão",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Erro do provedor após ", ["progress"], " tentativas"],
-        "other": ["Erro do provedor após ", ["progress"], " tentativas"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Verifique se um proxy reverso na frente de ",
     ["host"],
@@ -3205,6 +3195,7 @@
     ", com uma thread aberta nele."
   ],
   "24d6ed67b6dcbe09": "Arquivos",
+  "24d9cbd49d4a3685": "A conexão caiu antes de isto terminar.",
   "24e2372c24823798": "Escolher data para adiar",
   "24ea0f1c7bd46287": "Merge automático (merge fast-forward)",
   "24eea689f67a94a3": "Workflow iniciado",
@@ -3336,6 +3327,16 @@
   "2628614d596fcd69": "Reiniciar e desativar",
   "262b629fedc268a3": "Verde-azulado",
   "26385d745de3bcb3": "Rolar o navegador de pré-visualização",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provedor recuperado (", ["progress"], " tentativa)"],
+        "other": ["Provedor recuperado (", ["progress"], " tentativas)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Instalando · ", ["downloaded"], " de ", ["total"], " MB"],
   "264293d91243f251": [
     "Abrir no ",
@@ -3395,6 +3396,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "O T3 Code gerencia o login nos servidores MCP HTTP. Se você entrou em outro lugar, entre novamente aqui. Assim que o T3 Code identifica as ferramentas, o Claude inicia os servidores de comandos no primeiro uso. Para iniciar um servidor em todas as sessões, acesse Configurações → Ferramentas. As alterações entram em vigor quando o agente é reiniciado.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6552,7 +6554,6 @@
   "465f0a0a3fb6f95c": "Enviar anexos",
   "465febf92b6bed6c": "Atualizando o diff…",
   "466fedece1f482ae": "Modelo",
-  "4674823505f89562": "Os agentes acessam servidores MCP HTTP pelo T3 Code, que faz o login neles e mantém o login fora da configuração do agente. Servidores conectados em outro lugar fazem login de novo aqui. Threads abertas mudam quando o agente reinicia.",
   "467875da50db85b7": "nova thread projeto provedor esforço de raciocínio",
   "467c8192b9726ba6": "Reabrir thread",
   "4680723b6d1db669": [
@@ -7126,6 +7127,7 @@
   "4c02201b4a55b4e9": "Arquivo a ler",
   "4c036a30f07c7caf": ["Última conexão às ", ["time"]],
   "4c0ada2e443d6ec8": "Faça commit ou stash das alterações locais antes de fazer push.",
+  "4c0c891c91aca1dd": "Não foi possível marcar a thread como não lida",
   "4c20bbeb65e064d1": "Sexta-feira",
   "4c322a734555389a": "Menores",
   "4c34950054e6bfaf": "Escala de cinza",
@@ -7331,16 +7333,6 @@
   "4e8cd5d0917d4178": "este dispositivo",
   "4e9261fd5a8a796f": ["Captura ", ["id"], ": ", ["error"]],
   "4ea34a7a4ea1a5fe": "Tentou verificar os pull requests vinculados",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Limite de uso atingido após ", ["progress"], " tentativas"],
-        "other": ["Limite de uso atingido após ", ["progress"], " tentativas"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Redefinir a confirmação ao desafixar para o padrão",
   "4eb7f15cce666cb4": "Branch excluído",
   "4ec0de91eee41e29": ["Usando o token agent-device desta máquina (", ["signedInAs"], ")."],
@@ -7492,6 +7484,7 @@
   "4ffc7bec32e0b867": ["Itens de navegação: ", ["enabled"], " de ", ["total"], " ativados"],
   "4ffd62e969e2e7f8": "Este repositório não tem rótulos.",
   "500858aa642a94f8": "Configurar, instalar, entrar e atualizar provedores e fontes de uso.",
+  "500ee9f256ddaf2f": "Certificado não confiável",
   "5012753505e77a68": "Entrada",
   "5013d99244264f02": [["environment"], ": só manualmente"],
   "501f7cad16bb6365": "Executada",
@@ -7769,6 +7762,16 @@
   "52c1065afd9755da": "Escrever",
   "52cc0414cbdbfbcf": "integração configuração primeira execução primeiros passos agentes importar projetos",
   "52cc62b0f93983f8": "O host recusou. Verifique se você tem acesso de gravação neste repositório e se essas pessoas ainda têm acesso a ele.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Limite de uso atingido após ", ["progress"], " tentativa"],
+        "other": ["Limite de uso atingido após ", ["progress"], " tentativas"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Mesma altura",
   "52d8d9d6e2c07f51": "Falha ao conectar ao host SSH.",
   "52e0f2acd8eefc92": "Imagem anexada",
@@ -11150,6 +11153,7 @@
   ],
   "75a44bdd14d5f8f2": "Comentar",
   "75aebd806f505fd2": "Não foi possível baixar o modelo",
+  "75bda118b81be0be": "O T3 Code não conseguiu verificar o certificado TLS do servidor MCP ao consultar as opções de login. Se você usa uma autoridade certificadora privada, defina NODE_EXTRA_CA_CERTS com o caminho do arquivo PEM dessa autoridade e reinicie o servidor do T3 Code.",
   "75c450c2fa57ab13": "Esse tema do Open VSX não tem um checksum legível.",
   "75c9bfc379dc7215": "Entrada sem cache",
   "75cdbffdefbbae3a": "Modo Ultrafast ativado",
@@ -14899,6 +14903,7 @@
   ],
   "9e0bfb0117e752dd": "A URL do ambiente é inválida.",
   "9e0cde6ba449c59f": "Pronto",
+  "9e0d01a5e08c6f0a": "Esta linha é longa demais para leitores de tela. Desative a quebra de linha para lê-la.",
   "9e144716c09c86f4": "Fechar o navegador enquanto o agente o usa?",
   "9e1ce5b0b20181ef": "desativado",
   "9e1e1979787e6e67": "Webhooks retidos enquanto offline",
@@ -15169,6 +15174,16 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agente",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Erro do provedor após ", ["progress"], " tentativa"],
+        "other": ["Erro do provedor após ", ["progress"], " tentativas"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Encaminhadas",
   "a0b6b4d806b5ec1a": "Reinicie o T3 Code para concluir a conexão do seu atalho.",
   "a0badd802045c16c": "Indexando arquivos do workspace…",
@@ -16457,6 +16472,7 @@
   "ad42a5a54e037bcd": "Não foi possível verificar a configuração de captura",
   "ad44ecf88755e999": "Tamanho real da imagem",
   "ad45a833487361a1": ["Pergunta: ", ["question"], " e mais ", ["more"]],
+  "ad480c858a398334": "É executado nesta máquina.",
   "ad4c0dc7cb149010": "Reiniciar e desativar",
   "ad503706e1739f5f": "Redefinir a remoção de créditos de agentes para o padrão",
   "ad54b42fb39e5444": "mover entre controles",
@@ -17840,16 +17856,6 @@
       {
         "one": [["host"], ": ", ["count"], " de ", ["total"], " ambientes falhou"],
         "other": [["host"], ": ", ["count"], " de ", ["total"], " ambientes falharam"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Provedor recuperado (", ["progress"], " tentativas)"],
-        "other": ["Provedor recuperado (", ["progress"], " tentativas)"]
       }
     ]
   ],
@@ -21263,7 +21269,6 @@
   "df3222fe79bb95d2": "Altura padrão do viewport",
   "df39fd80b3b9e7e7": "Resultados da pesquisa de configurações",
   "df402692553d8fd4": "Outras saídas",
-  "df44fd2648fe2216": "Roda nesta máquina; os agentes o iniciam por conta própria.",
   "df473787d3255703": "Libera a memória do modelo no ambiente depois que ele fica ocioso.",
   "df4cf566c6d08a4b": "Importar scripts",
   "df4fdf30955a7955": "Compactando antes de o cache expirar…",
@@ -21697,6 +21702,7 @@
   "e3c934558953f8ae": "Compartilhamento e acesso",
   "e3c9ceb7fbf1f7e7": "Endpoint de métricas",
   "e3da1d6d6694b748": "Agrupar por repositório",
+  "e3dc3aec2178d44a": "Iniciar a cada sessão do Claude",
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operação",
   "e3f82d69d5f4af68": "Se continuar falhando, copie o diagnóstico e relate o problema.",
   "e3f8e8aa11137a18": "Desativar o acesso à rede?",

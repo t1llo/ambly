@@ -122,6 +122,7 @@
   "01b45ad6a6f25940": "Ogiltig QR-kod",
   "01b498bc46bc79d1": ["Förhandsvisa ", ["name"]],
   "01b8416f538d6481": ["Alternativ för ", ["account"]],
+  "01bec54f937f8e44": "Söker användare...",
   "01c880e6e1bf6e64": "Visa enhetskontroller",
   "01d3bf21b276a7dc": "Kunde inte kontrollera dina MCP-servrar",
   "01d4c303ea0528cd": "Lossad tråd",
@@ -2069,6 +2070,16 @@
     ["number"]
   ],
   "26385d745de3bcb3": "Scrolla i förhandsvisningswebbläsaren",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Leverantören återhämtade sig (", ["progress"], " försök)"],
+        "other": ["Leverantören återhämtade sig (", ["progress"], " försök)"]
+      }
+    ]
+  ],
   "263ba5964fbd81ec": ["Slå på ", ["label"], " för valda miljöer"],
   "263bd7018f7790f3": "Lägg till en miljö i Inställningar för att bläddra bland dess pull requests.",
   "263da94148db8693": [
@@ -2119,6 +2130,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code hanterar inloggning på MCP-servrar via HTTP. Om du loggade in någon annanstans loggar du in igen här. När T3 Code känner till verktygen startar Claude kommandoservrar vid första användningen. Om en server ska starta vid varje session väljer du Inställningar → Verktyg. Ändringarna gäller när agenten startas om.",
   "26d505c29e2ee659": "Nästa körning ska ske nu",
   "26e3b5867302b070": "Meddelandena är inte cachade",
   "26eefc67379c4b39": "Klar",
@@ -3830,7 +3842,6 @@
   "465f0a0a3fb6f95c": "Skicka bilagor",
   "46662d828180d1bc": "Markera som redo för granskning",
   "4669773d3fc591ca": "Granska ändringar, ej committade redigeringar och omgångsdiffar",
-  "4674823505f89562": "Agenter når HTTP MCP-servrar via T3 Code, som loggar in på dem och håller inloggningen borta från agentens konfiguration. Servrar som är inloggade någon annanstans loggar in här igen. Öppna trådar byter när deras agent startar om.",
   "4679260d9418bfce": ["Flik ", ["position"]],
   "4680723b6d1db669": [
     [
@@ -4373,6 +4384,7 @@
   "4feb18d51be76d7b": "Lista länkade miljöer",
   "4ff099da295322ea": "Worktree är ren. Gör ändringar innan du committar.",
   "500858aa642a94f8": "Konfigurera, installera, logga in på och uppdatera leverantörer och användningskällor.",
+  "500ee9f256ddaf2f": "Certifikatet är inte betrott",
   "5012753505e77a68": "Indata",
   "50202720d8a9c7b6": "Klona från en fjärr-URL",
   "5022f68899d7f68b": "Sök talmodeller",
@@ -4514,6 +4526,16 @@
   "52b4d993806cfd39": ["Den här webbläsaren kan inte avkoda ", ["codec"], "."],
   "52b7ac343f4aa5c7": "Det gick inte att stänga terminalen",
   "52bae2226f9ab016": "Ta bort",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Användningsgränsen nåddes efter ", ["progress"], " försök"],
+        "other": ["Användningsgränsen nåddes efter ", ["progress"], " försök"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52dc93a40982a2a0": "Kunde inte uppdatera tråden",
   "52df2c66071357de": "Filtrera trådar efter projekt",
@@ -5681,6 +5703,7 @@
       }
     ]
   ],
+  "6a566abbb26c0730": ["Försöker igen om ", ["delay"], " s."],
   "6a66deb361123960": "Publicerar kommentar",
   "6a76da9d92da023f": ["Rad ", ["number"], ": ", ["line"]],
   "6a7eefcdebd51956": "Miljöns autentiseringsuppgift är ogiltig.",
@@ -6317,6 +6340,7 @@
   "73672a131f583005": "juridiskt",
   "73697a9ce78c8797": "Källmiljön är inte ansluten.",
   "736e4e2ee18a6b47": ["Committa, pusha och skapa ", ["shortLabel"]],
+  "737cf82c622fa96f": "Starta med varje Claude-session",
   "737d3906ffff5cc6": "Kunde inte byta ut reläets DPoP-åtkomsttoken:",
   "7396d44bd1e6a2d7": "Rensa sökning",
   "73a35da5294f54d2": "Mergad",
@@ -6437,6 +6461,7 @@
   "75ade74292559f5e": "Överst",
   "75ae5b22718a4133": "hantera miljöer",
   "75aebd806f505fd2": "Kunde inte ladda ned modellen",
+  "75bda118b81be0be": "T3 Code kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om T3 Code-servern.",
   "75c450c2fa57ab13": "Open VSX-temat har ingen läsbar kontrollsumma.",
   "75c9bfc379dc7215": "Ej cachad indata",
   "75e52cedfdbdcedd": "Det gick inte att tolka patchen. Visar rå patch.",
@@ -7929,6 +7954,7 @@
   "8d57196a7854d2e7": "Tidsgränsen nåddes vid registrering av mobil enhet hos reläet.",
   "8d6121f852cb7856": "Lista köade meddelanden",
   "8d666f2c01cecc2c": ["Ett projekt kan omfatta upp till ", ["max"], " mappar."],
+  "8d7d4c2cb1e435e6": ["Försöker igen med leverantören (", ["progress"], ")"],
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -9180,6 +9206,8 @@
     ]
   ],
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
+  "9e0d01a5e08c6f0a": "Den här raden är för lång för skärmläsare. Inaktivera radbrytning för att läsa den.",
+  "9e2624f11f648c4c": "Den här enheten cachar varje miljös trådlista, öppnade trådar, deras bilder och serverkonfiguration i appens cachekatalog så att trådar visas innan de läses in. Att rensa den behåller dina miljöer, inloggningar och inställningar; cachen fylls på igen när du använder appen. Android kan också rensa den när lagringsutrymmet tar slut.",
   "9e3d155e5b7ce987": [
     [
       "count",
@@ -9331,6 +9359,16 @@
   ],
   "a0ad371da6de2f3a": "Agent",
   "a0b1a4886f7327ff": "Befintliga grenar",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Leverantörsfel efter ", ["progress"], " försök"],
+        "other": ["Leverantörsfel efter ", ["progress"], " försök"]
+      }
+    ]
+  ],
   "a0ba2f1b544a4004": "Indata till webbläsarsidan",
   "a0d101eb315155fe": "Tips: Försök igen. Om det fortfarande misslyckas kan klockavvikelse vara orsaken; kontrollera att automatiskt datum och tid är aktiverat på båda enheterna.",
   "a0da7e68aa8cfc79": [
@@ -9885,6 +9923,7 @@
   "a9fea5530c531a91": "Temainkluderingarna innehåller en cykel.",
   "aa068f21963581f9": ["Kunde inte ta bort den lokala anslutningskatalogen: ", ["cause"]],
   "aa0df4eab06f5182": "Bokstäver",
+  "aa136a6a72e0aa8b": ["Nya försök med leverantören stoppades (", ["progress"], ")"],
   "aa1e4aeb8bc13a5c": ["Lägg till i favoriter: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -10015,6 +10054,7 @@
   "ad38faa02e661207": "Omgången stoppades; agenten håller fortfarande på att stängas av",
   "ad3fe30b154b130f": "Trådar",
   "ad45a833487361a1": ["Frågar: ", ["question"], " och ", ["more"], " till"],
+  "ad480c858a398334": "Körs på den här datorn.",
   "ad4b2266be8e33a7": ["Nedladdningsförlopp för ", ["model"]],
   "ad68fc61081a248e": "Moln-VM",
   "ad6fe1d968fa5d25": [
@@ -10773,7 +10813,6 @@
   "bb79a7ca8beeecaf": "Lägg till hemlighet",
   "bb85590a7cccb3ff": "Inte ett Git-repo",
   "bb92b468263bf828": "Kunde inte läsa in miljöns auktoriseringsnyckel.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "Ett steg misslyckades.",
   "bbb056dfb2f5537f": "Artefakter",
   "bbb06b41a032f146": "Körande subagenter",
@@ -12778,7 +12817,6 @@
   "df24e9b98e68ec95": ["Stopp ", ["position"], " av ", ["total"]],
   "df402692553d8fd4": "Övriga utdata",
   "df4264a13829e7f0": "Läser in meddelanden…",
-  "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
   "df46d80683a60ebe": ["Ange koden ", ["code"], " på inloggningssidan."],
   "df4fdf30955a7955": "Komprimerar innan cachen går ut…",
   "df5bf028621064e9": "Reläets URL är inte konfigurerad.",
@@ -13089,6 +13127,7 @@
   "e2fb20ffcf133b45": "Ändrade filer",
   "e302302d2510a1fc": "Väntar på att datorn ansluter",
   "e302d19ce54a659b": "Öppna en enhet i enhetspanelen",
+  "e30ed48a0b98a0ca": ["Försöker igen om ", ["delay"], " ms."],
   "e312df138d5ee316": [
     [
       "term",
@@ -13349,6 +13388,11 @@
   "e821adbeb7085e2f": "Senare",
   "e8235ebb43ad7228": "Skapa en länk på en dator: Inställningar → Delning och åtkomst → Auktoriserade klienter → Skapa länk, och klistra sedan in koden här.",
   "e829707b333ba513": ["Visa ", ["item"], " som"],
+  "e82d9cb4f8739fb0": [
+    "Den här enheten cachar varje miljös trådlista, öppnade trådar, deras bilder och serverkonfiguration under ",
+    ["path"],
+    " så att trådar visas innan de läses in. Att rensa den behåller dina miljöer, inloggningar och inställningar; cachen fylls på igen när du använder appen. iOS kan också rensa den när lagringsutrymmet tar slut."
+  ],
   "e83195b8efce45d6": "Sidochatten är inte längre tillgänglig.",
   "e8390228d598643b": "Läs upp",
   "e86433b0366d0b28": "Detaljer",
@@ -14479,11 +14523,6 @@
   "fc276e57fc0e5c99": "Kunde inte dela länken",
   "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
   "fc316c5cb7f4a88f": ["Kunde inte ansluta till ", ["environmentLabel"], ": ", ["connectionError"]],
-  "fc4c03fcf791c13d": [
-    "Den här enheten cachar varje miljös trådlista, öppnade trådar och serverkonfiguration under ",
-    ["path"],
-    " så att trådar visas innan de läses in. Att rensa den behåller dina miljöer, inloggningar och inställningar; cachen fylls på igen när du använder appen. iOS kan också rensa den när lagringsutrymmet tar slut."
-  ],
   "fc4d22d805be5987": "Konto",
   "fc504215ae399b8d": "Hämta förhandsvisningswebbläsarens status",
   "fc5b2a4b55f5fcc0": ["Ta bort (", ["count"], ")"],

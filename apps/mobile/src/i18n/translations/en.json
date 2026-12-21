@@ -122,6 +122,7 @@
   "01b45ad6a6f25940": "Invalid QR code",
   "01b498bc46bc79d1": ["Preview ", ["name"]],
   "01b8416f538d6481": [["account"], " options"],
+  "01bec54f937f8e44": "Searching users…",
   "01c880e6e1bf6e64": "Show device controls",
   "01d3bf21b276a7dc": "Couldn't check your MCP servers",
   "01d4c303ea0528cd": "Unpinned thread",
@@ -2051,6 +2052,16 @@
     ["number"]
   ],
   "26385d745de3bcb3": "Scroll the preview browser",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider recovered (", ["progress"], " retry)"],
+        "other": ["Provider recovered (", ["progress"], " retries)"]
+      }
+    ]
+  ],
   "263ba5964fbd81ec": ["Set ", ["label"], " on for selected environments"],
   "263bd7018f7790f3": "Add an environment in Settings to browse its pull requests.",
   "263da94148db8693": [
@@ -2101,6 +2112,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
   "26d505c29e2ee659": "Next run due",
   "26e3b5867302b070": "Messages not cached",
   "26eefc67379c4b39": "Settled",
@@ -3803,7 +3815,6 @@
   "465f0a0a3fb6f95c": "Send attachments",
   "46662d828180d1bc": "Mark ready for review",
   "4669773d3fc591ca": "Inspect changes, uncommitted edits, and turn diffs",
-  "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "4679260d9418bfce": ["Tab ", ["position"]],
   "4680723b6d1db669": [
     [
@@ -4354,6 +4365,7 @@
   "4feb18d51be76d7b": "List linked environments",
   "4ff099da295322ea": "Worktree is clean. Make changes before committing.",
   "500858aa642a94f8": "Configure, install, sign in to, and update providers and usage sources.",
+  "500ee9f256ddaf2f": "Untrusted certificate",
   "5012753505e77a68": "Input",
   "50202720d8a9c7b6": "Clone from a remote URL",
   "5022f68899d7f68b": "Search speech models",
@@ -4499,6 +4511,16 @@
   "52b4d993806cfd39": ["This browser cannot decode ", ["codec"], "."],
   "52b7ac343f4aa5c7": "Couldn't close terminal",
   "52bae2226f9ab016": "Delete",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Usage limit reached after ", ["progress"], " retry"],
+        "other": ["Usage limit reached after ", ["progress"], " retries"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52dc93a40982a2a0": "Could not update thread",
   "52df2c66071357de": "Filter threads by project",
@@ -5668,6 +5690,7 @@
       }
     ]
   ],
+  "6a566abbb26c0730": ["Retrying in ", ["delay"], "s."],
   "6a66deb361123960": "Posting comment",
   "6a76da9d92da023f": ["Line ", ["number"], ": ", ["line"]],
   "6a7eefcdebd51956": "The environment credential is invalid.",
@@ -6290,6 +6313,7 @@
   "73672a131f583005": "legal",
   "73697a9ce78c8797": "The source environment is not connected.",
   "736e4e2ee18a6b47": ["Commit, push & create ", ["shortLabel"]],
+  "737cf82c622fa96f": "Start with every Claude session",
   "737d3906ffff5cc6": "Could not exchange relay DPoP access token:",
   "7396d44bd1e6a2d7": "Clear search",
   "73a35da5294f54d2": "Merged",
@@ -6410,6 +6434,7 @@
   "75ade74292559f5e": "Top",
   "75ae5b22718a4133": "manage environments",
   "75aebd806f505fd2": "Could not download the model",
+  "75bda118b81be0be": "T3 Code couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the T3 Code server.",
   "75c450c2fa57ab13": "That Open VSX theme has no readable checksum.",
   "75c9bfc379dc7215": "Uncached input",
   "75e52cedfdbdcedd": "Failed to parse patch. Showing raw patch.",
@@ -7883,6 +7908,7 @@
   "8d57196a7854d2e7": "Relay mobile device registration timed out.",
   "8d6121f852cb7856": "List queued messages",
   "8d666f2c01cecc2c": ["A project can cover up to ", ["max"], " folders."],
+  "8d7d4c2cb1e435e6": ["Retrying provider (", ["progress"], ")"],
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -9131,6 +9157,8 @@
     ]
   ],
   "9e0bfb0117e752dd": "The environment URL is invalid.",
+  "9e0d01a5e08c6f0a": "This line is too long for screen readers. Disable line wrapping to read it.",
+  "9e2624f11f648c4c": "This device caches each environment's thread list, opened threads, their images and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "9e3d155e5b7ce987": [
     [
       "count",
@@ -9282,6 +9310,16 @@
   ],
   "a0ad371da6de2f3a": "Agent",
   "a0b1a4886f7327ff": "Existing branches",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider error after ", ["progress"], " retry"],
+        "other": ["Provider error after ", ["progress"], " retries"]
+      }
+    ]
+  ],
   "a0ba2f1b544a4004": "Browser page input",
   "a0d101eb315155fe": "Hint: Try again. If it still fails, clock skew may be the cause; check that automatic date and time is enabled on both devices.",
   "a0da7e68aa8cfc79": [
@@ -9834,6 +9872,7 @@
   "a9fea5530c531a91": "Theme includes contain a cycle.",
   "aa068f21963581f9": ["Could not delete the local connection catalog: ", ["cause"]],
   "aa0df4eab06f5182": "Letters",
+  "aa136a6a72e0aa8b": ["Provider retry stopped (", ["progress"], ")"],
   "aa1e4aeb8bc13a5c": ["Add to favorites: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -9964,6 +10003,7 @@
   "ad38faa02e661207": "Turn stopped; the agent is still shutting down",
   "ad3fe30b154b130f": "Threads",
   "ad45a833487361a1": ["Asks: ", ["question"], " and ", ["more"], " more"],
+  "ad480c858a398334": "Runs on this machine.",
   "ad4b2266be8e33a7": [["model"], " download progress"],
   "ad68fc61081a248e": "Cloud VM",
   "ad6fe1d968fa5d25": [
@@ -10705,7 +10745,6 @@
   "bb79a7ca8beeecaf": "Add Secret",
   "bb85590a7cccb3ff": "Not a git repository",
   "bb92b468263bf828": "Could not load the environment authorization key.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "A step failed.",
   "bbb056dfb2f5537f": "Artifacts",
   "bbb06b41a032f146": "Running subagents",
@@ -12699,7 +12738,6 @@
   "df24e9b98e68ec95": ["Stop ", ["position"], " of ", ["total"]],
   "df402692553d8fd4": "Other output",
   "df4264a13829e7f0": "Loading messages…",
-  "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
   "df46d80683a60ebe": ["Enter code ", ["code"], " on the sign-in page."],
   "df4fdf30955a7955": "Compacting before the cache expires…",
   "df5bf028621064e9": "Relay URL is not configured.",
@@ -13018,6 +13056,7 @@
   "e2fb20ffcf133b45": "Changed files",
   "e302302d2510a1fc": "Waiting for the machine to connect",
   "e302d19ce54a659b": "Open a device in the Device panel",
+  "e30ed48a0b98a0ca": ["Retrying in ", ["delay"], "ms."],
   "e312df138d5ee316": [
     [
       "term",
@@ -13271,6 +13310,11 @@
   "e821adbeb7085e2f": "Later",
   "e8235ebb43ad7228": "Create a link on a machine: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.",
   "e829707b333ba513": ["Show ", ["item"], " as"],
+  "e82d9cb4f8739fb0": [
+    "This device caches each environment's thread list, opened threads, their images and server config under ",
+    ["path"],
+    " so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low."
+  ],
   "e83195b8efce45d6": "The side chat is no longer available.",
   "e8390228d598643b": "Read aloud",
   "e86433b0366d0b28": "Details",
@@ -14393,11 +14437,6 @@
   "fc276e57fc0e5c99": "Could not share the link",
   "fc2ffe5f298d89fa": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code.",
   "fc316c5cb7f4a88f": ["Failed to connect to ", ["environmentLabel"], ": ", ["connectionError"]],
-  "fc4c03fcf791c13d": [
-    "This device caches each environment's thread list, opened threads and server config under ",
-    ["path"],
-    " so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low."
-  ],
   "fc4d22d805be5987": "Account",
   "fc504215ae399b8d": "Get preview browser status",
   "fc5b2a4b55f5fcc0": ["Delete (", ["count"], ")"],

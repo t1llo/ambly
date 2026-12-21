@@ -126,6 +126,7 @@
   "01b45ad6a6f25940": "Code QR non valide",
   "01b498bc46bc79d1": ["Aperçu de ", ["name"]],
   "01b8416f538d6481": ["Options de ", ["account"]],
+  "01bec54f937f8e44": "Recherche d’utilisateurs...",
   "01c880e6e1bf6e64": "Afficher les contrôles de l’appareil",
   "01d3bf21b276a7dc": "Impossible de vérifier vos serveurs MCP",
   "01d4c303ea0528cd": "Fil désépinglé",
@@ -2095,6 +2096,16 @@
     ["number"]
   ],
   "26385d745de3bcb3": "Faire défiler le navigateur d’aperçu",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Fournisseur rétabli (", ["progress"], " tentative)"],
+        "other": ["Fournisseur rétabli (", ["progress"], " tentatives)"]
+      }
+    ]
+  ],
   "263ba5964fbd81ec": ["Activer ", ["label"], " pour les environnements sélectionnés"],
   "263bd7018f7790f3": "Ajoutez un environnement dans les Paramètres pour parcourir ses pull requests.",
   "263da94148db8693": [
@@ -2145,6 +2156,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code gère la connexion aux serveurs MCP HTTP. Si vous vous êtes connecté ailleurs, reconnectez-vous ici. Dès que T3 Code connaît les outils, Claude démarre les serveurs de commandes à la première utilisation. Pour démarrer un serveur à chaque session, ouvrez Paramètres → Outils. Les changements prennent effet au redémarrage de l’agent.",
   "26d505c29e2ee659": "Prochaine exécution imminente",
   "26e3b5867302b070": "Messages non mis en cache",
   "26eefc67379c4b39": "Clos",
@@ -3876,7 +3888,6 @@
   "465f0a0a3fb6f95c": "Envoyer des pièces jointes",
   "46662d828180d1bc": "Marquer comme prête pour la revue",
   "4669773d3fc591ca": "Inspecter les modifications, les changements non commités et les diffs des tours",
-  "4674823505f89562": "Les agents accèdent aux serveurs MCP HTTP via T3 Code, qui s'y connecte et garde la connexion hors de la configuration de l'agent. Les serveurs connectés ailleurs se reconnectent ici. Les fils ouverts basculent au redémarrage de leur agent.",
   "4679260d9418bfce": ["Onglet ", ["position"]],
   "4680723b6d1db669": [
     [
@@ -4439,6 +4450,7 @@
   "4feb18d51be76d7b": "Lister les environnements associés",
   "4ff099da295322ea": "Le worktree est propre. Apportez des modifications avant de commiter.",
   "500858aa642a94f8": "Configurer, installer, mettre à jour les fournisseurs et les sources d’utilisation, et s’y connecter.",
+  "500ee9f256ddaf2f": "Certificat non approuvé",
   "5012753505e77a68": "Entrée",
   "50202720d8a9c7b6": "Cloner depuis une URL distante",
   "5022f68899d7f68b": "Rechercher des modèles vocaux",
@@ -4584,6 +4596,16 @@
   "52b4d993806cfd39": ["Ce navigateur ne peut pas décoder ", ["codec"], "."],
   "52b7ac343f4aa5c7": "Impossible de fermer le terminal",
   "52bae2226f9ab016": "Supprimer",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Limite d’utilisation atteinte après ", ["progress"], " tentative"],
+        "other": ["Limite d’utilisation atteinte après ", ["progress"], " tentatives"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Same height",
   "52dc93a40982a2a0": "Impossible de mettre à jour le fil",
   "52df2c66071357de": "Filtrer les fils par projet",
@@ -5766,6 +5788,7 @@
       }
     ]
   ],
+  "6a566abbb26c0730": ["Nouvelle tentative dans ", ["delay"], " s."],
   "6a66deb361123960": "Publication du commentaire",
   "6a76da9d92da023f": ["Ligne ", ["number"], " : ", ["line"]],
   "6a7eefcdebd51956": "Les identifiants de l’environnement ne sont pas valides.",
@@ -6410,6 +6433,7 @@
   "73672a131f583005": "mentions légales",
   "73697a9ce78c8797": "L’environnement source n’est pas connecté.",
   "736e4e2ee18a6b47": ["Commiter, pousser et créer ", ["shortLabel"]],
+  "737cf82c622fa96f": "Démarrer à chaque session Claude",
   "737d3906ffff5cc6": "Impossible d’échanger le jeton d’accès DPoP du relais :",
   "7396d44bd1e6a2d7": "Effacer la recherche",
   "73a35da5294f54d2": "Fusionnée",
@@ -6530,6 +6554,7 @@
   "75ade74292559f5e": "Haut",
   "75ae5b22718a4133": "gérer les environnements",
   "75aebd806f505fd2": "Impossible de télécharger le modèle",
+  "75bda118b81be0be": "T3 Code n'a pas pu vérifier le certificat TLS du serveur MCP lors de la vérification des options de connexion. Si vous utilisez une autorité de certification privée, définissez NODE_EXTRA_CA_CERTS sur le chemin de son fichier PEM et redémarrez le serveur T3 Code.",
   "75c450c2fa57ab13": "Ce thème Open VSX n’a pas de somme de contrôle lisible.",
   "75c9bfc379dc7215": "Entrée hors cache",
   "75e52cedfdbdcedd": "Échec de l’analyse du patch. Affichage du patch brut.",
@@ -8030,6 +8055,7 @@
   "8d57196a7854d2e7": "Délai dépassé pour l’inscription de l’appareil mobile auprès du relais.",
   "8d6121f852cb7856": "Lister les messages en file d’attente",
   "8d666f2c01cecc2c": ["Un projet peut couvrir jusqu’à ", ["max"], " dossiers."],
+  "8d7d4c2cb1e435e6": ["Nouvelle tentative auprès du fournisseur (", ["progress"], ")"],
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -9284,6 +9310,8 @@
     ]
   ],
   "9e0bfb0117e752dd": "L’URL de l’environnement n’est pas valide.",
+  "9e0d01a5e08c6f0a": "Cette ligne est trop longue pour les lecteurs d’écran. Désactivez le retour à la ligne pour la lire.",
+  "9e2624f11f648c4c": "Cet appareil met en cache la liste des fils de chaque environnement, les fils ouverts, leurs images et la configuration du serveur dans le répertoire de cache de l’app pour afficher les fils avant leur chargement. Le vider conserve vos environnements, connexions et paramètres ; le cache se remplit à nouveau à mesure que vous utilisez l’app. Android peut aussi le vider quand l’espace de stockage se fait rare.",
   "9e3d155e5b7ce987": [
     [
       "count",
@@ -9435,6 +9463,16 @@
   ],
   "a0ad371da6de2f3a": "Agent",
   "a0b1a4886f7327ff": "Branches existantes",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Erreur du fournisseur après ", ["progress"], " tentative"],
+        "other": ["Erreur du fournisseur après ", ["progress"], " tentatives"]
+      }
+    ]
+  ],
   "a0ba2f1b544a4004": "Saisie de la page du navigateur",
   "a0d101eb315155fe": "Astuce : réessayez. Si l’échec persiste, un décalage d’horloge peut en être la cause ; vérifiez que la date et l’heure automatiques sont activées sur les deux appareils.",
   "a0da7e68aa8cfc79": [
@@ -9997,6 +10035,7 @@
   "a9fea5530c531a91": "Les inclusions du thème contiennent un cycle.",
   "aa068f21963581f9": ["Impossible de supprimer le catalogue local des connexions : ", ["cause"]],
   "aa0df4eab06f5182": "Lettres",
+  "aa136a6a72e0aa8b": ["Nouvelles tentatives auprès du fournisseur arrêtées (", ["progress"], ")"],
   "aa1e4aeb8bc13a5c": ["Ajouter aux favoris : ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -10127,6 +10166,7 @@
   "ad38faa02e661207": "Tour arrêté ; l’agent est encore en train de s’arrêter",
   "ad3fe30b154b130f": "Conversations",
   "ad45a833487361a1": ["Demande : ", ["question"], " et ", ["more"], " de plus"],
+  "ad480c858a398334": "S’exécute sur cette machine.",
   "ad4b2266be8e33a7": ["Progression du téléchargement de ", ["model"]],
   "ad68fc61081a248e": "VM cloud",
   "ad6fe1d968fa5d25": [
@@ -10892,7 +10932,6 @@
   "bb79a7ca8beeecaf": "Ajouter un secret",
   "bb85590a7cccb3ff": "Pas un dépôt git",
   "bb92b468263bf828": "Impossible de charger la clé d’autorisation de l’environnement.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "Une étape a échoué.",
   "bbb056dfb2f5537f": "Artefacts",
   "bbb06b41a032f146": "Sous-agents en cours",
@@ -12933,7 +12972,6 @@
   "df24e9b98e68ec95": ["Étape ", ["position"], " sur ", ["total"]],
   "df402692553d8fd4": "Autre sortie",
   "df4264a13829e7f0": "Chargement des messages…",
-  "df44fd2648fe2216": "S'exécute sur cette machine ; les agents le lancent eux-mêmes.",
   "df46d80683a60ebe": ["Saisissez le code ", ["code"], " sur la page de connexion."],
   "df4fdf30955a7955": "Compactage avant l’expiration du cache…",
   "df5bf028621064e9": "L’URL du relais n’est pas configurée.",
@@ -13251,6 +13289,7 @@
   "e2fb20ffcf133b45": "Fichiers modifiés",
   "e302302d2510a1fc": "En attente de la connexion de la machine",
   "e302d19ce54a659b": "Ouvrir un appareil dans le panneau Appareil",
+  "e30ed48a0b98a0ca": ["Nouvelle tentative dans ", ["delay"], " ms."],
   "e312df138d5ee316": [
     [
       "term",
@@ -13523,6 +13562,11 @@
   "e821adbeb7085e2f": "Plus tard",
   "e8235ebb43ad7228": "Créez un lien sur une machine : Paramètres → Partage et accès → Clients autorisés → Créer un lien, puis collez son code ici.",
   "e829707b333ba513": ["Afficher ", ["item"], " comme"],
+  "e82d9cb4f8739fb0": [
+    "Cet appareil met en cache la liste des fils de chaque environnement, les fils ouverts, leurs images et la configuration du serveur sous ",
+    ["path"],
+    " pour afficher les fils avant leur chargement. Le vider conserve vos environnements, connexions et paramètres ; le cache se remplit à nouveau à mesure que vous utilisez l’app. iOS peut aussi le vider quand l’espace de stockage se fait rare."
+  ],
   "e83195b8efce45d6": "La discussion annexe n’est plus disponible.",
   "e8390228d598643b": "Lecture à voix haute",
   "e86433b0366d0b28": "Détails",
@@ -14676,11 +14720,6 @@
     ["environmentLabel"],
     " : ",
     ["connectionError"]
-  ],
-  "fc4c03fcf791c13d": [
-    "Cet appareil met en cache la liste des fils de chaque environnement, les fils ouverts et la configuration du serveur sous ",
-    ["path"],
-    " pour afficher les fils avant leur chargement. Le vider conserve vos environnements, connexions et paramètres ; le cache se remplit à nouveau à mesure que vous utilisez l’app. iOS peut aussi le vider quand l’espace de stockage se fait rare."
   ],
   "fc4d22d805be5987": "Compte",
   "fc504215ae399b8d": "Récupérer le statut du navigateur d’aperçu",

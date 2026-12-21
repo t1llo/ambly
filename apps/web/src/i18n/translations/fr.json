@@ -2020,16 +2020,6 @@
   "16aa88bba52da633": "Préparation...",
   "16c02d4e869171fd": "Contexte compacté",
   "16c4d5f3c37666d0": "Réinitialiser le démarrage des nouveaux worktrees depuis le remote à la valeur par défaut",
-  "16c4ec04bb4ced1f": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Erreur du fournisseur après ", ["progress"], " tentative"],
-        "other": ["Erreur du fournisseur après ", ["progress"], " tentatives"]
-      }
-    ]
-  ],
   "16c7db717f07a9cc": [
     "Vérifiez si un proxy inverse devant ",
     ["host"],
@@ -3217,6 +3207,7 @@
     ", avec un fil ouvert dessus."
   ],
   "24d6ed67b6dcbe09": "Fichiers",
+  "24d9cbd49d4a3685": "La connexion a été interrompue avant la fin.",
   "24e2372c24823798": "Choisir la date de report",
   "24ea0f1c7bd46287": "Fusion automatique (fast-forward)",
   "24eea689f67a94a3": "Workflow démarré",
@@ -3348,6 +3339,16 @@
   "2628614d596fcd69": "Redémarrer et désactiver",
   "262b629fedc268a3": "Sarcelle",
   "26385d745de3bcb3": "Faire défiler le navigateur d’aperçu",
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Fournisseur rétabli (", ["progress"], " tentative)"],
+        "other": ["Fournisseur rétabli (", ["progress"], " tentatives)"]
+      }
+    ]
+  ],
   "263bbf1f89b24081": ["Installation · ", ["downloaded"], " sur ", ["total"], " Mo"],
   "264293d91243f251": [
     "Ouvrir dans ",
@@ -3407,6 +3408,7 @@
       }
     ]
   ],
+  "26cd67453faa971d": "T3 Code gère la connexion aux serveurs MCP HTTP. Si vous vous êtes connecté ailleurs, reconnectez-vous ici. Dès que T3 Code connaît les outils, Claude démarre les serveurs de commandes à la première utilisation. Pour démarrer un serveur à chaque session, ouvrez Paramètres → Outils. Les changements prennent effet au redémarrage de l’agent.",
   "26ce9e63ab01b36f": [
     [
       "count",
@@ -6589,7 +6591,6 @@
   "465f0a0a3fb6f95c": "Envoyer des pièces jointes",
   "465febf92b6bed6c": "Actualisation du diff…",
   "466fedece1f482ae": "Modèle",
-  "4674823505f89562": "Les agents accèdent aux serveurs MCP HTTP via T3 Code, qui s'y connecte et garde la connexion hors de la configuration de l'agent. Les serveurs connectés ailleurs se reconnectent ici. Les fils ouverts basculent au redémarrage de leur agent.",
   "467875da50db85b7": "nouveau fil projet fournisseur effort de raisonnement",
   "467c8192b9726ba6": "Rouvrir le fil",
   "4680723b6d1db669": [
@@ -7175,6 +7176,7 @@
   "4c02201b4a55b4e9": "Fichier à lire",
   "4c036a30f07c7caf": ["Dernière connexion à ", ["time"]],
   "4c0ada2e443d6ec8": "Commitez ou mettez de côté les modifications locales avant de pousser.",
+  "4c0c891c91aca1dd": "Impossible de marquer le fil comme non lu",
   "4c20bbeb65e064d1": "Vendredi",
   "4c322a734555389a": "Le plus petit",
   "4c34950054e6bfaf": "Niveaux de gris",
@@ -7380,16 +7382,6 @@
   "4e8cd5d0917d4178": "cet appareil",
   "4e9261fd5a8a796f": ["Capture ", ["id"], " : ", ["error"]],
   "4ea34a7a4ea1a5fe": "Tentative de vérification des pull requests associées",
-  "4eabca0c205a03e4": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Limite d’utilisation atteinte après ", ["progress"], " tentative"],
-        "other": ["Limite d’utilisation atteinte après ", ["progress"], " tentatives"]
-      }
-    ]
-  ],
   "4eb6ec087020ac5a": "Réinitialiser la confirmation avant de désépingler à la valeur par défaut",
   "4eb7f15cce666cb4": "Branche supprimée",
   "4ec0de91eee41e29": ["Utilise le jeton agent-device de cette machine (", ["signedInAs"], ")."],
@@ -7541,6 +7533,7 @@
   "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
   "4ffd62e969e2e7f8": "Ce dépôt n’a aucun label.",
   "500858aa642a94f8": "Configurer, installer, mettre à jour les fournisseurs et les sources d’utilisation, et s’y connecter.",
+  "500ee9f256ddaf2f": "Certificat non approuvé",
   "5012753505e77a68": "Entrée",
   "5013d99244264f02": [["environment"], " manuel uniquement"],
   "501f7cad16bb6365": "Exécutée",
@@ -7818,6 +7811,16 @@
   "52c1065afd9755da": "Écrire",
   "52cc0414cbdbfbcf": "prise en main configuration premier lancement démarrer agents importer projets",
   "52cc62b0f93983f8": "L’hôte a refusé. Vérifiez que vous avez l’accès en écriture sur ce dépôt et que ces personnes y ont toujours accès.",
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Limite d’utilisation atteinte après ", ["progress"], " tentative"],
+        "other": ["Limite d’utilisation atteinte après ", ["progress"], " tentatives"]
+      }
+    ]
+  ],
   "52d8225fa570dd7e": "Même hauteur",
   "52d8d9d6e2c07f51": "Échec de la connexion à l’hôte SSH.",
   "52e0f2acd8eefc92": "Image jointe",
@@ -11210,6 +11213,7 @@
   ],
   "75a44bdd14d5f8f2": "Commenter",
   "75aebd806f505fd2": "Impossible de télécharger le modèle",
+  "75bda118b81be0be": "T3 Code n'a pas pu vérifier le certificat TLS du serveur MCP lors de la vérification des options de connexion. Si vous utilisez une autorité de certification privée, définissez NODE_EXTRA_CA_CERTS sur le chemin de son fichier PEM et redémarrez le serveur T3 Code.",
   "75c450c2fa57ab13": "Ce thème Open VSX n’a pas de somme de contrôle lisible.",
   "75c9bfc379dc7215": "Entrée hors cache",
   "75cdbffdefbbae3a": "Mode Ultrafast activé",
@@ -14959,6 +14963,7 @@
   ],
   "9e0bfb0117e752dd": "L’URL de l’environnement n’est pas valide.",
   "9e0cde6ba449c59f": "Prêt",
+  "9e0d01a5e08c6f0a": "Cette ligne est trop longue pour les lecteurs d’écran. Désactivez le retour à la ligne pour la lire.",
   "9e144716c09c86f4": "Fermer le navigateur pendant que l’agent l’utilise ?",
   "9e1ce5b0b20181ef": "désactivé",
   "9e1e1979787e6e67": "Webhooks conservés hors ligne",
@@ -15225,6 +15230,16 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Erreur du fournisseur après ", ["progress"], " tentative"],
+        "other": ["Erreur du fournisseur après ", ["progress"], " tentatives"]
+      }
+    ]
+  ],
   "a0b4a113fd4995d4": "Redirigés",
   "a0b6b4d806b5ec1a": "Redémarrez T3 Code pour terminer la connexion de votre raccourci.",
   "a0badd802045c16c": "Indexation des fichiers de l’espace de travail…",
@@ -16509,6 +16524,7 @@
   "ad42a5a54e037bcd": "Impossible de vérifier la configuration de capture",
   "ad44ecf88755e999": "Taille réelle de l’image",
   "ad45a833487361a1": ["Demande : ", ["question"], " et ", ["more"], " de plus"],
+  "ad480c858a398334": "S’exécute sur cette machine.",
   "ad4c0dc7cb149010": "Redémarrer et désactiver",
   "ad503706e1739f5f": "Réinitialiser la suppression des crédits d’agent à la valeur par défaut",
   "ad54b42fb39e5444": "passer d'une commande à l'autre",
@@ -17913,16 +17929,6 @@
       {
         "one": [["host"], " : ", ["count"], " environnement sur ", ["total"], " en échec"],
         "other": [["host"], " : ", ["count"], " environnements sur ", ["total"], " en échec"]
-      }
-    ]
-  ],
-  "bbcaa620cee86923": [
-    [
-      "attempt",
-      "plural",
-      {
-        "one": ["Fournisseur rétabli (", ["progress"], " tentative)"],
-        "other": ["Fournisseur rétabli (", ["progress"], " tentatives)"]
       }
     ]
   ],
@@ -21341,7 +21347,6 @@
   "df3222fe79bb95d2": "Hauteur d’affichage par défaut",
   "df39fd80b3b9e7e7": "Résultats de la recherche dans les paramètres",
   "df402692553d8fd4": "Autre sortie",
-  "df44fd2648fe2216": "S'exécute sur cette machine ; les agents le lancent eux-mêmes.",
   "df473787d3255703": "Libère la mémoire du modèle dans l’environnement après une période d’inactivité.",
   "df4cf566c6d08a4b": "Importer des scripts",
   "df4fdf30955a7955": "Compactage avant l’expiration du cache…",
@@ -21775,6 +21780,7 @@
   "e3c934558953f8ae": "Partage et accès",
   "e3c9ceb7fbf1f7e7": "Point de terminaison des métriques",
   "e3da1d6d6694b748": "Regrouper par dépôt",
+  "e3dc3aec2178d44a": "Démarrer à chaque session Claude",
   "e3f32bcf2e8f7f4e": "Octets logiques par opération",
   "e3f82d69d5f4af68": "Si l’échec persiste, copiez les diagnostics et signalez-le.",
   "e3f8e8aa11137a18": "Désactiver l’accès réseau ?",
