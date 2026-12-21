@@ -7,12 +7,10 @@
   "0ab7f3c4b5dc0f32": "Restaurar interface integrada",
   "0b59c01867047580": "Colar",
   "0b5b18ce5695dd0c": "A identidade do servidor da interface mudou",
-  "0bd4046617777107": [
-    "Baixando ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). O T3 Code reinicia quando o download terminar."
+  "0ce4afa127b42905": [
+    "Ao mudar, ",
+    ["runningApp"],
+    " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."
   ],
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "0d91c5bf1f88e860": "Arquivo",
@@ -26,8 +24,10 @@
     " ativo neste dispositivo, na sua rede local ou na sua tailnet."
   ],
   "15966797423d9820": "Confiar neste servidor de interface?",
+  "1b72f23fba113a64": "Esta versão do T3 Code não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
   "1c8e973bb25992de": ["O Ambly ", ["version"], " está disponível."],
   "1c99bdb4ea717497": [["host"], " tem um certificado não confiável"],
+  "1cf3eda3c00343a1": "Se você extraiu um AppImage, altere o atalho para abrir o AppImage original ou instale o pacote .deb no Ubuntu ou Debian. Se usou um gerenciador de pacotes, atualize por ele.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "1f0546c43b56fda7": "O T3 Code vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1f5f812f6dfbddce": "Ocorreu um erro desconhecido. Tente novamente mais tarde.",
@@ -59,10 +59,12 @@
   "48b3cd9af32266c7": "Fala",
   "4a406815f8830c75": "Compare esta impressão digital com a exibida no terminal do servidor. Só continue se forem iguais e você confiar na rede.",
   "4a68edd86ac8138e": "Serviços",
+  "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "4f12f349194f1c68": "O backend do WSL continua indisponível",
+  "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
   "50f30c68d9047924": [["origin"], " quer saber sua localização"],
-  "518893f91e445430": ["Baixar ", ["version"]],
   "534feb3050ddeb82": "Este certificado expirou ou ainda não é válido.",
+  "542df728e6d87def": "Confira se há atualizações na página de versões.",
   "54aa046892677e0e": "Tentar novamente",
   "57a607f86f2e172e": [
     "Outro servidor do T3 Code (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este T3 home (PID ",
@@ -76,7 +78,6 @@
   "5b9857a9cd0e7a6f": "Termos de Serviço",
   "5cba23e34a00dd4f": "Diminuir zoom",
   "5fc83e63e028cfed": "Pré-visualização do navegador",
-  "60372d4553a730fd": "Obtenha outra versão na página de versões.",
   "6069b77385e41eb0": "Copiar suas conversas e anexos do T3 Code? Os dados do T3 Code não são alterados.",
   "64080aa390f14a0e": [
     "O ",
@@ -91,6 +92,7 @@
   "699e785bd8e7ccee": "Copiar endereço de e-mail",
   "6b1b0f96f8c91702": "Baixando atualização",
   "6b66a40eb1b6de36": "Recortar",
+  "6c20f0e321c37953": ["Baixando ", ["version"], "."],
   "716c7a6c7bba40ad": "Baixar",
   "72dea87608e4858d": ["Atualizar para ", ["version"]],
   "744985ab3a0d1e4e": "Cancelar",
@@ -110,13 +112,25 @@
   "8b7c108f4c450ea9": "Refazer",
   "8cfcc2b2943aae3e": "Escolha uma chave de acesso",
   "8d0e24a49eef1cd1": "Verifique o servidor de desenvolvimento e tente novamente.",
+  "8d2a42527fff502b": [
+    "O serviço em segundo plano do T3 Code está usando este T3 home (PID ",
+    ["pid"],
+    ", porta ",
+    ["port"],
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+  ],
   "90ccaf218f2b1927": "Configurar Gravação de Tela",
   "913be9aaf7c9ef7c": "Use por sua conta e risco. A responsabilidade da T3 Tools é limitada.",
   "91e43e48467582a4": "Sair desta página?",
   "936b24e87270b744": "Nightly",
   "9729883c44cfa502": "Janela",
+  "9836bb67559ddebc": "Abrir página de downloads",
   "986a47a9a75b3176": "Usar o frontend incluído",
   "9a977b37cce7d9ea": "Chave de acesso sem nome",
+  "a1f25b9eb19f653d": ["Não é possível mudar para ", ["requestedApp"]],
+  "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
   "a99041bf11de0677": "Configuração do desktop",
   "adb80c5e0028772a": "Confie nele só se você souber que este certificado pertence ao site. Limpar os cookies deste perfil do navegador faz com que ele seja esquecido.",
   "b1ae3d5ae4066f18": [["origin"], " quer usar seu microfone"],
@@ -128,22 +142,25 @@
   "b98a6454af6f04d4": "O HTTP sem criptografia pode expor seu código e o tráfego de recarregamento a quente. Use HTTPS ou Tailscale em redes compartilhadas.",
   "b99b41c2bbd45a69": "Bloquear",
   "bc180ba81f137d59": "Atualização disponível",
+  "bc6141a0927f0417": [
+    "Depois desta mensagem, ",
+    ["runningApp"],
+    " será fechado. Abra ",
+    ["requestedApp"],
+    " manualmente para continuar."
+  ],
   "bcc8af7701664bbc": "Esta interface e futuras alterações podem acessar seus ambientes conectados e executar comandos com suas permissões.",
   "bd1eb5ac29325ae6": "Permita o Ambly em Ajustes do Sistema › Privacidade e Segurança e reinicie o Ambly.",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "be9c862bf6362cf6": "Digite o caminho completo de uma pasta de compilação com index.html.",
   "bec9cd92b8557fb9": "Configurar Acessibilidade",
-  "bf2b26aeee1552f1": [
-    "A versão ",
-    ["version"],
-    " iniciou corretamente neste computador. Baixe e instale-a para voltar."
-  ],
   "bf3536fe4537247b": "↑ Arraste o Ambly para a lista acima",
   "bfea98a52f6d0ffa": "Parar fala",
   "c0a1d26544fc522f": ["O Ambly ", ["version"], " é a versão mais recente disponível."],
   "c345d00924a92be1": "Abrir",
   "c3833e8fb4e7d79b": "Usando o backend do Windows para que o T3 Code possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
   "c38d9c5181583e81": "Uma nova versão do Ambly já está sendo baixada.",
+  "c38ec1ad5100c82e": "Atualização manual necessária",
   "c4e4ae0b8fe1b147": "Confiar e lembrar",
   "c53bda742e62e95f": "Abrir versões",
   "c7854618856ecd2f": [
@@ -153,6 +170,8 @@
     ["logDir"]
   ],
   "c92718b6fe31d19d": "O T3 Code não pôde iniciar",
+  "c94fd55a1205c79a": ["Baixando ", ["version"], " (", ["percent"], "%)."],
+  "ca6445ddae9080f7": ["Mudar para ", ["requestedApp"]],
   "cb27bf7770f47446": "Confiar e usar",
   "cb7c384358c99ef5": "Desfazer",
   "cc423ba542c74378": "Recarregar",
@@ -170,16 +189,20 @@
     ["origin"],
     " quer ver textos e imagens copiados para a área de transferência"
   ],
-  "d330689bf4d09b3c": [
+  "d6aea91e5a2a33c0": ["Válido: ", ["start"], " – ", ["end"]],
+  "d9798df2bfdb7606": "A política gerenciada da sua organização impediu o T3 Code de iniciar. Envie os detalhes abaixo para o administrador de TI.",
+  "da5fddb339325f89": "Guia de interfaces personalizadas",
+  "da633553704329ef": [
     "O serviço em segundo plano do T3 Code está usando este T3 home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este T3 home, e reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    ", versão ",
+    ["version"],
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "d6aea91e5a2a33c0": ["Válido: ", ["start"], " – ", ["end"]],
-  "d9798df2bfdb7606": "A política gerenciada da sua organização impediu o T3 Code de iniciar. Envie os detalhes abaixo para o administrador de TI.",
-  "da5fddb339325f89": "Guia de interfaces personalizadas",
   "dd0d11e600a7b1c0": "Usar interface personalizada…",
   "e0475c1e40e72822": "Sair",
   "e0b83984bb26f730": "Estável",
@@ -197,6 +220,7 @@
     "."
   ],
   "e53efea34895f488": "Atualização pronta",
+  "e596d72661bcd5cc": "Verifique se o aplicativo ainda está instalado e se você tem permissão para abri-lo.",
   "e65bbe9fcd576a10": "OK",
   "e70c04e71faf3b55": "Zoom",
   "e821adbeb7085e2f": "Depois",
@@ -208,26 +232,17 @@
   "ee00a5e4bf95c9bf": "O T3 Code não conseguiu salvar esta aprovação, então a página continua bloqueada. Verifique se o disco não está cheio e se a pasta de dados permite gravação e tente novamente.",
   "f000bce73720651f": "O macOS impediu o T3 Code de usar sua câmera",
   "f0a4283faf8a9b3e": "Encerrar",
+  "f0c0472d40ded9c8": [
+    "Outro servidor do T3 Code, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `",
+    ["flag"],
+    "` em cada comando. Depois, reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+  ],
   "f1c4123bdda8f587": "Copiar",
   "f2a4757041c347dd": "Alternar tela cheia",
   "f2fcf18e12c0e62e": "Outro servidor do T3 Code, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
   "f3ff0e3448460f67": "Forçar recarregamento",
   "f414a262d92484df": "Começar do zero",
   "f50c240922fc42a6": "As atualizações automáticas não estão disponíveis no momento.",
-  "f5d6ce2d99bfd656": [
-    "Baixando ",
-    ["version"],
-    ". O T3 Code reinicia quando o download terminar."
-  ],
-  "f8a451b31416092a": [
-    "O serviço em segundo plano do T3 Code está usando este T3 home (PID ",
-    ["pid"],
-    ", porta ",
-    ["port"],
-    ", versão ",
-    ["version"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este T3 home, e reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
-  ],
   "fae6dfa023d0a4a4": [["origin"], " quer usar sua câmera"],
   "fafa28a9a0c86ad8": "Este certificado não é para este endereço.",
   "fbecd088fa73cff9": "Importar",

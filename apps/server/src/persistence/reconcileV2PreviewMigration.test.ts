@@ -8,7 +8,24 @@ import { migrationManifest, runMigrations } from "./Migrations.ts";
 import PullRequestFilesViewed from "./Migrations/053_PullRequestFilesViewed.ts";
 import RemoveRedundantProjectionIndexes from "./Migrations/056_RemoveRedundantProjectionIndexes.ts";
 import OrchestrationV2 from "./Migrations/055_OrchestrationV2.ts";
-import PluginKv from "./Migrations/136_PluginKv.ts";
+
+const legacyPluginKvMigration = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`
+    CREATE TABLE IF NOT EXISTS plugin_kv (
+      plugin_id TEXT NOT NULL,
+      scope_key TEXT NOT NULL,
+      key TEXT NOT NULL,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (plugin_id, scope_key, key)
+    )
+  `;
+  yield* sql`
+    CREATE INDEX IF NOT EXISTS idx_plugin_kv_plugin_scope
+    ON plugin_kv (plugin_id, scope_key)
+  `;
+});
 
 const seedPreview = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -115,7 +132,44 @@ describe("V2 preview upgrade", () => {
         [133, "StripStoredToolOutputImageBytes"],
         [134, "RefreshLinkLabelSearchText"],
         [135, "ScheduledTaskGateScript"],
-        [136, "PluginKv"],
+        [136, "DropUnusedNodeAndTurnItemIndexes"],
+        [137, "EffectClaimIndex"],
+        [138, "ActiveShellIndexDelegatedFrom"],
+        [139, "TurnItemFoldPlanningIndexes"],
+        [140, "LimitRecoveryWakeIndex"],
+        [141, "PendingHandoffIndex"],
+        [142, "ThreadWorktreeLookupIndex"],
+        [143, "IssueThreadIndex"],
+        [144, "ScheduledTaskSendMode"],
+        [145, "SubagentResultTransferIndex"],
+        [146, "EffectOutboxPruneIndex"],
+        [147, "WorkflowStepThreadIndex"],
+        [148, "HomeWidgets"],
+        [149, "HomeWidgetInlineWorkOutput"],
+        [150, "ActiveThreadGroupIndex"],
+        [151, "WebhookTaskDueIndex"],
+        [152, "GuestShareLookupIndex"],
+        [153, "RunUpdatedEventIndex"],
+        [154, "WorkflowRunsByWorkflowIndex"],
+        [155, "WorkflowExpiryIndexes"],
+        [156, "WorkflowRunningStepIndex"],
+        [157, "FreshContextRunIndex"],
+        [158, "WorkflowRunsParentWaitIndex"],
+        [159, "LiveRunForkIndex"],
+        [160, "ProjectSettledThreadsIndex"],
+        [161, "TimelineHistoryReadIndexes"],
+        [162, "LegacyCommandReceiptsIndex"],
+        [163, "ThreadMessageCjkSearch"],
+        [164, "ProviderThreadNativeIdIndex"],
+        [165, "ProviderTurnUsageIndex"],
+        [166, "PendingMergeBackTransferIndex"],
+        [167, "RemoteDelegatedTaskIndex"],
+        [168, "TurnPlanningIndexes"],
+        [169, "LiveWindowReadIndexes"],
+        [170, "TaskFolderBaseBranch"],
+        [171, "DeletedThreadWorktreeIndex"],
+        [172, "PullRequestWatchCandidateIndex"],
+        [173, "RemoteResultIndex"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);
@@ -169,35 +223,34 @@ describe("V2 preview upgrade", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect(
-    "upgrades pre-merge Ambly databases that recorded 134_PluginKv without losing KV data",
-    () =>
+  it.effect.each([134, 136] as const)(
+    "upgrades pre-merge Ambly databases that recorded %i_PluginKv without losing KV data",
+    (legacyId) =>
       Effect.gen(function* () {
         const sql = yield* SqlClient.SqlClient;
-        yield* runMigrations({ toMigrationInclusive: 133 });
+        yield* runMigrations({ toMigrationInclusive: legacyId - 1 });
         yield* Migrator.make({})({
-          loader: Migrator.fromRecord({ "134_PluginKv": PluginKv }),
+          loader: Migrator.fromRecord({ [`${legacyId}_PluginKv`]: legacyPluginKvMigration }),
         });
         yield* sql`
-        INSERT INTO plugin_kv (plugin_id, scope_key, key, value_json, updated_at)
-        VALUES ('push-gate', 'global', 'mode', '"strict"', '2026-12-13T00:00:00Z')
-      `;
-        assert.deepStrictEqual(yield* runMigrations(), [
-          [134, "RefreshLinkLabelSearchText"],
-          [135, "ScheduledTaskGateScript"],
-          [136, "PluginKv"],
-        ]);
+          INSERT INTO plugin_kv (plugin_id, scope_key, key, value_json, updated_at)
+          VALUES ('push-gate', 'global', 'mode', '"strict"', '2026-12-13T00:00:00Z')
+        `;
+        assert.deepStrictEqual(
+          yield* runMigrations(),
+          migrationManifest.filter(([id]) => id >= legacyId),
+        );
         assert.deepStrictEqual(yield* runMigrations(), []);
         const history = yield* sql<{ readonly migration_id: number; readonly name: string }>`
-        SELECT migration_id, name FROM effect_sql_migrations ORDER BY migration_id
-      `;
+          SELECT migration_id, name FROM effect_sql_migrations ORDER BY migration_id
+        `;
         assert.deepStrictEqual(
           history.map((row) => [row.migration_id, row.name] as const),
           migrationManifest,
         );
         const kvRows = yield* sql<{ readonly value_json: string }>`
-        SELECT value_json FROM plugin_kv WHERE plugin_id = 'push-gate' AND key = 'mode'
-      `;
+          SELECT value_json FROM plugin_kv WHERE plugin_id = 'push-gate' AND key = 'mode'
+        `;
         assert.deepStrictEqual(kvRows, [{ value_json: '"strict"' }]);
       }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );

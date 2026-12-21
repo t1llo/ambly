@@ -7,12 +7,10 @@
   "0ab7f3c4b5dc0f32": "Restore Bundled Frontend",
   "0b59c01867047580": "Paste",
   "0b5b18ce5695dd0c": "The frontend server identity has changed",
-  "0bd4046617777107": [
-    "Downloading ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). T3 Code restarts when the download is done."
+  "0ce4afa127b42905": [
+    "Switching will close ",
+    ["runningApp"],
+    ". Commands in local terminals will stop, and running agents may be interrupted."
   ],
   "0d4569fb5cff90e0": "Checking for a newer version…",
   "0d91c5bf1f88e860": "File",
@@ -26,8 +24,10 @@
     " development server on this device, your LAN or your tailnet."
   ],
   "15966797423d9820": "Trust this frontend server?",
+  "1b72f23fba113a64": "This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
   "1c8e973bb25992de": ["Ambly ", ["version"], " is available."],
   "1c99bdb4ea717497": [["host"], " has an untrusted certificate"],
+  "1cf3eda3c00343a1": "If you extracted an AppImage, point your shortcut to the original AppImage or install the .deb on Ubuntu or Debian. If you used a package manager, update through it.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "1f0546c43b56fda7": "T3 Code will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1f5f812f6dfbddce": "An unknown error occurred. Please try again later.",
@@ -59,10 +59,12 @@
   "48b3cd9af32266c7": "Speech",
   "4a406815f8830c75": "Compare this fingerprint with the one printed in the server terminal. Only continue if they match and you trust the network.",
   "4a68edd86ac8138e": "Services",
+  "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "4f12f349194f1c68": "WSL backend is still unavailable",
+  "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "50f30c68d9047924": [["origin"], " wants to know your location"],
-  "518893f91e445430": ["Download ", ["version"]],
   "534feb3050ddeb82": "This certificate has expired or is not valid yet.",
+  "542df728e6d87def": "Check the releases page for updates.",
   "54aa046892677e0e": "Try again",
   "57a607f86f2e172e": [
     "Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
@@ -76,7 +78,6 @@
   "5b9857a9cd0e7a6f": "Terms of Service",
   "5cba23e34a00dd4f": "Zoom Out",
   "5fc83e63e028cfed": "Browser preview",
-  "60372d4553a730fd": "Get a different version from the releases page.",
   "6069b77385e41eb0": "Copy your conversations and attachments from T3 Code? T3 Code's data is not changed.",
   "64080aa390f14a0e": [
     ["appName"],
@@ -90,6 +91,7 @@
   "699e785bd8e7ccee": "Copy Email Address",
   "6b1b0f96f8c91702": "Update downloading",
   "6b66a40eb1b6de36": "Cut",
+  "6c20f0e321c37953": ["Downloading ", ["version"], "."],
   "716c7a6c7bba40ad": "Download",
   "72dea87608e4858d": ["Update to ", ["version"]],
   "744985ab3a0d1e4e": "Cancel",
@@ -109,13 +111,25 @@
   "8b7c108f4c450ea9": "Redo",
   "8cfcc2b2943aae3e": "Choose a passkey",
   "8d0e24a49eef1cd1": "Check the dev server, then try again.",
+  "8d2a42527fff502b": [
+    "The T3 Code background service is using this T3 home (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "90ccaf218f2b1927": "Set up Screen Recording",
   "913be9aaf7c9ef7c": "Use at your own risk. T3 Tools’ liability is limited.",
   "91e43e48467582a4": "Leave this page?",
   "936b24e87270b744": "Nightly",
   "9729883c44cfa502": "Window",
+  "9836bb67559ddebc": "Open downloads",
   "986a47a9a75b3176": "Use bundled frontend",
   "9a977b37cce7d9ea": "Unnamed passkey",
+  "a1f25b9eb19f653d": ["Can't switch to ", ["requestedApp"]],
+  "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
   "a99041bf11de0677": "Desktop config",
   "adb80c5e0028772a": "Trust it only if you know this certificate belongs to the site. Clearing this browser profile's cookies forgets it.",
   "b1ae3d5ae4066f18": [["origin"], " wants to use your microphone"],
@@ -127,22 +141,24 @@
   "b98a6454af6f04d4": "Plain HTTP can expose your code and hot reload traffic. Use HTTPS or Tailscale on shared networks.",
   "b99b41c2bbd45a69": "Block",
   "bc180ba81f137d59": "Update available",
+  "bc6141a0927f0417": [
+    ["runningApp"],
+    " will close after this message. Open ",
+    ["requestedApp"],
+    " yourself to continue."
+  ],
   "bcc8af7701664bbc": "This frontend and future edits can access your connected environments and run commands with your permissions.",
   "bd1eb5ac29325ae6": "Allow Ambly in System Settings › Privacy & Security, then restart Ambly.",
   "be924a534cb8ecc5": ["Version ", ["version"], " is available. It can contain a fix."],
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "bec9cd92b8557fb9": "Set up Accessibility",
-  "bf2b26aeee1552f1": [
-    "Version ",
-    ["version"],
-    " started correctly on this computer. Download it and install it to go back."
-  ],
   "bf3536fe4537247b": "↑ Drag Ambly into the list above",
   "bfea98a52f6d0ffa": "Stop Speaking",
   "c0a1d26544fc522f": ["Ambly ", ["version"], " is currently the newest version available."],
   "c345d00924a92be1": "Open",
   "c3833e8fb4e7d79b": "Falling back to the Windows backend so T3 Code can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
   "c38d9c5181583e81": "A new version of Ambly is already downloading.",
+  "c38ec1ad5100c82e": "Manual update required",
   "c4e4ae0b8fe1b147": "Trust and Remember",
   "c53bda742e62e95f": "Open releases",
   "c7854618856ecd2f": [
@@ -152,6 +168,8 @@
     ["logDir"]
   ],
   "c92718b6fe31d19d": "T3 Code could not start",
+  "c94fd55a1205c79a": ["Downloading ", ["version"], " (", ["percent"], "%)."],
+  "ca6445ddae9080f7": ["Switch to ", ["requestedApp"]],
   "cb27bf7770f47446": "Trust and Use",
   "cb7c384358c99ef5": "Undo",
   "cc423ba542c74378": "Reload",
@@ -166,16 +184,20 @@
   "cfbdf75fdb0c8102": "Custom frontend",
   "d0e24bc088b596e9": "Browse…",
   "d2531b5fc19c58b3": [["origin"], " wants to see text and images copied to the clipboard"],
-  "d330689bf4d09b3c": [
+  "d6aea91e5a2a33c0": ["Valid: ", ["start"], " – ", ["end"]],
+  "d9798df2bfdb7606": "Your organization's managed policy stopped T3 Code from starting. Send the details below to your IT administrator.",
+  "da5fddb339325f89": "Custom frontend guide",
+  "da633553704329ef": [
     "The T3 Code background service is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    ", version ",
+    ["version"],
+    "). Stop it with `",
+    ["command"],
+    "` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "d6aea91e5a2a33c0": ["Valid: ", ["start"], " – ", ["end"]],
-  "d9798df2bfdb7606": "Your organization's managed policy stopped T3 Code from starting. Send the details below to your IT administrator.",
-  "da5fddb339325f89": "Custom frontend guide",
   "dd0d11e600a7b1c0": "Use Custom Frontend…",
   "e0475c1e40e72822": "Exit",
   "e0b83984bb26f730": "Stable",
@@ -193,6 +215,7 @@
     "."
   ],
   "e53efea34895f488": "Update ready",
+  "e596d72661bcd5cc": "Check that the app is still installed and you have permission to open it.",
   "e65bbe9fcd576a10": "OK",
   "e70c04e71faf3b55": "Zoom",
   "e821adbeb7085e2f": "Later",
@@ -204,26 +227,17 @@
   "ee00a5e4bf95c9bf": "T3 Code could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
   "f000bce73720651f": "macOS blocked T3 Code from using your camera",
   "f0a4283faf8a9b3e": "Quit",
+  "f0c0472d40ded9c8": [
+    "Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "f1c4123bdda8f587": "Copy",
   "f2a4757041c347dd": "Toggle Full Screen",
   "f2fcf18e12c0e62e": "Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server.",
   "f3ff0e3448460f67": "Force Reload",
   "f414a262d92484df": "Start fresh",
   "f50c240922fc42a6": "Automatic updates are not available right now.",
-  "f5d6ce2d99bfd656": [
-    "Downloading ",
-    ["version"],
-    ". T3 Code restarts when the download is done."
-  ],
-  "f8a451b31416092a": [
-    "The T3 Code background service is using this T3 home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
   "fae6dfa023d0a4a4": [["origin"], " wants to use your camera"],
   "fafa28a9a0c86ad8": "This certificate is not for this address.",
   "fbecd088fa73cff9": "Import",

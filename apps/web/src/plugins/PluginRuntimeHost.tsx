@@ -24,7 +24,7 @@ import * as Effect from "effect/Effect";
 import { useEffect } from "react";
 
 import { openCommandPalette } from "../commandPaletteBus";
-import { getKeyboardLayoutMap } from "../keyboardLayout";
+import { getKeyboardLayoutMap } from "@t3tools/shared/keyboardLayout";
 import { isEditableFocused } from "../lib/editableFocus";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isTerminalFocused } from "../lib/terminalFocus";

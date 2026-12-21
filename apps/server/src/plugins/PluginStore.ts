@@ -118,6 +118,22 @@ const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const sql = yield* SqlClient.SqlClient;
 
+  // Maintained outside sequential DB migrations so Ambly's plugin_kv table never collides with upstream IDs.
+  yield* sql`
+    CREATE TABLE IF NOT EXISTS plugin_kv (
+      plugin_id TEXT NOT NULL,
+      scope_key TEXT NOT NULL,
+      key TEXT NOT NULL,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (plugin_id, scope_key, key)
+    )
+  `.pipe(Effect.mapError((cause) => new PluginStoreError({ operation: "ensureSchema", cause })));
+  yield* sql`
+    CREATE INDEX IF NOT EXISTS idx_plugin_kv_plugin_scope
+    ON plugin_kv (plugin_id, scope_key)
+  `.pipe(Effect.mapError((cause) => new PluginStoreError({ operation: "ensureSchema", cause })));
+
   const registryPath = path.join(config.pluginsStateDir, REGISTRY_FILE_NAME);
   const registryLock = yield* Semaphore.make(1);
   const logBuffer = yield* Ref.make<ReadonlyArray<PluginLogEntry>>([]);

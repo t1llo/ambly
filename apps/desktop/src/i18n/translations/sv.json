@@ -7,12 +7,10 @@
   "0ab7f3c4b5dc0f32": "Återställ det inbyggda gränssnittet",
   "0b59c01867047580": "Klistra in",
   "0b5b18ce5695dd0c": "Gränssnittsserverns identitet har ändrats",
-  "0bd4046617777107": [
-    "Laddar ner ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). T3 Code startar om när nedladdningen är klar."
+  "0ce4afa127b42905": [
+    "Vid bytet stängs ",
+    ["runningApp"],
+    ". Kommandon i lokala terminaler stoppas, och agenter som körs kan avbrytas."
   ],
   "0d4569fb5cff90e0": "Söker efter en nyare version…",
   "0d91c5bf1f88e860": "Arkiv",
@@ -26,8 +24,10 @@
     "-utvecklingsserver på den här enheten, i ditt lokala nätverk eller i ditt tailnet."
   ],
   "15966797423d9820": "Litar du på den här gränssnittsservern?",
+  "1b72f23fba113a64": "Den här versionen av T3 Code stöder inte databasens migreringshistorik. Använd den version som senast skrev till databasen eller installera en kompatibel uppdatering.",
   "1c8e973bb25992de": ["Ambly ", ["version"], " är tillgänglig."],
   "1c99bdb4ea717497": [["host"], " har ett certifikat som inte är betrott"],
+  "1cf3eda3c00343a1": "Om du har packat upp en AppImage kan du ändra genvägen så att den öppnar den ursprungliga AppImage-filen eller installera .deb-paketet på Ubuntu eller Debian. Om du använde en pakethanterare ska du uppdatera via den.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "1f0546c43b56fda7": "T3 Code använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1f5f812f6dfbddce": "Ett okänt fel inträffade. Försök igen senare.",
@@ -59,10 +59,12 @@
   "48b3cd9af32266c7": "Tal",
   "4a406815f8830c75": "Jämför fingeravtrycket med det som visas i serverns terminal. Fortsätt bara om de stämmer överens och du litar på nätverket.",
   "4a68edd86ac8138e": "Tjänster",
+  "4b99117c06a10209": ["Version ", ["version"], ". Loggar: ", ["logDir"]],
   "4f12f349194f1c68": "WSL-backend är fortfarande inte tillgänglig",
+  "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "50f30c68d9047924": [["origin"], " vill veta var du befinner dig"],
-  "518893f91e445430": ["Ladda ner ", ["version"]],
   "534feb3050ddeb82": "Det här certifikatet har gått ut eller är inte giltigt än.",
+  "542df728e6d87def": "Sök efter uppdateringar på versionssidan.",
   "54aa046892677e0e": "Försök igen",
   "57a607f86f2e172e": [
     "En annan T3 Code-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
@@ -76,7 +78,6 @@
   "5b9857a9cd0e7a6f": "Användarvillkor",
   "5cba23e34a00dd4f": "Zooma ut",
   "5fc83e63e028cfed": "Förhandsvisning i webbläsaren",
-  "60372d4553a730fd": "Hämta en annan version från versionssidan.",
   "6069b77385e41eb0": "Kopiera dina konversationer och bilagor från T3 Code? T3 Codes data ändras inte.",
   "64080aa390f14a0e": [
     ["appName"],
@@ -90,6 +91,7 @@
   "699e785bd8e7ccee": "Kopiera e-postadress",
   "6b1b0f96f8c91702": "Uppdateringen laddas ner",
   "6b66a40eb1b6de36": "Klipp ut",
+  "6c20f0e321c37953": ["Laddar ner ", ["version"], "."],
   "716c7a6c7bba40ad": "Ladda ned",
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
   "744985ab3a0d1e4e": "Avbryt",
@@ -109,13 +111,25 @@
   "8b7c108f4c450ea9": "Gör om",
   "8cfcc2b2943aae3e": "Välj en lösenordsnyckel",
   "8d0e24a49eef1cd1": "Kontrollera utvecklingsservern och försök igen.",
+  "8d2a42527fff502b": [
+    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Stoppa den med `",
+    ["command"],
+    "` och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+  ],
   "90ccaf218f2b1927": "Konfigurera skärminspelning",
   "913be9aaf7c9ef7c": "Använd på egen risk. T3 Tools har begränsat ansvar.",
   "91e43e48467582a4": "Vill du lämna den här sidan?",
   "936b24e87270b744": "Nightly",
   "9729883c44cfa502": "Fönster",
+  "9836bb67559ddebc": "Öppna nedladdningssidan",
   "986a47a9a75b3176": "Använd det medföljande gränssnittet",
   "9a977b37cce7d9ea": "Namnlös lösenordsnyckel",
+  "a1f25b9eb19f653d": ["Det går inte att byta till ", ["requestedApp"]],
+  "a296e790f9a214aa": ["Byt till ", ["requestedApp"], "?"],
   "a99041bf11de0677": "Skrivbordskonfiguration",
   "adb80c5e0028772a": "Lita bara på det om du vet att certifikatet tillhör webbplatsen. Om du rensar cookies i den här webbläsarprofilen glöms det.",
   "b1ae3d5ae4066f18": [["origin"], " vill använda din mikrofon"],
@@ -127,6 +141,13 @@
   "b98a6454af6f04d4": "Med okrypterad HTTP kan andra se din kod och trafiken vid direktuppdateringar. Använd HTTPS eller Tailscale i delade nätverk.",
   "b99b41c2bbd45a69": "Blockera",
   "bc180ba81f137d59": "Uppdatering tillgänglig",
+  "bc6141a0927f0417": [
+    "Efter det här meddelandet stängs ",
+    ["runningApp"],
+    ". Öppna ",
+    ["requestedApp"],
+    " själv för att fortsätta."
+  ],
   "bcc8af7701664bbc": "Gränssnittet och framtida ändringar kan komma åt dina anslutna miljöer och köra kommandon med dina behörigheter.",
   "bd1eb5ac29325ae6": "Tillåt Ambly i Systeminställningar › Integritet och säkerhet och starta sedan om Ambly.",
   "be924a534cb8ecc5": [
@@ -136,17 +157,13 @@
   ],
   "be9c862bf6362cf6": "Ange hela sökvägen till en byggmapp med index.html.",
   "bec9cd92b8557fb9": "Konfigurera hjälpmedel",
-  "bf2b26aeee1552f1": [
-    "Version ",
-    ["version"],
-    " startade korrekt på den här datorn. Ladda ner och installera den för att gå tillbaka."
-  ],
   "bf3536fe4537247b": "↑ Dra Ambly till listan ovan",
   "bfea98a52f6d0ffa": "Sluta tala",
   "c0a1d26544fc522f": ["Ambly ", ["version"], " är den senaste tillgängliga versionen."],
   "c345d00924a92be1": "Öppna",
   "c3833e8fb4e7d79b": "Faller tillbaka på Windows-backend så att T3 Code kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
   "c38d9c5181583e81": "En ny version av Ambly laddas redan ner.",
+  "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "c4e4ae0b8fe1b147": "Lita på och kom ihåg",
   "c53bda742e62e95f": "Öppna versioner",
   "c7854618856ecd2f": [
@@ -156,6 +173,8 @@
     ["logDir"]
   ],
   "c92718b6fe31d19d": "T3 Code kunde inte starta",
+  "c94fd55a1205c79a": ["Laddar ner ", ["version"], " (", ["percent"], " %)."],
+  "ca6445ddae9080f7": ["Byt till ", ["requestedApp"]],
   "cb27bf7770f47446": "Lita på och använd",
   "cb7c384358c99ef5": "Ångra",
   "cc423ba542c74378": "Läs in igen",
@@ -170,16 +189,20 @@
   "cfbdf75fdb0c8102": "Anpassat gränssnitt",
   "d0e24bc088b596e9": "Bläddra…",
   "d2531b5fc19c58b3": [["origin"], " vill se text och bilder som kopierats till urklipp"],
-  "d330689bf4d09b3c": [
+  "d6aea91e5a2a33c0": ["Giltigt: ", ["start"], " – ", ["end"]],
+  "d9798df2bfdb7606": "Din organisations hanterade policy hindrade T3 Code från att starta. Skicka informationen nedan till din IT-administratör.",
+  "da5fddb339325f89": "Guide till anpassade gränssnitt",
+  "da633553704329ef": [
     "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    ", version ",
+    ["version"],
+    "). Stoppa den med `",
+    ["command"],
+    "` och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "d6aea91e5a2a33c0": ["Giltigt: ", ["start"], " – ", ["end"]],
-  "d9798df2bfdb7606": "Din organisations hanterade policy hindrade T3 Code från att starta. Skicka informationen nedan till din IT-administratör.",
-  "da5fddb339325f89": "Guide till anpassade gränssnitt",
   "dd0d11e600a7b1c0": "Använd anpassat gränssnitt…",
   "e0475c1e40e72822": "Avsluta",
   "e0b83984bb26f730": "Stable",
@@ -197,6 +220,7 @@
     " igen."
   ],
   "e53efea34895f488": "Uppdatering klar",
+  "e596d72661bcd5cc": "Kontrollera att appen fortfarande är installerad och att du har behörighet att öppna den.",
   "e65bbe9fcd576a10": "OK",
   "e70c04e71faf3b55": "Zooma",
   "e821adbeb7085e2f": "Senare",
@@ -208,26 +232,17 @@
   "ee00a5e4bf95c9bf": "T3 Code kunde inte spara det här godkännandet, så sidan förblir blockerad. Kontrollera att disken inte är full och att datamappen är skrivbar och försök sedan igen.",
   "f000bce73720651f": "macOS har blockerat T3 Code från att använda din kamera",
   "f0a4283faf8a9b3e": "Avsluta",
+  "f0c0472d40ded9c8": [
+    "En annan T3 Code-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `",
+    ["flag"],
+    "` till varje kommando. Öppna sedan T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+  ],
   "f1c4123bdda8f587": "Kopiera",
   "f2a4757041c347dd": "Växla helskärm",
   "f2fcf18e12c0e62e": "En annan T3 Code-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
   "f3ff0e3448460f67": "Tvinga omladdning",
   "f414a262d92484df": "Börja om från början",
   "f50c240922fc42a6": "Automatiska uppdateringar är inte tillgängliga just nu.",
-  "f5d6ce2d99bfd656": [
-    "Laddar ner ",
-    ["version"],
-    ". T3 Code startar om när nedladdningen är klar."
-  ],
-  "f8a451b31416092a": [
-    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
-  ],
   "fae6dfa023d0a4a4": [["origin"], " vill använda din kamera"],
   "fafa28a9a0c86ad8": "Det här certifikatet gäller inte den här adressen.",
   "fbecd088fa73cff9": "Importera",

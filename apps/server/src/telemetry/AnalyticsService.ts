@@ -3,6 +3,7 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 
 import * as FeatureUsageCounter from "./FeatureUsageCounter.ts";
 import type { TelemetryOwner } from "./Identify.ts";
@@ -65,14 +66,17 @@ const usageDimensions = (
   };
 };
 
-const make = Effect.gen(function* () {
-  const counter = yield* FeatureUsageCounter.FeatureUsageCounter;
+/** @public */
+export const make = Effect.gen(function* () {
+  const counter = yield* Effect.serviceOption(FeatureUsageCounter.FeatureUsageCounter);
   return AnalyticsService.of({
     record: Effect.fn("AnalyticsService.record")(function* (event, properties) {
-      yield* counter.count(usageDimensions(event, properties));
+      if (Option.isSome(counter)) {
+        yield* counter.value.count(usageDimensions(event, properties));
+      }
       return false;
     }),
-    flush: counter.flush,
+    flush: Option.isSome(counter) ? counter.value.flush : Effect.void,
     recordOwners: Effect.fn("AnalyticsService.recordOwners")(function* () {}),
   });
 });

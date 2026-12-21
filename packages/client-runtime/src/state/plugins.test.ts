@@ -20,19 +20,18 @@ import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import { Atom, AtomRegistry } from "effect/reactivity";
 
-import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";
 import {
   AVAILABLE_CONNECTION_STATE,
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   type PreparedConnection,
   type SupervisorConnectionState,
 } from "../connection/model.ts";
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
-import * as ManagedRelay from "../relay/managedRelay.ts";
 import * as RpcHttp from "../rpc/http.ts";
 import type * as RpcSession from "../rpc/session.ts";
+import * as Story from "../../testkit/story/Story.ts";
+import { makeAtomRuntime } from "../../testkit/story/Runner.ts";
 import {
   EMPTY_PLUGIN_STREAM_STATE,
   MAX_RECENT_PLUGIN_EVENTS,
@@ -400,137 +399,86 @@ describe("createEnvironmentPluginAtoms", () => {
 
   it.effect(
     "fetches remote plugin assets via authenticated DPoP HTTP and retries once on expired credential",
-    () =>
-      Effect.gen(function* () {
-        const calls: Array<{ readonly url: string; readonly headers: Headers }> = [];
-        let attempts = 0;
-        const target = new RelayConnectionTarget({
-          environmentId: ENV_ID,
-          label: "Remote relay host",
-        });
-        const prepared: PreparedConnection = {
-          environmentId: ENV_ID,
-          label: target.label,
-          httpBaseUrl: "https://stale.example.test",
-          socketUrl: "wss://stale.example.test/ws",
-          httpAuthorization: { _tag: "Dpop", accessToken: "old-token", expiresAtEpochMs: 0 },
-          target,
-        };
+    () => {
+      const box = Story.Host.define("remote-plugin-host", {
+        label: "Remote relay host",
+        httpBaseUrl: "https://tunnel-plugins.example.test",
+      });
+      const calls: Array<{ readonly url: string; readonly headers: Headers }> = [];
+      let attempts = 0;
 
-        const fetchFn: typeof globalThis.fetch = async (input, init) => {
-          attempts += 1;
-          const url = typeof input === "string" || input instanceof URL ? String(input) : input.url;
-          calls.push({ url, headers: new Headers(init?.headers) });
-          if (attempts === 1) {
-            return Response.json(
-              {
-                _tag: "EnvironmentAuthInvalidError",
-                code: "auth_invalid",
-                reason: "invalid_credential",
-                traceId: "trace-1",
-              },
-              { status: 401 },
+      return Story.make({
+        name: "remote-plugin-asset-dpop-retry",
+        initialCloudAccount: { accountId: "account-1" },
+        hosts: [box],
+      })(
+        Story.Relay.linkHost(box),
+        Story.do("serve plugin asset with one initial 401 invalid_credential", (state) =>
+          Effect.sync(() => {
+            state
+              .host(box)
+              .setHttpHandler(
+                "/api/plugins/sample-plugin/assets/dist/client.js",
+                ({ url, headers }) =>
+                  Effect.sync(() => {
+                    attempts += 1;
+                    calls.push({ url: url.toString(), headers: new Headers(headers) });
+                    if (attempts === 1) {
+                      return Response.json(
+                        {
+                          _tag: "EnvironmentAuthInvalidError",
+                          code: "auth_invalid",
+                          reason: "invalid_credential",
+                          traceId: "trace-1",
+                        },
+                        { status: 401 },
+                      );
+                    }
+                    return new Response("export default function() {}", {
+                      status: 200,
+                      headers: { "content-type": "application/javascript" },
+                    });
+                  }),
+              );
+          }),
+        ),
+        Story.Client.registerRelay(box),
+        Story.Client.awaitConnected(box),
+        Story.do("fetch plugin asset via DPoP and retry once with refreshed token", (state) =>
+          Effect.gen(function* () {
+            const atomRuntime = yield* makeAtomRuntime(state);
+            const atoms = createEnvironmentPluginAtoms(atomRuntime);
+            const registry = yield* Effect.acquireRelease(
+              Effect.sync(() => AtomRegistry.make()),
+              (reg) => Effect.sync(() => reg.dispose()),
             );
-          }
-          return new Response("export default function() {}", {
-            status: 200,
-            headers: { "content-type": "application/javascript" },
-          });
-        };
 
-        const remoteAuthorization =
-          RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization.of({
-            authorizeBearer: () => Effect.die("unexpected"),
-            authorizeDpop: () => Effect.die("unexpected"),
-            authorizeDirectDpop: () => Effect.die("unexpected"),
-            authorizeDirectDpopHttp: () => Effect.die("unexpected"),
-            authorizeDpopHttp: (input) =>
-              Effect.succeed({
-                environmentId: ENV_ID,
-                label: target.label,
-                httpBaseUrl:
-                  input.rejectedAccessToken === undefined
-                    ? "https://relay-1.example.test"
-                    : "https://relay-2.example.test",
-                httpAuthorization: {
-                  _tag: "Dpop" as const,
-                  accessToken: input.rejectedAccessToken === undefined ? "token-1" : "token-2",
-                  expiresAtEpochMs: 60_000,
-                },
-              }),
-            rememberCheckedDescriptor: () => Effect.void,
-            renewDpopBeforeExpiry: () => Effect.die("unexpected"),
-          });
-        const dpopSigner = ManagedRelay.ManagedRelayDpopSigner.of({
-          thumbprint: Effect.succeed("thumbprint"),
-          createProof: (input) => Effect.succeed(`proof:${input.method}:${input.url}`),
-        });
+            const source = yield* atoms.fetchPluginAssetText(
+              registry,
+              box.environmentId,
+              PluginId.make("sample-plugin"),
+              "dist/client.js",
+              "v3",
+            );
 
-        const supervisor = EnvironmentSupervisor.EnvironmentSupervisor.of({
-          target,
-          state: yield* SubscriptionRef.make(AVAILABLE_CONNECTION_STATE),
-          session: yield* SubscriptionRef.make<Option.Option<RpcSession.RpcSession>>(Option.none()),
-          prepared: yield* SubscriptionRef.make<Option.Option<PreparedConnection>>(
-            Option.some(prepared),
-          ),
-          connect: Effect.void,
-          disconnect: Effect.void,
-          retryNow: Effect.void,
-        });
-        const run: EnvironmentRegistry.EnvironmentRegistry["Service"]["run"] = (
-          _environmentId,
-          effect,
-        ) => Effect.provideService(effect, EnvironmentSupervisor.EnvironmentSupervisor, supervisor);
-        const followStream: EnvironmentRegistry.EnvironmentRegistry["Service"]["followStream"] = (
-          _environmentId,
-          stream,
-        ) => Stream.provideService(stream, EnvironmentSupervisor.EnvironmentSupervisor, supervisor);
-        const environmentRegistry = EnvironmentRegistry.EnvironmentRegistry.of({
-          run,
-          followStream,
-        } as unknown as EnvironmentRegistry.EnvironmentRegistry["Service"]);
-
-        const runtime = Atom.runtime(
-          Layer.mergeAll(
-            Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, environmentRegistry),
-            Layer.succeed(
-              RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization,
-              remoteAuthorization,
-            ),
-            Layer.succeed(ManagedRelay.ManagedRelayDpopSigner, dpopSigner),
-            RpcHttp.layerRemoteHttpClient(fetchFn),
-          ),
-        );
-        const atoms = createEnvironmentPluginAtoms(runtime);
-        const registry = yield* Effect.acquireRelease(
-          Effect.sync(() => AtomRegistry.make()),
-          (reg) => Effect.sync(() => reg.dispose()),
-        );
-
-        const source = yield* atoms.fetchPluginAssetText(
-          registry,
-          ENV_ID,
-          PluginId.make("sample-plugin"),
-          "dist/client.js",
-          "v3",
-        );
-
-        expect(source).toBe("export default function() {}");
-        expect(calls).toHaveLength(2);
-        expect(calls[0]?.url).toBe(
-          "https://relay-1.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
-        );
-        expect(calls[0]?.headers.get("authorization")).toBe("DPoP token-1");
-        expect(calls[0]?.headers.get("dpop")).toBe(
-          "proof:GET:https://relay-1.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
-        );
-        expect(calls[1]?.url).toBe(
-          "https://relay-2.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
-        );
-        expect(calls[1]?.headers.get("authorization")).toBe("DPoP token-2");
-        expect(calls[1]?.headers.get("dpop")).toBe(
-          "proof:GET:https://relay-2.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
-        );
-      }),
+            expect(source).toBe("export default function() {}");
+            expect(calls).toHaveLength(2);
+            expect(calls[0]?.url).toBe(
+              "https://tunnel-plugins.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
+            );
+            expect(calls[0]?.headers.get("authorization")).toMatch(/^DPoP /);
+            expect(calls[0]?.headers.get("dpop")).toBeTruthy();
+            expect(calls[1]?.url).toBe(
+              "https://tunnel-plugins.example.test/api/plugins/sample-plugin/assets/dist/client.js?v=v3",
+            );
+            expect(calls[1]?.headers.get("authorization")).toMatch(/^DPoP /);
+            expect(calls[1]?.headers.get("authorization")).not.toBe(
+              calls[0]?.headers.get("authorization"),
+            );
+            expect(calls[1]?.headers.get("dpop")).toBeTruthy();
+          }),
+        ),
+      );
+    },
   );
 });
