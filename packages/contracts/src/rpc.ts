@@ -549,8 +549,16 @@ import {
   WsAmblyUsageUpdateRpc,
 } from "./amblyUsage.ts";
 import {
+  WsBrowserExtensionCloseTabRpc,
+  WsBrowserExtensionFocusTabRpc,
   WsBrowserExtensionPairingCodeRpc,
+  WsBrowserExtensionReloadExtensionRpc,
+  WsBrowserExtensionRevealFolderRpc,
+  WsBrowserExtensionSetPausedRpc,
   WsBrowserExtensionStatusRpc,
+  WsBrowserExtensionSubscribeRpc,
+  WsBrowserExtensionUnpairRpc,
+  WsBrowserExtensionUnshareTabRpc,
 } from "./browserExtension.ts";
 import {
   WsPluginsCallRpc,
@@ -3122,7 +3130,15 @@ export const WsRpcGroup = RpcGroup.make(
   WsAmblyUsageStatusRpc,
   WsAmblyUsageUpdateRpc,
   WsBrowserExtensionStatusRpc,
+  WsBrowserExtensionSubscribeRpc,
   WsBrowserExtensionPairingCodeRpc,
+  WsBrowserExtensionRevealFolderRpc,
+  WsBrowserExtensionReloadExtensionRpc,
+  WsBrowserExtensionFocusTabRpc,
+  WsBrowserExtensionCloseTabRpc,
+  WsBrowserExtensionSetPausedRpc,
+  WsBrowserExtensionUnshareTabRpc,
+  WsBrowserExtensionUnpairRpc,
   WsPluginsListRpc,
   WsPluginsSubscribeRpc,
   WsPluginsInstallRpc,

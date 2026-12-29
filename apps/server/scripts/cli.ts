@@ -107,8 +107,28 @@ const buildCmd = Command.make(
         yield* fs.copy(builtinPluginsSource, builtinPluginsTarget);
         yield* Effect.log("[cli] Bundled built-in example plugins into dist/builtin-plugins");
       }
+
+      const heliumExtensionSource = path.join(repoRoot, "apps/helium-extension/dist");
+      const heliumExtensionManifest = path.join(heliumExtensionSource, "manifest.json");
+      const heliumExtensionTarget = path.join(serverDir, "dist/helium-extension");
+      if (yield* fs.exists(heliumExtensionManifest)) {
+        yield* fs.copy(heliumExtensionSource, heliumExtensionTarget);
+        const bundledManifest = path.join(heliumExtensionTarget, "manifest.json");
+        if (!(yield* fs.exists(bundledManifest))) {
+          return yield* new ServerCliBuildAssetMissingError({ assetPath: bundledManifest });
+        }
+        yield* Effect.log("[cli] Bundled Helium extension into dist/helium-extension");
+      } else {
+        yield* Effect.logWarning(
+          "[cli] Helium extension dist/manifest.json not found. Skipping Helium extension bundle.",
+        );
+      }
     }),
-).pipe(Command.withDescription("Build the server package (tsdown + bundle web client)."));
+).pipe(
+  Command.withDescription(
+    "Build the server package (tsdown + bundle web client and Helium extension).",
+  ),
+);
 
 const buildExeCmd = Command.make(
   "build-exe",

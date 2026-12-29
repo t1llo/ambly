@@ -607,6 +607,7 @@ const DesktopBuildInputArtifact = Schema.Literals([
   "desktop-resources",
   "server-dist",
   "bundled-server-client",
+  "bundled-helium-extension",
 ]);
 type DesktopBuildInputArtifact = typeof DesktopBuildInputArtifact.Type;
 const desktopBuildInputArtifactNames = {
@@ -614,6 +615,7 @@ const desktopBuildInputArtifactNames = {
   "desktop-resources": "desktopResources",
   "server-dist": "serverDist",
   "bundled-server-client": "bundled server client",
+  "bundled-helium-extension": "bundled Helium extension",
 } satisfies Record<DesktopBuildInputArtifact, string>;
 
 /** Effect is always inlined; absence signals externalized dependencies beyond the sidecar runtime closure. */
@@ -4255,6 +4257,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     serverDist: path.join(repoRoot, "apps/server/dist"),
   };
   const bundledClientEntry = path.join(distDirs.serverDist, "client/index.html");
+  const bundledHeliumExtensionManifest = path.join(
+    distDirs.serverDist,
+    "helium-extension/manifest.json",
+  );
 
   if (!options.skipBuild) {
     yield* Effect.log("[desktop-artifact] Building desktop/server/web artifacts...");
@@ -4326,6 +4332,14 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     return yield* new MissingDesktopBuildInputError({
       artifact: "bundled-server-client",
       artifactPath: bundledClientEntry,
+      buildCommand: "vp run build:desktop",
+    });
+  }
+
+  if (!(yield* fs.exists(bundledHeliumExtensionManifest))) {
+    return yield* new MissingDesktopBuildInputError({
+      artifact: "bundled-helium-extension",
+      artifactPath: bundledHeliumExtensionManifest,
       buildCommand: "vp run build:desktop",
     });
   }

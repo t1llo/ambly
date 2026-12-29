@@ -1240,7 +1240,30 @@ function acpUserMcpServers(
 }
 
 function isGatewayRoutedHttpMcpServer(server: ResolvedMcpServer, endpoint: string): boolean {
-  return server.transport.type === "http" && server.transport.url.startsWith(`${endpoint}/up/`);
+  if (server.transport.type !== "http") return false;
+  let serverUrl: URL;
+  let endpointUrl: URL;
+  try {
+    serverUrl = new URL(server.transport.url);
+    endpointUrl = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (
+    serverUrl.origin === "null" ||
+    serverUrl.origin !== endpointUrl.origin ||
+    serverUrl.username !== "" ||
+    serverUrl.password !== ""
+  ) {
+    return false;
+  }
+  const basePath = endpointUrl.pathname.replace(/\/+$/, "");
+  const { pathname } = serverUrl;
+  return (
+    pathname === `${basePath}/helium-browser` ||
+    pathname.startsWith(`${basePath}/up/`) ||
+    pathname.startsWith(`${basePath}/plugins/`)
+  );
 }
 
 function acpMcpProcessEnvironment(

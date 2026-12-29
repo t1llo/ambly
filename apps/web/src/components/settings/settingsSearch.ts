@@ -1462,7 +1462,6 @@ const SETTINGS_ROWS = [
     title: msg("Helium extension"),
     to: "/settings/browser",
     searchTerms: [msg("pairing code tab group share tabs agents connect disconnect new code")],
-    desktopOnly: true,
     localEnvironmentOnly: true,
   },
   {

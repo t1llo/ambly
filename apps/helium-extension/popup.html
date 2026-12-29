@@ -2,102 +2,786 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>Ambly</title>
     <style>
       :root {
-        color-scheme: light dark;
-        --text: #111827;
-        --muted: #6b7280;
-        --background: #ffffff;
-        --border: #d1d5db;
-        --accent: #2563eb;
-        --danger: #b91c1c;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --text: #f3f4f6;
-          --muted: #9ca3af;
-          --background: #18181b;
-          --border: #3f3f46;
-          --accent: #3b82f6;
-          --danger: #f87171;
+        --bg-light: #ffffff;
+        --bg-dark: #141417;
+        --surface-light: #f4f5f7;
+        --surface-dark: #1e1f24;
+        --surface-hover-light: #eaecf0;
+        --surface-hover-dark: #27282f;
+        --text-light: #111827;
+        --text-dark: #f4f4f5;
+        --muted-light: #6b7280;
+        --muted-dark: #9ca3af;
+        --border-light: #e5e7eb;
+        --border-dark: #2e3038;
+        --accent-light: #2563eb;
+        --accent-dark: #3b82f6;
+        --accent-hover-light: #1d4ed8;
+        --accent-hover-dark: #60a5fa;
+        --success-light: #16a34a;
+        --success-dark: #22c55e;
+        --amber-light: #b45309;
+        --amber-dark: #f59e0b;
+        --amber-bg-light: #fef3c7;
+        --amber-bg-dark: rgba(245, 158, 11, 0.16);
+        --amber-border-light: #f59e0b;
+        --amber-border-dark: rgba(245, 158, 11, 0.45);
+        --danger-light: #dc2626;
+        --danger-dark: #f87171;
+        --scroll-thumb-light: #cbd5e1;
+        --scroll-thumb-dark: #3f3f46;
+        --scroll-track-light: transparent;
+        --scroll-track-dark: transparent;
+
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-hover: var(--surface-hover-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --border: var(--border-light);
+        --accent: var(--accent-light);
+        --accent-hover: var(--accent-hover-light);
+        --success: var(--success-light);
+        --amber: var(--amber-light);
+        --amber-bg: var(--amber-bg-light);
+        --amber-border: var(--amber-border-light);
+        --danger: var(--danger-light);
+        --scroll-thumb: var(--scroll-thumb-light);
+        --scroll-track: var(--scroll-track-light);
+
+        @media (prefers-color-scheme: dark) {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-hover: var(--surface-hover-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --border: var(--border-dark);
+          --accent: var(--accent-dark);
+          --accent-hover: var(--accent-hover-dark);
+          --success: var(--success-dark);
+          --amber: var(--amber-dark);
+          --amber-bg: var(--amber-bg-dark);
+          --amber-border: var(--amber-border-dark);
+          --danger: var(--danger-dark);
+          --scroll-thumb: var(--scroll-thumb-dark);
+          --scroll-track: var(--scroll-track-dark);
         }
+
+        @supports (color: light-dark(white, black)) {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+          --success: light-dark(var(--success-light), var(--success-dark));
+          --amber: light-dark(var(--amber-light), var(--amber-dark));
+          --amber-bg: light-dark(var(--amber-bg-light), var(--amber-bg-dark));
+          --amber-border: light-dark(var(--amber-border-light), var(--amber-border-dark));
+          --danger: light-dark(var(--danger-light), var(--danger-dark));
+          --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
+          --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
+        }
+
+        color-scheme: light dark;
+        accent-color: var(--accent);
+        scrollbar-color: var(--scroll-thumb) var(--scroll-track);
       }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
       body {
-        width: 300px;
+        width: 340px;
         margin: 0;
-        padding: 14px;
+        padding: 12px;
         font:
-          13px/1.4 system-ui,
+          12.5px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          system-ui,
           sans-serif;
         color: var(--text);
-        background: var(--background);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
       }
-      p {
-        margin: 0 0 10px;
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
-      #status {
-        font-weight: 600;
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
-      label {
-        display: block;
-        margin-bottom: 4px;
+
+      .brand-block {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+
+      .version-tag {
+        font-size: 10.5px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .status-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+        font-size: 12px;
         color: var(--muted);
       }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .status-dot[data-tone="connected"] {
+        background: var(--success);
+      }
+
+      .status-dot[data-tone="paused"] {
+        background: var(--amber);
+      }
+
+      .status-dot[data-tone="connecting"],
+      .status-dot[data-tone="update"] {
+        background: var(--accent);
+      }
+
+      .status-dot[data-tone="error"] {
+        background: var(--danger);
+      }
+
+      .status-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 6px 10px;
+        cursor: pointer;
+        line-height: 1.2;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .btn-compact,
+      .btn-pause {
+        padding: 5px 9px;
+        font-size: 11.5px;
+        flex-shrink: 0;
+      }
+
+      .btn-pause[data-paused="true"] {
+        background: var(--amber-bg);
+        border-color: var(--amber-border);
+        color: var(--amber);
+        font-weight: 600;
+      }
+
+      .update-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+        border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .update-banner-text {
+        color: var(--text);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .btn-update {
+        padding: 4px 9px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .btn-update:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .share-hint {
+        margin: -4px 0 0;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .share-hint[data-reason="blocked"] {
+        color: var(--amber);
+      }
+
+      .actions-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .btn-primary[data-shared="true"] {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .btn-primary[data-shared="true"]:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+
+      .btn-danger {
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+        background: transparent;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--danger) 10%, transparent);
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 10px 5px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .tabs-list {
+        list-style: none;
+        margin: 0;
+        padding: 2px 4px 4px;
+        max-height: 184px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+
+      .tab-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 6px;
+      }
+
+      .tab-item:hover {
+        background: var(--surface-hover);
+      }
+
+      .tab-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 6px 6px 7px;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        justify-content: flex-start;
+        border-radius: 6px;
+      }
+
+      .tab-main:hover:not(:disabled) {
+        background: transparent;
+      }
+
+      .tab-active-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        background: transparent;
+        border: 1px solid var(--border);
+      }
+
+      .tab-active-dot[data-active="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .tab-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .tab-title {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tab-host {
+        font-size: 11px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tab-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding-right: 4px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .icon-btn:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--text) 10%, transparent);
+        color: var(--text);
+      }
+
+      .icon-btn.close:hover:not(:disabled) {
+        color: var(--danger);
+      }
+
+      .empty-hint {
+        margin: 0;
+        padding: 10px 10px 12px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      details.section {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+      }
+
+      details.section > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        user-select: none;
+        border-radius: 8px;
+      }
+
+      details.section > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.section > summary::before {
+        content: "";
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 4px 0 4px 5.5px;
+        border-color: transparent transparent transparent var(--muted);
+        flex-shrink: 0;
+        transform: rotate(0deg);
+      }
+
+      details.section[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      details.section::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+      }
+
+      details.section:not([open])::details-content {
+        block-size: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        details.section > summary::before {
+          transition: transform 0.14s ease;
+        }
+
+        details.section::details-content {
+          transition: block-size, content-visibility, display;
+          transition-duration: 0.18s;
+          transition-timing-function: ease-out;
+          transition-behavior: allow-discrete;
+        }
+      }
+
+      .summary-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .badge-count {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 1px 6px;
+      }
+
+      .section-body {
+        padding: 0 10px 10px;
+      }
+
+      .activity-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .activity-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--muted);
+        padding: 2px 0;
+      }
+
+      .activity-main {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .activity-action {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .activity-action[data-ok="false"] {
+        color: var(--danger);
+      }
+
+      .activity-time {
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      label.field-label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        background: var(--bg);
+        font: inherit;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 58px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .domains-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 5px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .saved-pill {
+        color: var(--success);
+        font-weight: 600;
+      }
+
       .row {
         display: flex;
         gap: 6px;
       }
-      input {
+
+      .row > input {
         flex: 1;
         min-width: 0;
-        padding: 5px 8px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: inherit;
-        background: transparent;
-        font: inherit;
       }
-      button {
-        padding: 5px 10px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: inherit;
-        background: transparent;
-        font: inherit;
-        cursor: pointer;
+
+      .pairing-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        gap: 8px;
       }
-      button[type="submit"] {
-        border-color: var(--accent);
-        color: #ffffff;
-        background: var(--accent);
-      }
-      button:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-      #error {
-        margin-top: 6px;
+
+      .error-text {
+        margin: 6px 0 0;
+        font-size: 11.5px;
         color: var(--danger);
       }
-      #hint {
-        margin: 12px 0 0;
+
+      .warning-text {
+        margin: 5px 0 0;
+        font-size: 11.5px;
+        color: var(--amber);
+        line-height: 1.35;
+      }
+
+      textarea[aria-invalid="true"] {
+        border-color: var(--amber-border);
+      }
+
+      input[aria-invalid="true"] {
+        border-color: var(--danger);
+      }
+
+      .subtle-note {
+        margin: 0;
+        font-size: 11px;
         color: var(--muted);
       }
     </style>
   </head>
   <body>
-    <p id="status" role="status"></p>
-    <form id="pair">
-      <label for="code">Pairing code</label>
-      <div class="row">
-        <input id="code" type="password" autocomplete="off" spellcheck="false" required />
-        <button type="submit">Save</button>
+    <main class="stack">
+      <header class="header">
+        <div class="brand-block">
+          <div class="brand-row">
+            <h1 class="brand-title">Ambly</h1>
+            <span id="version" class="version-tag" hidden></span>
+          </div>
+          <div class="status-line" role="status" aria-live="polite">
+            <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="status-text" class="status-text">Connecting…</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="reconnect-btn" class="btn-compact" type="button" hidden>Reconnect</button>
+          <button id="pause-btn" class="btn-pause" type="button" data-paused="false">Pause</button>
+        </div>
+      </header>
+
+      <div id="update-banner" class="update-banner" role="status" hidden>
+        <span class="update-banner-text">Extension update ready</span>
+        <button id="reload-btn" class="btn-update" type="button">Reload</button>
       </div>
-      <p id="error" hidden></p>
-    </form>
-    <button id="unpair" type="button">Unpair</button>
-    <p id="hint"></p>
+
+      <div class="actions-bar">
+        <button id="share-btn" class="btn-primary" type="button" data-shared="false">
+          + Share this tab
+        </button>
+        <button id="new-tab-btn" type="button">+ New tab</button>
+      </div>
+      <p id="share-hint" class="share-hint" role="status" hidden>
+        Internal browser pages can't be shared
+      </p>
+
+      <section class="panel" aria-label="Shared tabs">
+        <div class="panel-header">
+          <span>Shared tabs</span>
+          <span id="tabs-count" class="badge-count">0</span>
+        </div>
+        <ul id="tabs-list" class="tabs-list" hidden></ul>
+        <p id="tabs-empty" class="empty-hint">Click 'Share this tab' to let agents see a tab.</p>
+      </section>
+
+      <details id="activity-section" class="section" hidden>
+        <summary>
+          <span class="summary-label">Activity</span>
+          <span id="activity-count" class="badge-count">0</span>
+        </summary>
+        <div class="section-body">
+          <ul id="activity-list" class="activity-list"></ul>
+        </div>
+      </details>
+
+      <details id="blocked-section" class="section">
+        <summary>
+          <span class="summary-label">Protected domains</span>
+          <span id="blocked-count" class="badge-count" hidden>0</span>
+        </summary>
+        <div class="section-body">
+          <label class="field-label" for="blocked-input">
+            Agents can never read or control these domains (comma or newline separated):
+          </label>
+          <textarea
+            id="blocked-input"
+            rows="3"
+            spellcheck="false"
+            aria-invalid="false"
+            placeholder="bank.com&#10;mail.google.com"
+          ></textarea>
+          <p id="blocked-warning" class="warning-text" hidden></p>
+          <div class="domains-footer">
+            <span>Subdomains included automatically</span>
+            <span id="blocked-saved" class="saved-pill" hidden>Saved</span>
+          </div>
+        </div>
+      </details>
+
+      <details id="pairing-section" class="section">
+        <summary>
+          <span id="pairing-summary" class="summary-label">Pairing</span>
+        </summary>
+        <div class="section-body">
+          <form id="pair-form">
+            <label class="field-label" for="code-input">Pairing code from Ambly Settings</label>
+            <div class="row">
+              <input
+                id="code-input"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                aria-invalid="false"
+                placeholder="Paste 43-char code"
+                required
+              />
+              <button class="btn-primary" type="submit">Save</button>
+            </div>
+            <p id="pair-error" class="error-text" hidden></p>
+          </form>
+          <div class="pairing-actions">
+            <p id="pairing-hint" class="subtle-note"></p>
+            <button id="unpair-btn" class="btn-danger" type="button">Unpair</button>
+          </div>
+        </div>
+      </details>
+    </main>
     <script type="module" src="./src/popup.ts"></script>
   </body>
 </html>

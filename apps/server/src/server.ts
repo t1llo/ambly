@@ -143,10 +143,13 @@ import * as DeviceHubProxy from "./device/DeviceHubProxy.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import * as PortScanner from "./preview/PortScanner.ts";
 import * as PreviewTunnel from "./preview/PreviewTunnel.ts";
+import * as BrowserExtensionBundle from "./browserExtension/extensionBundle.ts";
 import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
 import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
 import * as BrowserExtensionRoutes from "./browserExtension/routes.ts";
-import { writeCdpConfigFile } from "./browserExtension/cdpConfigFile.ts";
+import * as HeliumBrowserEngine from "./browserExtension/HeliumBrowserEngine.ts";
+import * as HeliumMcpHttp from "./browserExtension/HeliumMcpHttp.ts";
+import { removeCdpConfigFile, writeCdpConfigFile } from "./browserExtension/cdpConfigFile.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as PreviewAgentActivity from "./preview/PreviewAgentActivity.ts";
 import * as DesktopBrowserChannel from "./preview/DesktopBrowserChannel.ts";
@@ -472,7 +475,10 @@ const layerHttpServer = Layer.unwrap(
         // window is shared across frames — that also makes small frames cheap
         // to compress, so no size threshold is set (ws only honors
         // `threshold` when context takeover is disabled).
-        websocket: { perMessageDeflate: true },
+        websocket: {
+          perMessageDeflate: true,
+          maxPayload: 32 * 1024 * 1024,
+        },
       },
     );
     const layerServe = needsLoopbackClaim(yield* HostProcess.Platform, bindHost)
@@ -1029,6 +1035,8 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
 
 const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(layerUsage),
+  Layer.provideMerge(BrowserExtensionBundle.layer),
+  Layer.provideMerge(HeliumBrowserEngine.layer),
   Layer.provideMerge(BrowserExtensionPairing.layer.pipe(Layer.provide(ServerSecretStore.layer))),
   Layer.provideMerge(BrowserExtensionHub.layer),
   Layer.provideMerge(layerBackground),
@@ -1108,6 +1116,7 @@ const layerMakeRoutes = Layer.mergeAll(
     BrowserExtensionRoutes.routeLayer,
     PluginHttp.layer,
     PluginMcpHttp.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
+    HeliumMcpHttp.routeLayer,
     ServerHttp.layerStaticAndDevRoute,
     Ws.layer,
     speechStreamRouteLayer,
@@ -1257,7 +1266,27 @@ export const layerApplication = Layer.unwrap(
         if (typeof address === "string" || !("port" in address)) {
           return;
         }
+        const browserExtensionBundle = yield* BrowserExtensionBundle.BrowserExtensionBundle;
+        const browserExtensionHub = yield* BrowserExtensionHub.BrowserExtensionHub;
+        const browserExtensionPairing = yield* BrowserExtensionPairing.BrowserExtensionPairing;
+        const bundleInfo = yield* browserExtensionBundle.sync;
+        const hubStatus = yield* browserExtensionHub.status;
+        if (hubStatus.connected) {
+          const updateAvailable =
+            (bundleInfo.bundledHash !== null &&
+              hubStatus.connectedBundleHash !== null &&
+              bundleInfo.bundledHash !== hubStatus.connectedBundleHash) ||
+            (bundleInfo.bundledVersion !== null &&
+              hubStatus.connectedVersion !== null &&
+              bundleInfo.bundledVersion !== hubStatus.connectedVersion);
+          yield* browserExtensionHub.sendServerState(updateAvailable);
+        }
+        yield* Effect.addFinalizer(() => removeCdpConfigFile().pipe(Effect.ignore));
         yield* writeCdpConfigFile(address.port);
+        yield* browserExtensionPairing.changes.pipe(
+          Stream.runForEach(() => writeCdpConfigFile(address.port)),
+          Effect.forkScoped,
+        );
 
         const launcher = yield* ServiceLauncherClient.ServiceLauncherClient;
         const state = yield* makePersistedServerRuntimeState({

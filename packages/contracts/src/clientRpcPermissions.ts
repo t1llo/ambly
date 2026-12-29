@@ -5,6 +5,7 @@ import { BROWSER_EXTENSION_WS_METHODS } from "./browserExtension.ts";
 import { PLUGINS_WS_METHODS } from "./plugins.ts";
 import {
   AuthAccessWriteScope,
+  AuthDiagnosticsReadScope,
   AuthEnvironmentMaintainScope,
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
@@ -123,7 +124,15 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
   [AMBLY_USAGE_WS_METHODS.record]: AuthOrchestrationOperateScope,
   [AMBLY_USAGE_WS_METHODS.update]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.subscribe]: AuthDiagnosticsReadScope,
   [BROWSER_EXTENSION_WS_METHODS.pairingCode]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.revealExtensionFolder]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.reloadExtension]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.focusTab]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.closeTab]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.setPaused]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.unshareTab]: AuthSettingsWriteScope,
+  [BROWSER_EXTENSION_WS_METHODS.unpair]: AuthSettingsWriteScope,
   [PLUGINS_WS_METHODS.install]: AuthEnvironmentMaintainScope,
   [PLUGINS_WS_METHODS.uninstall]: AuthEnvironmentMaintainScope,
   [PLUGINS_WS_METHODS.updateConfig]: AuthSettingsWriteScope,

@@ -3437,6 +3437,17 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__t3_submit_output",
 ];
 
+// Read-only Helium tools pre-approved when the session attaches the helium-browser MCP server.
+const CLAUDE_READ_ONLY_HELIUM_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
+  "mcp__helium-browser__list_pages",
+  "mcp__helium-browser__snapshot",
+  "mcp__helium-browser__find",
+  "mcp__helium-browser__read_text",
+  "mcp__helium-browser__console_messages",
+  "mcp__helium-browser__network_requests",
+  "mcp__helium-browser__wait_for",
+];
+
 // The name this adapter registers T3's MCP server under, and so the one Claude gives for it.
 const CLAUDE_T3_MCP_SERVER = "t3-code";
 
@@ -3460,9 +3471,13 @@ export function claudeMcpQueryOverrides(input: {
     return input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools };
   }
   const tools = session.tools ?? McpProviderSession.EMPTY_MCP_PROVIDER_SESSION_TOOLS;
-  const mcpAllowedTools = input.readOnlySandbox
-    ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
-    : [CLAUDE_T3_MCP_TOOL_WILDCARD];
+  const hasHeliumBrowser = tools.servers.some((server) => server.name === "helium-browser");
+  const mcpAllowedTools = [
+    ...(input.readOnlySandbox
+      ? CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS
+      : [CLAUDE_T3_MCP_TOOL_WILDCARD]),
+    ...(hasHeliumBrowser ? CLAUDE_READ_ONLY_HELIUM_MCP_ALLOWED_TOOLS : []),
+  ];
   // The user's servers are not pre-approved: full access already skips the
   // prompt, so an allow rule would only bypass the modes that ask to approve.
   return {

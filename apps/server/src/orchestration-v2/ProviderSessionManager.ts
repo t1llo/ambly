@@ -2,7 +2,7 @@ import * as NodeUtil from "node:util";
 import { AgentScope } from "@t3tools/shared/AgentScope";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import type { McpServerName, ResolvedMcpServer } from "@t3tools/contracts/agentTools";
+import { McpServerName, type ResolvedMcpServer } from "@t3tools/contracts/agentTools";
 import {
   CommandId,
   ProviderSessionId,
@@ -85,6 +85,7 @@ import { readLoginShellVariables } from "../os-jank.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
+import * as BrowserExtensionPairing from "../browserExtension/BrowserExtensionPairing.ts";
 import * as PluginRuntime from "../plugins/PluginRuntime.ts";
 import * as AgentPullRequestEnds from "./AgentPullRequestEnds.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
@@ -600,6 +601,9 @@ export const layerWithOptions = (
       const projectService = yield* Effect.serviceOption(ProjectService.ProjectService);
       const spawner = yield* Effect.serviceOption(ChildProcessSpawner.ChildProcessSpawner);
       const pluginRuntime = yield* Effect.serviceOption(PluginRuntime.PluginRuntime);
+      const browserExtensionPairing = yield* Effect.serviceOption(
+        BrowserExtensionPairing.BrowserExtensionPairing,
+      );
       const withEnvironmentReferences = Effect.fn(
         "ProviderSessionManagerV2.withEnvironmentReferences",
       )(function* (threadId: ThreadId, tools: McpProviderSessionTools) {
@@ -952,6 +956,52 @@ export const layerWithOptions = (
           );
         },
       );
+      const isHeliumPaired = () =>
+        Option.isNone(browserExtensionPairing)
+          ? Effect.succeed(false)
+          : browserExtensionPairing.value.isPaired.pipe(Effect.orElseSucceed(() => false));
+      const withHeliumBrowserMcpServer = Effect.fn(
+        "ProviderSessionManagerV2.withHeliumBrowserMcpServer",
+      )(function* (
+        browserToolsAvailable: boolean,
+        credential: {
+          readonly endpoint: string;
+          readonly authorizationHeader: string;
+        },
+        tools: McpProviderSessionTools,
+      ) {
+        const paired = browserToolsAvailable && (yield* isHeliumPaired());
+        const existingIndex = tools.servers.findIndex((server) => server.name === "helium-browser");
+        if (!paired) {
+          if (existingIndex === -1) return tools;
+          return agentTools(
+            tools.servers.filter((server) => server.name !== "helium-browser"),
+            tools.disabledSkills,
+            tools.disabledAgentMcpServers,
+          );
+        }
+        if (existingIndex !== -1) return tools;
+        const baseEndpoint = credential.endpoint.replace(/\/+$/, "");
+        const heliumServer: ResolvedMcpServer = {
+          name: McpServerName.make("helium-browser"),
+          transport: {
+            type: "http",
+            url: `${baseEndpoint}/helium-browser`,
+            headers: [
+              {
+                name: "Authorization",
+                value: credential.authorizationHeader,
+                sensitive: true,
+              },
+            ],
+          },
+        };
+        return agentTools(
+          [...tools.servers, heliumServer],
+          tools.disabledSkills,
+          tools.disabledAgentMcpServers,
+        );
+      });
       const withPluginInstructions = Effect.fn("ProviderSessionManagerV2.withPluginInstructions")(
         function* (
           threadId: ThreadId,
@@ -1004,15 +1054,37 @@ export const layerWithOptions = (
             );
             if (!mcpGatewayEnabled || settings === undefined) return session;
             const configured = resolveAgentTools(settings, thread.projectId, thread.toolOverrides);
+            const currentTools = session.tools ?? EMPTY_MCP_PROVIDER_SESSION_TOOLS;
+            const hasHelium = currentTools.servers.some(
+              (server) => server.name === "helium-browser",
+            );
+            const wantsHelium = session.browserToolsAvailable && (yield* isHeliumPaired());
             // Compare before shell expansion and OAuth routing so unchanged turns do neither.
-            if (configured.fingerprint === fingerprint) return session;
+            if (configured.fingerprint === fingerprint && hasHelium === wantsHelium) return session;
+            if (configured.fingerprint === fingerprint) {
+              const updated = {
+                ...session,
+                tools: yield* withHeliumBrowserMcpServer(
+                  session.browserToolsAvailable,
+                  session,
+                  currentTools,
+                ),
+              };
+              yield* mcpSessions.set(updated);
+              return updated;
+            }
             const tools = yield* withEnvironmentReferences(threadId, configured);
             const routedTools = yield* routeThroughGateway(session, tools);
+            const withPlugins = yield* withPluginMcpServers(threadId, session, routedTools);
             const updated = {
               ...session,
               mcpProject: mcpProjectFor(settings, thread),
               ...gatewayHooks(threadId, configured.fingerprint),
-              tools: yield* withPluginMcpServers(threadId, session, routedTools),
+              tools: yield* withHeliumBrowserMcpServer(
+                session.browserToolsAvailable,
+                session,
+                withPlugins,
+              ),
             };
             yield* mcpSessions.set(updated);
             return updated;
@@ -1098,11 +1170,16 @@ export const layerWithOptions = (
                 // releases the reservation, as during resolution.
                 yield* Effect.gen(function* () {
                   const routedTools = yield* routeThroughGateway(existing, tools);
+                  const withPlugins = yield* withPluginMcpServers(threadId, existing, routedTools);
                   yield* mcpSessions.set({
                     ...existing,
                     mcpProject,
                     ...gatewayHooks(threadId, routedFingerprint),
-                    tools: yield* withPluginMcpServers(threadId, existing, routedTools),
+                    tools: yield* withHeliumBrowserMcpServer(
+                      browserToolsAvailable,
+                      existing,
+                      withPlugins,
+                    ),
                   });
                 }).pipe(
                   Effect.onInterrupt(() =>
@@ -1133,12 +1210,21 @@ export const layerWithOptions = (
               subagent,
             });
             const routedTools = yield* routeThroughGateway(credential.config, tools);
+            const withPlugins = yield* withPluginMcpServers(
+              threadId,
+              credential.config,
+              routedTools,
+            );
             yield* mcpSessions.set({
               ...credential.config,
               subagent,
               mcpProject,
               ...gatewayHooks(threadId, routedFingerprint),
-              tools: yield* withPluginMcpServers(threadId, credential.config, routedTools),
+              tools: yield* withHeliumBrowserMcpServer(
+                browserToolsAvailable,
+                credential.config,
+                withPlugins,
+              ),
               hasPendingWake: Effect.gen(function* () {
                 // Before the watches: a command gone from here has already ended its watch.
                 const agentEnds = [

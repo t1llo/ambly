@@ -341,6 +341,8 @@ import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import * as FeatureUsageCounter from "./telemetry/FeatureUsageCounter.ts";
+import { cdpConfigPath } from "./browserExtension/cdpConfigFile.ts";
+import * as BrowserExtensionBundle from "./browserExtension/extensionBundle.ts";
 import * as BrowserExtensionHub from "./browserExtension/BrowserExtensionHub.ts";
 import * as BrowserExtensionPairing from "./browserExtension/BrowserExtensionPairing.ts";
 import * as PluginRuntime from "./plugins/PluginRuntime.ts";
@@ -3492,8 +3494,10 @@ const layerWsRpc = (
         const agentMcpServers = yield* AgentMcpServers.AgentMcpServers;
         const analytics = yield* AnalyticsService.AnalyticsService;
         const featureUsageCounter = yield* FeatureUsageCounter.FeatureUsageCounter;
+        const browserExtensionBundle = yield* BrowserExtensionBundle.BrowserExtensionBundle;
         const browserExtensionHub = yield* BrowserExtensionHub.BrowserExtensionHub;
         const browserExtensionPairing = yield* BrowserExtensionPairing.BrowserExtensionPairing;
+        const browserExtensionPath = yield* Path.Path;
         const pluginRuntime = yield* PluginRuntime.PluginRuntime;
         const originProps = clientAnalyticsProps;
         const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
@@ -3562,6 +3566,49 @@ const layerWsRpc = (
         const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
         const npmRelease = yield* NpmRelease.NpmRelease;
         const config = yield* ServerConfig.ServerConfig;
+        const browserExtensionCdpPath = cdpConfigPath(config.stateDir, browserExtensionPath);
+        const revealExtensionFolder = Effect.fn("Ws.revealExtensionFolder")(function* () {
+          const info = yield* browserExtensionBundle.sync;
+          if (info.extensionPath === null) {
+            return { path: null, opened: false };
+          }
+          const opened = yield* externalLauncher
+            .launchEditor({
+              cwd: info.extensionPath,
+              editor: "file-manager",
+              reveal: true,
+            })
+            .pipe(
+              Effect.as(true),
+              Effect.orElseSucceed(() => false),
+            );
+          return { path: info.extensionPath, opened };
+        });
+        const buildBrowserExtensionStatus = (hub: BrowserExtensionHub.BrowserExtensionHubState) =>
+          Effect.all({
+            paired: browserExtensionPairing.isPaired,
+            bundle: browserExtensionBundle.info,
+          }).pipe(
+            Effect.map(({ paired, bundle }) => ({
+              paired,
+              connected: hub.connected,
+              paused: hub.paused,
+              tabCount: hub.tabCount,
+              tabs: [...hub.tabs],
+              extensionPath: bundle.extensionPath,
+              cdpConfigPath: browserExtensionCdpPath,
+              bundledVersion: bundle.bundledVersion,
+              connectedVersion: hub.connectedVersion,
+              updateAvailable:
+                hub.connected &&
+                ((bundle.bundledHash !== null &&
+                  hub.connectedBundleHash !== null &&
+                  bundle.bundledHash !== hub.connectedBundleHash) ||
+                  (bundle.bundledVersion !== null &&
+                    hub.connectedVersion !== null &&
+                    bundle.bundledVersion !== hub.connectedVersion)),
+            })),
+          );
         const storageCleanup = yield* StorageCleanup.StorageCleanup;
         const databaseStorage = yield* DatabaseStorage.DatabaseStorage;
         const serverSettings = yield* ServerSettings.ServerSettingsService;
@@ -5176,16 +5223,35 @@ const layerWsRpc = (
           [AMBLY_USAGE_WS_METHODS.status]: () => featureUsageCounter.status,
           [AMBLY_USAGE_WS_METHODS.update]: (input) => featureUsageCounter.update(input),
           [BROWSER_EXTENSION_WS_METHODS.status]: () =>
-            Effect.zipWith(
-              browserExtensionPairing.secret,
-              browserExtensionHub.status,
-              (secret, hub) => ({
-                paired: Option.isSome(secret),
-                ...hub,
-              }),
-            ),
+            browserExtensionHub.status.pipe(Effect.flatMap(buildBrowserExtensionStatus)),
+          [BROWSER_EXTENSION_WS_METHODS.subscribe]: () =>
+            browserExtensionHub.statusChanges.pipe(Stream.mapEffect(buildBrowserExtensionStatus)),
           [BROWSER_EXTENSION_WS_METHODS.pairingCode]: ({ rotate }) =>
             browserExtensionPairing.pairingCode(rotate).pipe(Effect.map((code) => ({ code }))),
+          [BROWSER_EXTENSION_WS_METHODS.revealExtensionFolder]: () => revealExtensionFolder(),
+          [BROWSER_EXTENSION_WS_METHODS.reloadExtension]: () =>
+            browserExtensionHub.reloadExtension.pipe(Effect.map((sent) => ({ sent }))),
+          [BROWSER_EXTENSION_WS_METHODS.focusTab]: ({ tabId }) =>
+            browserExtensionHub.focusTab(tabId, { focusWindow: true }).pipe(
+              Effect.as({ ok: true }),
+              Effect.orElseSucceed(() => ({ ok: false })),
+            ),
+          [BROWSER_EXTENSION_WS_METHODS.closeTab]: ({ tabId }) =>
+            browserExtensionHub.closeTab(tabId).pipe(
+              Effect.map((closed) => ({ closed })),
+              Effect.orElseSucceed(() => ({ closed: false })),
+            ),
+          [BROWSER_EXTENSION_WS_METHODS.setPaused]: ({ paused }) =>
+            browserExtensionHub
+              .setPaused(paused)
+              .pipe(Effect.map((nextPaused) => ({ paused: nextPaused }))),
+          [BROWSER_EXTENSION_WS_METHODS.unshareTab]: ({ tabId }) =>
+            browserExtensionHub.unshareTab(tabId).pipe(
+              Effect.map((unshared) => ({ unshared })),
+              Effect.orElseSucceed(() => ({ unshared: false })),
+            ),
+          [BROWSER_EXTENSION_WS_METHODS.unpair]: () =>
+            browserExtensionPairing.unpair.pipe(Effect.as({ paired: false })),
           [PLUGINS_WS_METHODS.list]: () => pluginRuntime.list,
           [PLUGINS_WS_METHODS.subscribe]: () => pluginRuntime.subscribe,
           [PLUGINS_WS_METHODS.install]: (input) => pluginRuntime.install(input),
