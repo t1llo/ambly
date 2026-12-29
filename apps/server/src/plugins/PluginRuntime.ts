@@ -66,8 +66,8 @@ import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
-import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
-import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import type * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
+import type * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { watchDirectoryPath } from "../watchDirectoryReplacements.ts";
 import * as BuiltinPlugins from "./BuiltinPlugins.ts";
 import * as PluginDiscovery from "./PluginDiscovery.ts";
@@ -1110,8 +1110,11 @@ const make = Effect.gen(function* () {
   const projectStoreOpt = yield* Effect.serviceOption(ProjectStore.ProjectStoreV2);
   const projectionStoreOpt = yield* Effect.serviceOption(ProjectionStore.ProjectionStoreV2);
   const eventSinkOpt = yield* Effect.serviceOption(EventSink.EventSinkV2);
-  let threadLaunchOpt = yield* Effect.serviceOption(ThreadLaunchService.ThreadLaunchService);
-  let threadMgmtOpt = yield* Effect.serviceOption(ThreadManagementService.ThreadManagementService);
+  // Bound after orchestration startup via bindOrchestrationServices to avoid an import cycle.
+  let threadLaunchOpt: Option.Option<ThreadLaunchService.ThreadLaunchService["Service"]> =
+    Option.none();
+  let threadMgmtOpt: Option.Option<ThreadManagementService.ThreadManagementService["Service"]> =
+    Option.none();
   const httpServerOpt = yield* Effect.serviceOption(HttpServer.HttpServer);
 
   const runtimeContext = yield* Effect.context<never>();
