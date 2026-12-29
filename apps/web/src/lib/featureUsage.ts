@@ -4,8 +4,8 @@ import {
   AMBLY_USAGE_MAX_KEY_LENGTH,
   AMBLY_USAGE_SETTINGS_SECTIONS,
   type AmblyUsageRecordInput,
-  type KeybindingCommand,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/amblyUsage";
+import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
 
 const FLUSH_INTERVAL_MS = 30_000;
 const MAX_PENDING_KEYS = 500;

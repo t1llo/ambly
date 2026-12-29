@@ -1,4 +1,4 @@
-import { BROWSER_EXTENSION_CDP_ROUTE } from "@t3tools/contracts";
+import { BROWSER_EXTENSION_CDP_ROUTE } from "@t3tools/contracts/browserExtension";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -17,13 +17,14 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { RelayHostRequest } from "@t3tools/contracts/relay";
 import { T3_CONNECT_ENABLED } from "@t3tools/shared/forkFeatures";
 import { useAtomValue } from "@effect/atom-react";
 import { T3Clerk } from "app-t3clerk";
 import * as Effect from "effect/Effect";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import type { ViewController } from "nitro-ui-renderer";
 
 import {
@@ -81,8 +82,7 @@ export const deregisterRelayEnvironment = createRuntimeCommand(connectionAtomRun
   label: "nitro:cloud:deregister-environment",
   concurrency: {
     mode: "serial",
-    key: (input: { readonly accountId: string; readonly environmentId: EnvironmentId }) =>
-      input.accountId,
+    key: (input: Parameters<typeof deregisterManagedRelayEnvironment>[1]) => input.accountId,
   },
   execute: (input, registry) => deregisterManagedRelayEnvironment(registry, input),
 });

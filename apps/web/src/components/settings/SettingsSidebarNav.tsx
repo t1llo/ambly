@@ -38,12 +38,8 @@ import {
   WrenchIcon,
   XIcon,
 } from "lucide-react";
-import {
-  isPluginActiveForProject,
-  type EnvironmentId,
-  type PluginId,
-  type ProjectId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { isPluginActiveForProject, type PluginId } from "@t3tools/contracts/plugins";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
@@ -85,7 +81,6 @@ import {
 } from "./settingsSearch";
 import {
   useAvailableSettingsSearchItems,
-  useHasMcpGatewayEnvironment,
   useHasSecretProvidersEnvironment,
 } from "./useAvailableSettingsSearchItems";
 import { handleSettingsSectionKeyDown } from "./settingsSectionNavigation";
@@ -218,10 +213,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
     pluginSearchItems.length === 0
       ? baseSearchableItems
       : [...baseSearchableItems, ...pluginSearchItems];
-  const navGroups = settingsNavGroups(
-    useHasSecretProvidersEnvironment(),
-    useHasMcpGatewayEnvironment(),
-  );
+  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment());
   const results = searchSettings(query, searchableItems, m);
   const isSearching = query.trim().length > 0;
   const hasResults = results.length > 0;

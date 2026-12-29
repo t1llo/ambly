@@ -1,4 +1,5 @@
-import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Schema from "effect/Schema";
 import { AMBLY_DEV_URL_SCHEME, AMBLY_URL_SCHEME } from "./amblyBrand.ts";
 import { oauthCallbackUrl } from "./oauthCallback.ts";

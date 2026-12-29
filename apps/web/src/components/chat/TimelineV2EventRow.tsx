@@ -4,12 +4,10 @@ import { WorkLogBlock } from "./WorkLog";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  OrchestrationV2TurnItem,
-  PluginId,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { PluginId } from "@t3tools/contracts/plugins";
 import { environmentThreadDetails } from "../../state/threads";
 import { useThreadShell } from "../../state/entities";
 import { reloadPluginCommand, updatePluginConfigCommand } from "../../state/plugins";
@@ -259,6 +257,7 @@ export function V2EventTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
       environmentId={ctx.activeThreadEnvironmentId}
       item={item}
       resourceSummary={row.resourceSummary}
+      stoppedBy={row.stoppedBy}
       runs={ctx.runs}
       onOpenThread={ctx.onOpenThread}
       onRetryWorkspacePreparation={

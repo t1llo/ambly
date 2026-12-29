@@ -1,4 +1,4 @@
-import type { PluginId } from "@t3tools/contracts";
+import type { PluginId } from "@t3tools/contracts/plugins";
 import { T, Var } from "gt-react";
 import { TriangleAlertIcon } from "lucide-react";
 import { Component, type ReactNode } from "react";

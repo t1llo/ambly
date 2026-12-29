@@ -1,3 +1,4 @@
+import { useEnvironmentSymbol } from "../../state/environmentSymbol.ts";
 import {
   T3_TOOLS_TITLE,
   alwaysAllowedCount,
@@ -6,25 +7,24 @@ import {
   supportsSharedSettingsSync,
 } from "@t3tools/client-runtime/state/shared-settings";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadEnvMode, WorktreeSubmodules } from "@t3tools/contracts/environment";
+import { isManagedSettingPath } from "@t3tools/contracts/managedPolicy";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import {
   type AgentFeedbackMode,
-  AuthSettingsWriteScope,
-  isManagedSettingPath,
+  type ProjectScopedServerSettingKey,
+  type ResponseStreamingMode,
+  type ServerSettings,
+  type ServerSettingsPatch,
   codexMcpToolApprovalKey,
   BranchNamingMode,
   DEFAULT_SERVER_SETTINGS,
   MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   PROJECT_SCOPED_SERVER_SETTING_KEYS,
-  type EnvironmentId,
-  type ProjectScopedServerSettingKey,
-  type ResponseStreamingMode,
-  type RuntimeMode,
-  type ServerSettings,
-  type ServerSettingsPatch,
-  type ThreadEnvMode,
-  type WorktreeSubmodules,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { msg, part, plural, type Msg } from "gt-i18n";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigation, useRoute } from "nitro-ui-navigation";
@@ -42,14 +42,13 @@ import {
 import { Button } from "../../ui/Button.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { prompt } from "../../ui/uikit.ts";
-import { ChoiceRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
+import { ChoiceMenuRow, Note, SETTINGS_SECTION_GAP, SettingsPage, ToggleRow } from "./controls.tsx";
 import {
   type SettingsTarget,
-  useSettingsEnvironmentMenu,
+  SettingsFilterBar,
   useSettingsScopeFilter,
 } from "./EnvironmentPicker.tsx";
 import {
@@ -62,6 +61,7 @@ import {
   type ScopedMobileSettingsTarget,
   uniformMobileSetting,
 } from "./scopedServerSettings.ts";
+import { DatabaseStorageNotice } from "./DatabaseStorageNotice.tsx";
 import { SourceControlSections } from "./SourceControlScreens.tsx";
 
 export const SERVER_SETTINGS_TITLES: Record<ServerSettingsPage, string | Msg> = {
@@ -344,24 +344,18 @@ function BranchNamingSettings(props: {
   );
 
   return (
-    <GroupedSection
-      title={
-        props.mode === null
-          ? `${m(msg("Worktree branch naming"))} · ${m(msg("Mixed"))}`
-          : m(msg("Worktree branch naming"))
-      }
-      {...(props.footer === undefined ? {} : { footer: props.footer })}
-    >
-      {BranchNamingMode.literals.map((mode) => (
-        <ChoiceRow
-          key={mode}
-          title={m(BRANCH_NAMING_MODES[mode].title)}
-          description={m(BRANCH_NAMING_MODES[mode].description)}
-          selected={props.mode === mode}
-          disabled={props.disabled.mode}
-          onPress={() => props.onChange({ branchNamingMode: mode })}
-        />
-      ))}
+    <GroupedSection {...(props.footer === undefined ? {} : { footer: props.footer })}>
+      <ChoiceMenuRow
+        label={m(msg("Worktree branch naming"))}
+        options={BranchNamingMode.literals.map((mode) => ({
+          id: mode,
+          ...BRANCH_NAMING_MODES[mode],
+        }))}
+        selected={props.mode}
+        unselected={m(msg("Mixed"))}
+        disabled={props.disabled.mode}
+        onSelect={(branchNamingMode) => props.onChange({ branchNamingMode })}
+      />
       {props.mode === "static" ? (
         <View
           key={`prefix:${props.prefix ?? "mixed"}`}
@@ -444,7 +438,6 @@ export function ServerSettingsScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const theme = useTheme();
   const m = useMessages();
-  const environmentMenu = useSettingsEnvironmentMenu();
   const { selectedTargets, scopeConfigPending, projectGroups, selectedProjectKey } =
     useSettingsScopeFilter();
   const selectedProject = projectGroups.find((group) => group.key === selectedProjectKey);
@@ -548,13 +541,7 @@ export function ServerSettingsScreen() {
     });
   };
 
-  const navBar = (
-    <NavigationBar
-      itemStyle="standard"
-      title={{ text: m(SERVER_SETTINGS_TITLES[page]) }}
-      {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}
-    />
-  );
+  const navBar = <SettingsFilterBar title={m(SERVER_SETTINGS_TITLES[page])} />;
 
   if (reference === null) {
     return (
@@ -634,21 +621,23 @@ export function ServerSettingsScreen() {
     const mixed = !pending && (nullable ? isMixed(key) : uniform(key) === null);
     const filtered =
       nullable && projectSelected ? options.filter((o) => o.value !== null) : options;
+    const chosen =
+      nullable && isMixed(key)
+        ? undefined
+        : filtered.find((option) => option.value === uniform(key));
     return (
-      <GroupedSection
-        title={mixed ? `${title} · ${m(msg("Mixed"))}` : title}
-        {...footerOf(managed(key))}
-      >
-        {filtered.map((option) => (
-          <ChoiceRow
-            key={String(option.value)}
-            title={m(option.title)}
-            description={m(option.description)}
-            selected={!(nullable && isMixed(key)) && uniform(key) === option.value}
-            disabled={disabledFor(key)}
-            onPress={() => write({ [key]: option.value } as ServerSettingsPatch)}
-          />
-        ))}
+      <GroupedSection {...footerOf(managed(key))}>
+        <ChoiceMenuRow
+          label={title}
+          options={filtered.map((option) => ({ ...option, id: String(option.value) }))}
+          selected={chosen === undefined ? null : String(chosen.value)}
+          {...(mixed ? { unselected: m(msg("Mixed")) } : {})}
+          disabled={disabledFor(key)}
+          onSelect={(id) => {
+            const option = filtered.find(({ value }) => String(value) === id);
+            if (option) write({ [key]: option.value } as ServerSettingsPatch);
+          }}
+        />
       </GroupedSection>
     );
   };
@@ -984,19 +973,27 @@ function MaintenanceSections(props: {
   readonly onOpenEnvironment: (environmentId: SettingsTarget["environmentId"]) => void;
 }) {
   const m = useMessages();
+  const symbolOf = useEnvironmentSymbol();
   const feedback = props.projectSelected
     ? []
     : props.targets.filter(
         (entry) => entry.serverConfig.environment.capabilities.agentFeedback === true,
       );
   return (
-    <>
+    <View layout={{ gap: SETTINGS_SECTION_GAP }}>
+      {props.projectSelected ? null : (
+        <DatabaseStorageNotice
+          targets={props.targets.filter(
+            (target) => target.serverConfig.environment.capabilities.databaseStorage === true,
+          )}
+        />
+      )}
       {props.projectSelected ? null : (
         <GroupedSection title={m(msg("Manage environments"))}>
           {props.targets.map((target) => (
             <GroupedRow
               key={target.environmentId}
-              icon="server.rack"
+              icon={symbolOf(target.environmentId)}
               title={target.label}
               detail={m(msg("Server and provider updates"))}
               chevron
@@ -1046,7 +1043,7 @@ function MaintenanceSections(props: {
           )}
         </Note>
       )}
-    </>
+    </View>
   );
 }
 
@@ -1080,30 +1077,23 @@ function AgentFeedbackSection(props: {
   const mode = environment.serverConfig.settings.agentFeedback.mode;
   return (
     <GroupedSection
-      title={
-        props.single
-          ? m(msg("Agent feedback"))
-          : m(msg`Agent feedback · ${{ label: environment.label }}`)
-      }
+      {...(props.single ? {} : { title: environment.label })}
       {...(managed
         ? { footer: m(msg`Managed by ${{ organization: policy?.organization }}.`) }
         : {})}
     >
-      {AGENT_FEEDBACK_CHOICES.map((choice) => (
-        <ChoiceRow
-          key={choice.mode}
-          title={m(choice.title)}
-          description={m(choice.description)}
-          selected={mode === choice.mode}
-          disabled={managed || !writable}
-          onPress={() =>
-            void runAtomCommand(appAtomRegistry, serverEnvironment.updateSettings, {
-              environmentId: environment.environmentId,
-              input: { patch: { agentFeedback: { mode: choice.mode } } },
-            })
-          }
-        />
-      ))}
+      <ChoiceMenuRow
+        label={m(msg("Agent feedback"))}
+        options={AGENT_FEEDBACK_CHOICES.map(({ mode: id, ...choice }) => ({ id, ...choice }))}
+        selected={mode}
+        disabled={managed || !writable}
+        onSelect={(chosen) =>
+          void runAtomCommand(appAtomRegistry, serverEnvironment.updateSettings, {
+            environmentId: environment.environmentId,
+            input: { patch: { agentFeedback: { mode: chosen } } },
+          })
+        }
+      />
     </GroupedSection>
   );
 }

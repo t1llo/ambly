@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import type { ServerToExtension } from "@t3tools/contracts";
+import type { ServerToExtension } from "@t3tools/contracts/browserExtension";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Queue from "effect/Queue";

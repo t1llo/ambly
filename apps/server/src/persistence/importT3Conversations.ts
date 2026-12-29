@@ -7,24 +7,27 @@ import * as NodeSqlite from "node:sqlite";
 import * as PlatformNodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
-  type ChatAttachment,
-  ChatAttachmentId,
   CommandId,
   EventId,
+  MessageId,
+  ProjectId,
+  ThreadId,
+  TurnItemId,
+} from "@t3tools/contracts/baseSchemas";
+import { type ChatAttachment, ChatAttachmentId } from "@t3tools/contracts/chatAttachment";
+import {
   EnvironmentContextRecord,
   FileContextRecord,
   ImageContextRecord,
-  MessageId,
   type OrchestrationMessageContext,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2TurnItem,
-  ProjectId,
-  ThreadId,
   ThreadContextRecord,
-  TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 import { htmlRenderFromToolItem, mcpAppFromToolItem } from "@t3tools/shared/toolOutput";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

@@ -1,4 +1,4 @@
-import type { DesktopAppBranding } from "@t3tools/contracts";
+import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
 import { AMBLY_APP_NAME } from "@t3tools/shared/amblyBrand";
 import {
   formatAppDisplayName,

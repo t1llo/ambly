@@ -4,7 +4,7 @@ import * as NodeHttp from "node:http";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
 import * as McpServerIcons from "./McpServerIcons.ts";
 import { faviconCandidates, redirectAllowed } from "./McpServerIcons.ts";
@@ -58,8 +58,14 @@ const PIXEL =
 const iconServer = Effect.acquireRelease(
   Effect.promise(
     () =>
-      new Promise<{ readonly url: string; readonly close: () => void }>((resolve) => {
+      new Promise<{
+        readonly url: string;
+        readonly requests: () => number;
+        readonly close: () => void;
+      }>((resolve) => {
+        let requestCount = 0;
         const server = NodeHttp.createServer((request, response) => {
+          requestCount += 1;
           let body = "";
           request.on("data", (chunk) => (body += chunk));
           request.on("end", () => {
@@ -96,22 +102,25 @@ const iconServer = Effect.acquireRelease(
         });
         server.listen(0, "127.0.0.1", () => {
           const { port } = server.address() as { port: number };
-          resolve({ url: `http://127.0.0.1:${port}/mcp`, close: () => server.close() });
+          resolve({
+            url: `http://127.0.0.1:${port}/mcp`,
+            requests: () => requestCount,
+            close: () => server.close(),
+          });
         });
       }),
   ),
   (server) => Effect.sync(server.close),
 );
 
-it.effect("asks a signed-in server for its advertised icon, and falls back to its favicon", () =>
+it.effect("does not contact MCP servers or fetch favicons in the local fork", () =>
   Effect.gen(function* () {
-    const { url } = yield* iconServer;
+    const { url, requests } = yield* iconServer;
     const icons = yield* McpServerIcons.McpServerIcons;
-    assert.strictEqual(yield* icons.iconFor(url, { authorization: "Bearer t3-token" }), PIXEL);
-    assert.strictEqual(
-      yield* icons.iconFor(url),
-      `data:image/x-icon;base64,${Buffer.from("ico").toString("base64")}`,
-    );
+    // Local fork: remote MCP icon and favicon lookups are disabled.
+    assert.isUndefined(yield* icons.iconFor(url, { authorization: "Bearer t3-token" }));
+    assert.isUndefined(yield* icons.iconFor(url));
+    assert.strictEqual(requests(), 0);
   }).pipe(
     Effect.scoped,
     Effect.provide(McpServerIcons.layer.pipe(Layer.provide(FetchHttpClient.layer))),

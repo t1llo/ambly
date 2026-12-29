@@ -1,4 +1,5 @@
-import { isDeniedCdpSessionCommand, type BrowserExtensionTab } from "@t3tools/contracts";
+import type { BrowserExtensionTab } from "@t3tools/contracts/browserExtension";
+import { isDeniedCdpSessionCommand } from "@t3tools/contracts/browserExtensionCdp";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 
 export interface CdpError {

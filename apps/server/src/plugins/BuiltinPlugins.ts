@@ -1,4 +1,4 @@
-import { PluginManifest } from "@t3tools/contracts";
+import { PluginManifest } from "@t3tools/contracts/plugins";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

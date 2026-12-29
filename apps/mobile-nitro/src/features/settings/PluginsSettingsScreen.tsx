@@ -7,19 +7,18 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   resolvePluginEffectiveSettings,
   type BuiltinPluginTemplate,
-  type EnvironmentId,
   type PluginRecord,
   type PluginScope,
   type PluginSettingField,
   type PluginSource,
   type PluginUpdateConfigInput,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural } from "gt-i18n";
 import { useState } from "react";
 import { Text, TextInput, View } from "nitro-ui-renderer";
@@ -31,25 +30,15 @@ import { environmentProjects } from "../../state/threads.ts";
 import { Button } from "../../ui/Button.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
+import { Switch } from "../../ui/Switch.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
 import { chooseOption, confirmAlert } from "../../ui/uikit.ts";
+import { ActionRow, ChoiceRow, Note, SettingsPage, TextBlock, ToggleRow } from "./controls.tsx";
 import {
-  ActionRow,
-  ChoiceRow,
-  Note,
-  SettingsPage,
-  Switch,
-  TextBlock,
-  ToggleRow,
-} from "./controls.tsx";
-import {
-  EnvironmentPicker,
+  SettingsFilterBar,
   type SettingsTarget,
-  useSettingsEnvironmentMenu,
   useSettingsScopeFilter,
-  useSettingsTarget,
 } from "./EnvironmentPicker.tsx";
 
 type PluginBusyAction = "toggle" | "scope" | "settings" | "reload" | "update" | "uninstall" | null;
@@ -675,6 +664,7 @@ function PluginCard(props: {
         <Switch
           value={plugin.enabled && plugin.trusted}
           disabled={!props.canUpdateConfig || busy}
+          accessibilityTitle={plugin.manifest.name}
           onChange={handleToggleEnabled}
         />
       </View>
@@ -1061,9 +1051,8 @@ function EnvironmentPluginsView(props: { readonly target: SettingsTarget }) {
 
 export function PluginsSettingsScreen() {
   const m = useMessages();
-  const environmentMenu = useSettingsEnvironmentMenu();
   const { availableTargets, selectedTargets } = useSettingsScopeFilter();
-  const { target: preferredTarget } = useSettingsTarget();
+  const [preferredEnvironmentId, setPreferredEnvironmentId] = useState<EnvironmentId | null>(null);
 
   const allPluginTargets = availableTargets.filter(
     (entry) => entry.serverConfig.environment.capabilities.plugins === true,
@@ -1072,19 +1061,15 @@ export function PluginsSettingsScreen() {
     (entry) => entry.serverConfig.environment.capabilities.plugins === true,
   );
   const activeTarget =
-    (preferredTarget !== null
-      ? pluginTargets.find((entry) => entry.environmentId === preferredTarget.environmentId)
+    (preferredEnvironmentId !== null
+      ? pluginTargets.find((entry) => entry.environmentId === preferredEnvironmentId)
       : undefined) ??
     pluginTargets[0] ??
     null;
 
   return (
     <View layout={{ flex: 1 }}>
-      <NavigationBar
-        itemStyle="standard"
-        title={{ text: m(msg("Plugins")) }}
-        {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}
-      />
+      <SettingsFilterBar title={m(msg("Plugins"))} projects={false} />
       <SettingsPage>
         {availableTargets.length === 0 ? (
           <Note>{m(msg("Connect an environment to manage plugins."))}</Note>
@@ -1106,7 +1091,18 @@ export function PluginsSettingsScreen() {
           </Note>
         ) : (
           <>
-            <EnvironmentPicker targets={pluginTargets} selected={activeTarget} />
+            {pluginTargets.length > 1 ? (
+              <GroupedSection>
+                {pluginTargets.map((entry) => (
+                  <ChoiceRow
+                    key={entry.environmentId}
+                    title={entry.label}
+                    selected={activeTarget?.environmentId === entry.environmentId}
+                    onPress={() => setPreferredEnvironmentId(entry.environmentId)}
+                  />
+                ))}
+              </GroupedSection>
+            ) : null}
             {activeTarget === null ? null : (
               <EnvironmentPluginsView key={activeTarget.environmentId} target={activeTarget} />
             )}

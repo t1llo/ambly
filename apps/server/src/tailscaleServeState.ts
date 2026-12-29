@@ -1,4 +1,4 @@
-import { PortSchema } from "@t3tools/contracts";
+import { PortSchema } from "@t3tools/contracts/baseSchemas";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { repointStaleTailscaleServe } from "@t3tools/tailscale";
 import * as Effect from "effect/Effect";

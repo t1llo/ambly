@@ -1,5 +1,8 @@
 // oxlint-disable effecttsgo/node-builtin-import -- the executed suite runs the generated install script through a real POSIX shell.
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
+import { AMBLY_HOME_DIR, AMBLY_HOME_ENV } from "@t3tools/shared/amblyBrand";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -7,13 +10,18 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { afterAll, expect } from "vite-plus/test";
 import * as NodeChildProcess from "node:child_process";
 
 import { ManagedPolicyFileError } from "@t3tools/shared/managedPolicyFile";
+import * as DesktopConfig from "../app/DesktopConfig.ts";
+import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopManagedPolicy from "../app/DesktopManagedPolicy.ts";
 import {
+  DesktopWslEnvironment,
+  layer as wslEnvironmentLayer,
   buildWslRuntimeInstallScript,
   makeIsAvailable,
   makeWslServiceRegistryReader,
@@ -130,9 +138,9 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
       archivePath,
       archiveSha,
       runtimeId,
-      runtimeParent: `${work}/home/.t3/wsl-runtime`,
-      runtimeRoot: `${work}/home/.t3/wsl-runtime/${runtimeId}`,
-      serverEntry: `${work}/home/.t3/wsl-runtime/${runtimeId}/t3`,
+      runtimeParent: `${work}/home/${AMBLY_HOME_DIR}/wsl-runtime`,
+      runtimeRoot: `${work}/home/${AMBLY_HOME_DIR}/wsl-runtime/${runtimeId}`,
+      serverEntry: `${work}/home/${AMBLY_HOME_DIR}/wsl-runtime/${runtimeId}/t3`,
       installScript,
       install: (archive?: string, sha?: string, t3Home?: string | null) =>
         runShell(installScript(archive, sha, t3Home)),
@@ -179,6 +187,42 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
     const provider = runShell(`export PATH=${sh(resolvedPath ?? "")}\nnode provider.js`);
     expect(provider.status, provider.stderr).toBe(0);
     expect(provider.stdout).toBe("linux-node-provider\n");
+  });
+
+  // regression: #67749
+  it("expands a home-relative T3CODE_HOME from the login shell, prefers AMBLY_HOME, and ignores ~/.t3", () => {
+    const customT3Home = runShell(
+      [
+        `unset ${AMBLY_HOME_ENV}`,
+        "export HOME=/home/alice T3CODE_HOME='~/t3-data'",
+        // The host's own login profile may set HOME again.
+        'bash() { (eval "$2"); }',
+        buildWslRuntimeProbeScript(),
+      ].join("\n"),
+    );
+    expect(customT3Home.status, customT3Home.stderr).toBe(0);
+    expect(readField(customT3Home.stdout, "t3Home")).toBe("/home/alice/t3-data");
+
+    const officialT3Home = runShell(
+      [
+        `unset ${AMBLY_HOME_ENV}`,
+        "export HOME=/home/alice T3CODE_HOME='~/.t3'",
+        'bash() { (eval "$2"); }',
+        buildWslRuntimeProbeScript(),
+      ].join("\n"),
+    );
+    expect(officialT3Home.status, officialT3Home.stderr).toBe(0);
+    expect(readField(officialT3Home.stdout, "t3Home")).toBe("");
+
+    const amblyHome = runShell(
+      [
+        `export HOME=/home/alice ${AMBLY_HOME_ENV}='~/ambly-data' T3CODE_HOME='~/t3-data'`,
+        'bash() { (eval "$2"); }',
+        buildWslRuntimeProbeScript(),
+      ].join("\n"),
+    );
+    expect(amblyHome.status, amblyHome.stderr).toBe(0);
+    expect(readField(amblyHome.stdout, "t3Home")).toBe("/home/alice/ambly-data");
   });
 
   it("reuses a warm cache without touching the archive", () => {
@@ -228,7 +272,7 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
         "set -eu",
         "work=$(mktemp -d)",
         'home="$work/home"',
-        'runtime_parent="$home/.t3/wsl-runtime"',
+        `runtime_parent="$home/${AMBLY_HOME_DIR}/wsl-runtime"`,
         'mkdir -p "$runtime_parent"',
         'make_ready() { mkdir -p "$runtime_parent/$1"; printf ready > "$runtime_parent/$1/.t3code-wsl-runtime-ready"; }',
         "make_ready sha256-current",
@@ -439,6 +483,62 @@ describe("makeIsAvailable", () => {
       assert.isFalse(yield* isAvailable(undefined, [], brokenReader));
     }),
   );
+});
+
+describe("recheckAvailability", () => {
+  it.effect("keeps using the in-process registry reader after the layer is built", () => {
+    const spawned: Array<string> = [];
+    const recordingSpawner = ChildProcessSpawner.make((command) => {
+      if (command._tag === "StandardCommand") {
+        spawned.push([command.command, ...command.args].join(" "));
+      }
+      return registrySpawner([STORE_SERVICE]).spawn(command);
+    });
+    const { reader } = fakeKoffiRegistry({
+      "SYSTEM\\CurrentControlSet\\Services": 0,
+      "SYSTEM\\CurrentControlSet\\Services\\WSLService": 0,
+    });
+    const environmentLayer = DesktopEnvironment.layer({
+      dirname: "/repo/apps/desktop/src",
+      homeDirectory: "/home/test",
+      platform: "win32",
+      processArch: "x64",
+      appVersion: "1.2.3",
+      appPath: "/repo",
+      isPackaged: true,
+      resourcesPath: "/missing/resources",
+      runningUnderArm64Translation: false,
+    }).pipe(
+      Layer.provide(
+        Layer.mergeAll(
+          NodeServices.layer,
+          DesktopConfig.layerTest({ AMBLY_HOME: "/home/test/.ambly" }),
+        ),
+      ),
+    );
+    // The reader reaches only the layer's construction, as in main.ts.
+    const testLayer = wslEnvironmentLayer.pipe(
+      Layer.provide(
+        Layer.mergeAll(
+          environmentLayer,
+          FileSystem.layerNoop({ exists: () => Effect.succeed(true) }),
+          DesktopManagedPolicy.layerTest(),
+          Layer.succeed(ChildProcessSpawner.ChildProcessSpawner, recordingSpawner),
+          Layer.succeed(HostProcess.Environment, { WINDIR: "/windows" }),
+          Layer.succeed(WslServiceRegistry, reader),
+        ),
+      ),
+    );
+
+    return Effect.gen(function* () {
+      const wsl = yield* DesktopWslEnvironment;
+      assert.isTrue(yield* wsl.isAvailable);
+      assert.deepStrictEqual(spawned, []);
+
+      assert.isTrue(yield* wsl.recheckAvailability);
+      assert.deepStrictEqual(spawned, []);
+    }).pipe(Effect.provide(testLayer));
+  });
 });
 
 describe("windowsToWslPathImpl", () => {

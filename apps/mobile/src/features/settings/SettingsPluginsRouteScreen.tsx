@@ -6,21 +6,20 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  resolveEnvironmentMachineKind,
   resolvePluginEffectiveSettings,
   type BuiltinPluginTemplate,
-  type EnvironmentId,
   type PluginId,
   type PluginRecord,
   type PluginRuntimeStatus,
   type PluginScope,
   type PluginSettingField,
   type PluginSource,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { useState } from "react";
 import { Platform, Pressable, View } from "react-native";

@@ -103,10 +103,8 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
   return cliReleaseChannelOf(version) === "nightly" ? "nightly" : "latest";
 }
 
-export function desktopDownloadPage(channel: "latest" | "nightly"): string {
-  return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+export function desktopDownloadPage(_channel: "latest" | "nightly"): string {
+  return "https://github.com/t1llo/ambly/releases/latest";
 }
 
 /**

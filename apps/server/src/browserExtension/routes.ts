@@ -6,14 +6,16 @@ import {
   ExtensionToServer,
   HELIUM_EXTENSION_ID,
   type ServerToExtension,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/browserExtension";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Socket from "effect/socket/Socket";
 
 import { BrowserExtensionHub } from "./BrowserExtensionHub.ts";

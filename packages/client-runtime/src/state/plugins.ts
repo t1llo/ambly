@@ -1,6 +1,6 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentHttpCommonError } from "@t3tools/contracts/environmentHttp";
 import {
-  EnvironmentHttpCommonError,
-  type EnvironmentId,
   PLUGINS_WS_METHODS,
   type PluginEventMessage,
   type PluginId,
@@ -9,19 +9,18 @@ import {
   type PluginRecord,
   type PluginStateSnapshot,
   type PluginStreamEvent,
-  type ProjectId,
   isPluginActiveForProject,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import {
-  HttpClient,
-  HttpClientError,
-  HttpClientRequest,
-  type HttpClientResponse,
-} from "effect/http";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type * as EnvironmentRegistry from "../connection/registry.ts";
 import { environmentEndpointUrl } from "../environment/endpoint.ts";

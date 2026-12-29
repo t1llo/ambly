@@ -1,4 +1,5 @@
-import type { PluginId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PluginId } from "@t3tools/contracts/plugins";
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import * as Context from "effect/Context";
 import * as Mac from "effect/crypto/Mac";

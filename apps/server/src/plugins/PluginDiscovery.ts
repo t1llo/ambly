@@ -1,9 +1,9 @@
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   type PluginInstallInput,
   PluginManifest,
   type PluginSource,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -649,7 +649,18 @@ const make = Effect.gen(function* () {
         });
       }
 
-      const projectFile = yield* t3ProjectFileLoader.load(workspaceRoot);
+      const projectFile = yield* t3ProjectFileLoader.load(workspaceRoot).pipe(
+        Effect.catchTags({
+          T3ProjectFileLoadError: (error) =>
+            Effect.logWarning("Skipping t3.json plugins after project file load error.", {
+              projectId: project.projectId,
+              workspaceRoot,
+              filePath: error.filePath,
+              operation: error.operation,
+              reason: error.message,
+            }).pipe(Effect.as(Option.none())),
+        }),
+      );
       if (Option.isNone(projectFile)) continue;
       for (const declaration of projectFile.value.plugins ?? []) {
         if (declaration.path === undefined) continue;

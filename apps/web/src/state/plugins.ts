@@ -1,12 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { createEnvironmentPluginAtoms } from "@t3tools/client-runtime/state/plugins";
-import type {
-  EnvironmentId,
-  PluginLogEntry,
-  PluginRecord,
-  PluginStateSnapshot,
-} from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PluginLogEntry, PluginRecord, PluginStateSnapshot } from "@t3tools/contracts/plugins";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 

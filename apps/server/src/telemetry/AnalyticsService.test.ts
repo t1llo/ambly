@@ -3,6 +3,7 @@ import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 import * as AnalyticsService from "./AnalyticsService.ts";
@@ -22,6 +23,20 @@ it.effect("counts events only in a local file and never queues one to send", () 
 
     yield* counter.setMcpToolNames(() => ["t3_thread_read", "preview_open", "t3_thread_read"]);
 
+    assert.deepStrictEqual(yield* analytics.status, {
+      effectiveTier: "off",
+      configuredTier: "off",
+    });
+    assert.deepStrictEqual(yield* Stream.runCollect(analytics.statusChanges), []);
+    assert.deepStrictEqual(yield* analytics.setTier({ tier: "full", raise: true }), {
+      effectiveTier: "off",
+      configuredTier: "off",
+    });
+    assert.deepStrictEqual(yield* analytics.status, {
+      effectiveTier: "off",
+      configuredTier: "off",
+    });
+
     assert.isFalse(
       yield* analytics.record("feature.used", {
         feature: "thread.fork",
@@ -31,6 +46,17 @@ it.effect("counts events only in a local file and never queues one to send", () 
     );
     assert.isFalse(
       yield* analytics.record("feature.used", { feature: "/Users/me/secret repo", surface: "web" }),
+    );
+    assert.isFalse(
+      yield* analytics.recordError({
+        runtime: "server",
+        source: "provider.run",
+        errorTag: "ProviderRunFailed",
+      }),
+    );
+    yield* analytics.recordOwners([{ source: "connect", ownerId: "secret-owner" }], "server");
+    yield* Effect.scoped(
+      analytics.watchOwners([{ source: "connect", ownerId: "secret-owner" }], "client"),
     );
     yield* counter.recordClient({ events: [{ key: "ui:palette:chat.new", count: 2 }] }, "desktop");
 

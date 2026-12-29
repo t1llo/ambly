@@ -6,11 +6,11 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   isPluginActiveForProject,
   resolvePluginEffectiveSettings,
   type BuiltinPluginTemplate,
-  type EnvironmentId,
   type PluginCapability,
   type PluginId,
   type PluginInstallInput,
@@ -21,11 +21,10 @@ import {
   type PluginScope,
   type PluginSettingField,
   type PluginSource,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import {
   ArrowLeftIcon,

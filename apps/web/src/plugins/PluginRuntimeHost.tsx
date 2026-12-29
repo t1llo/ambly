@@ -1,18 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { SequencedPluginEvent } from "@t3tools/client-runtime/state/plugins";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { KeybindingShortcut, KeybindingWhenNode } from "@t3tools/contracts/keybindings";
 import {
   isPluginActiveForProject,
   resolvePluginEffectiveSettings,
-  type EnvironmentId,
-  type KeybindingShortcut,
-  type KeybindingWhenNode,
   type PluginId,
   type PluginManifest,
   type PluginRecord,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import {
   createKeybindingShortcutMatcher,
   isMacPlatform,

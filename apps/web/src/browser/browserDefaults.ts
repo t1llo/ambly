@@ -1,14 +1,15 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   DEFAULT_BROWSER_PROFILE_ID,
   resolveBrowserProfiles,
   type BrowserProfile,
-  type DesktopPreviewTabDefaults,
-  type EnvironmentId,
-  type PreviewAppearancePreference,
-  type PreviewViewportSetting,
-  type PreviewZoomFactor,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/browserProfile";
+import type { DesktopPreviewTabDefaults } from "@t3tools/contracts/ipc";
+import type {
+  PreviewAppearancePreference,
+  PreviewViewportSetting,
+  PreviewZoomFactor,
+} from "@t3tools/contracts/preview";
 
 import {
   ensureClientSettingsHydrated,

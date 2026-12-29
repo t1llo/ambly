@@ -2,15 +2,13 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PluginEventMessage,
   PluginId,
   PluginManifest,
   PluginRecord,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import type * as React from "react";
 import type * as ReactDOM from "react-dom";

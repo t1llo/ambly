@@ -1,4 +1,5 @@
-import { AMBLY_TAB_GROUP_TITLE, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { AMBLY_TAB_GROUP_TITLE } from "@t3tools/contracts/browserExtension";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react";
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon } from "lucide-react";

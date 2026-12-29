@@ -2,7 +2,8 @@ import { APP_DISPLAY_NAME } from "~/branding";
 import { useBroadcastMode } from "~/hooks/useBroadcastMode";
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
-import type { KeybindingCommand, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
 import { type NavigateOptions, RouterContextProvider, useRouter } from "@tanstack/react-router";
 import { T } from "gt-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -74,6 +75,8 @@ const MAIN_WINDOW_COMMANDS = [
   "chat.newLocal",
   "chat.newWithoutProject",
   "usage.open",
+  "theme.select",
+  "themeEditor.toggle",
 ] as const satisfies ReadonlyArray<KeybindingCommand>;
 
 /**
@@ -88,6 +91,8 @@ function startPopoutWindow(view: Window): () => void {
       void window.desktopBridge?.revealWindow();
     };
   }
+  // Runs in place without revealing the main window; mirrored styles and toasts update this pop-out.
+  commands["appearance.cycle"] = (event) => runMainWindowCommand("appearance.cycle", event);
   // The main window's handler acts on the thread of its route. This window's panel hears the
   // action instead, and checks what the user may do.
   commands["preview.toggle"] = (event) => {

@@ -1,4 +1,4 @@
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts/environment";
 import { AMBLY_DEV_URL_SCHEME, AMBLY_URL_SCHEME } from "@t3tools/shared/amblyBrand";
 
 export const browserApiCorsAllowedMethods = ["GET", "POST", "OPTIONS"] as const;

@@ -2,7 +2,7 @@ import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
 } from "@t3tools/client-runtime/state/runtime";
-import { BROWSER_EXTENSION_WS_METHODS } from "@t3tools/contracts";
+import { BROWSER_EXTENSION_WS_METHODS } from "@t3tools/contracts/browserExtension";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 

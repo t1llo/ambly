@@ -1,5 +1,5 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { PluginId } from "@t3tools/contracts";
+import { PluginId } from "@t3tools/contracts/plugins";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { createElement } from "react";

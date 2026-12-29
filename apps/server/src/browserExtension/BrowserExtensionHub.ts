@@ -4,7 +4,7 @@ import {
   type BrowserExtensionTab,
   type ExtensionToServer,
   type ServerToExtension,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/browserExtension";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

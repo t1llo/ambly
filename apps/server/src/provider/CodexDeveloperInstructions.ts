@@ -1,5 +1,5 @@
-import type { AgentFeedbackMode } from "@t3tools/contracts";
-import type { V2TurnStartParams__AdditionalContextEntry } from "effect-codex-app-server/schema";
+import type { AgentFeedbackMode } from "@t3tools/contracts/settings";
+import type { V2AdditionalContextEntry } from "effect-codex-app-server/schema";
 import type { PluginInstructionEntry } from "@t3tools/provider-core/server/ProviderAdapter";
 import {
   buildRuntimeInstructions,
@@ -129,7 +129,7 @@ function chunkPluginInstructionsForCodex(
 
 export function buildCodexPluginAdditionalContext(
   pluginInstructions: ReadonlyArray<PluginInstructionEntry> | undefined,
-): Record<string, V2TurnStartParams__AdditionalContextEntry> {
+): Record<string, V2AdditionalContextEntry> {
   const chunks = chunkPluginInstructionsForCodex(pluginInstructions);
   if (chunks.length === 0) return {};
   const width = Math.max(2, String(chunks.length).length);
@@ -174,7 +174,7 @@ export interface CodexRuntimeInfo {
 export function buildCodexAdditionalContext(
   runtime: CodexRuntimeInfo,
   toolsAvailable: boolean | T3CodeToolAvailability = true,
-): Record<string, V2TurnStartParams__AdditionalContextEntry> {
+): Record<string, V2AdditionalContextEntry> {
   const availability = normalizeAvailability(toolsAvailable);
   const tools = toolInstructions(availability);
   const { pluginInstructions, ...runtimeInfo } = runtime;

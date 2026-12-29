@@ -1,24 +1,23 @@
 import { describe, expect, it } from "@effect/vitest";
+import { EnvironmentId, IsoDateTime, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  IsoDateTime,
   PLUGINS_WS_METHODS,
   PluginId,
-  ProjectId,
   type PluginEventMessage,
   type PluginLogEntry,
   type PluginRecord,
   type PluginStateSnapshot,
   type PluginStreamEvent,
-  type ServerConfig,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import {
   AVAILABLE_CONNECTION_STATE,

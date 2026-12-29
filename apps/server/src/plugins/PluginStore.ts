@@ -1,11 +1,11 @@
+import { IsoDateTime } from "@t3tools/contracts/baseSchemas";
 import {
-  IsoDateTime,
   PluginId,
   type PluginLogEntry,
   PluginScope,
   PluginSettingsValues,
   PluginSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import * as Context from "effect/Context";

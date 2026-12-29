@@ -1,11 +1,10 @@
+import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   isPluginActiveForProject,
-  ProjectId,
-  type EnvironmentId,
   type PluginEventMessage,
   type PluginId,
   type PluginRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { create } from "zustand";
 
 import type { BrowserDefaults } from "../browser/browserDefaults";

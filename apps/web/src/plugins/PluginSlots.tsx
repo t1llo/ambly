@@ -1,12 +1,10 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   isPluginActiveForProject,
-  type EnvironmentId,
   type PluginDeclarativeBadge,
   type PluginId,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { T } from "gt-react";
 import { PuzzleIcon } from "lucide-react";
 import { createElement, type ComponentType, type ReactNode } from "react";

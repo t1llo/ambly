@@ -1,34 +1,74 @@
-// Local fork: analytics never leave the machine. Every client event, owner report and
-// feedback report reaches this service, which only feeds the local feature usage counter.
+// Local fork: analytics never leave the machine. Every client event, owner report, error report,
+// and feedback report reaches this service, which only feeds the local feature usage counter.
+import type {
+  ServerSetTelemetryTierInput,
+  ServerTelemetryStatus,
+  TelemetryLockedError,
+} from "@t3tools/contracts/server";
+import type { ServerSettingsError } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import type * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
 
 import * as FeatureUsageCounter from "./FeatureUsageCounter.ts";
 import type { TelemetryOwner } from "./Identify.ts";
 
+/**
+ * An automatic error report: closed codes and app frames, never a message or a stack. Callers
+ * take the frames from the stack with `extractAppStackFrames`.
+ */
+export interface AnalyticsErrorReport {
+  readonly runtime: "server" | "web" | "desktop";
+  readonly source: string;
+  readonly errorTag: string;
+  readonly appFrames?: ReadonlyArray<string> | undefined;
+  readonly provider?: string | undefined;
+  readonly rawModel?: string | undefined;
+}
+
+const DISABLED_STATUS: ServerTelemetryStatus = {
+  effectiveTier: "off",
+  configuredTier: "off",
+};
+
 export class AnalyticsService extends Context.Service<
   AnalyticsService,
   {
-    /** Whether the event was queued to send; false when telemetry is off. */
+    /** This host's tier and any lock or pause. Always `"off"` in this fork. */
+    readonly status: Effect.Effect<ServerTelemetryStatus>;
+    /** Emits the status now and after each change, for clients that show it. */
+    readonly statusChanges: Stream.Stream<ServerTelemetryStatus>;
+
+    /** Whether the event was queued to send; always false in this fork. */
     readonly record: (
       event: string,
       properties?: Readonly<Record<string, unknown>>,
-      options?: { readonly anonymous?: boolean },
     ) => Effect.Effect<boolean>;
+
+    /** Disabled in this fork; never queues or sends automatic error reports. */
+    readonly recordError: (report: AnalyticsErrorReport) => Effect.Effect<boolean>;
+
+    /** Disabled in this fork; always remains `"off"` without sending telemetry. */
+    readonly setTier: (
+      input: ServerSetTelemetryTierInput,
+    ) => Effect.Effect<ServerTelemetryStatus, TelemetryLockedError | ServerSettingsError>;
 
     readonly flush: Effect.Effect<void>;
 
-    /**
-     * Records `install.owner_observed` for each owner of this install that the
-     * server read itself or a connecting client reported. Each owner is sent once
-     * per server process, so reconnects and repeated reads are free.
-     */
+    /** Disabled in this fork; never reports owner identifiers off-machine. */
     readonly recordOwners: (
       owners: ReadonlyArray<TelemetryOwner>,
       observedBy: "server" | "client",
     ) => Effect.Effect<void>;
+
+    /** Disabled in this fork; never observes or reports owner identifiers off-machine. */
+    readonly watchOwners: (
+      owners: ReadonlyArray<TelemetryOwner>,
+      observedBy: "server" | "client",
+    ) => Effect.Effect<void, never, Scope.Scope>;
   }
 >()("t3/telemetry/AnalyticsService") {}
 
@@ -70,14 +110,19 @@ const usageDimensions = (
 export const make = Effect.gen(function* () {
   const counter = yield* Effect.serviceOption(FeatureUsageCounter.FeatureUsageCounter);
   return AnalyticsService.of({
+    status: Effect.succeed(DISABLED_STATUS),
+    statusChanges: Stream.empty,
     record: Effect.fn("AnalyticsService.record")(function* (event, properties) {
       if (Option.isSome(counter)) {
         yield* counter.value.count(usageDimensions(event, properties));
       }
       return false;
     }),
+    recordError: Effect.fn("AnalyticsService.recordError")(() => Effect.succeed(false)),
+    setTier: Effect.fn("AnalyticsService.setTier")(() => Effect.succeed(DISABLED_STATUS)),
     flush: Option.isSome(counter) ? counter.value.flush : Effect.void,
     recordOwners: Effect.fn("AnalyticsService.recordOwners")(function* () {}),
+    watchOwners: Effect.fn("AnalyticsService.watchOwners")(function* () {}),
   });
 });
 

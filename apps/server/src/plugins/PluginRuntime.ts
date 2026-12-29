@@ -4,13 +4,15 @@ import * as NodeModule from "node:module";
 import * as NodeURL from "node:url";
 
 import {
-  type BuiltinPluginTemplate,
   CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  DEFAULT_RUNTIME_MODE,
-  isPluginActiveForProject,
   MessageId,
-  type ModelSelection,
+  type ProjectId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
+  type BuiltinPluginTemplate,
+  isPluginActiveForProject,
   type PluginCallInput,
   type PluginCallResult,
   type PluginDeclarativeAction,
@@ -34,12 +36,14 @@ import {
   type PluginUninstallInput,
   type PluginUpdateConfigInput,
   type PluginUpdateFromSourceInput,
-  type ProjectId,
-  type ProviderInteractionMode,
   resolvePluginEffectiveSettings,
+} from "@t3tools/contracts/plugins";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
+  DEFAULT_RUNTIME_MODE,
+  type ProviderInteractionMode,
   type RuntimeMode,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -53,7 +57,7 @@ import * as PubSub from "effect/PubSub";
 import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
-import { HttpServer } from "effect/http";
+import * as HttpServer from "effect/http/HttpServer";
 import * as NetAddress from "effect/net/NetAddress";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";

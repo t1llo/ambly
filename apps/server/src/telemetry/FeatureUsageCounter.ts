@@ -5,8 +5,8 @@ import {
   type AmblyUsageRecordInput,
   type AmblyUsageStatus,
   type AmblyUsageUpdateInput,
-  STATIC_KEYBINDING_COMMANDS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/amblyUsage";
+import { STATIC_KEYBINDING_COMMANDS } from "@t3tools/contracts/keybindings";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import * as Context from "effect/Context";

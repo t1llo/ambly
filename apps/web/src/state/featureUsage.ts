@@ -4,11 +4,9 @@ import {
   runAtomCommand,
 } from "@t3tools/client-runtime/state/runtime";
 import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
-import {
-  AMBLY_USAGE_WS_METHODS,
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { AMBLY_USAGE_WS_METHODS } from "@t3tools/contracts/amblyUsage";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";
